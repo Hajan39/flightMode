@@ -48,7 +48,7 @@ same physical leg under other numbers are returned as `codeshares`.
 
 ## Cost and abuse protection
 
-Order per request: validate → per-client rate limit → KV read → daily budget →
+Order per request: validate → per-client rate limit → KV read → client daily cap → daily budget →
 provider → KV write.
 
 - **KV cache** `v1:{NUMBER}:{DATE}`: found flights until the end of the day
@@ -63,6 +63,15 @@ provider → KV write.
   eventually consistent, which is fine for abuse protection. Without the
   binding, a per-isolate in-memory limiter (`IP_LIMIT_PER_MINUTE`) is used —
   best effort only.
+- **Per-client daily cap** `CLIENT_DAILY_CAP` (default 20 provider calls per
+  client and UTC day, cache misses only; 0 = off): the same Durable Object
+  class, one instance per hashed client key, so a single client cannot spend
+  the whole global budget. Idle instances delete their storage after 2 days.
+  IPv6 clients are identified by their /64 prefix (for this cap and the rate
+  limit), so rotating addresses inside one subscriber prefix does not help.
+- **Uncertain "not found"** (provider 400, or a 200 body that is not an empty
+  list) is cached for only 60 s, so a provider hiccup cannot hide a real flight
+  for hours.
 - **Global daily cap** `UPSTREAM_DAILY_CAP` (default 100 provider calls per UTC
   day): a single SQLite-backed Durable Object counts calls. It is only hit on a
   cache miss and costs no KV writes. Trade-offs considered: a KV counter would

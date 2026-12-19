@@ -24,6 +24,8 @@ jest.mock("expo-file-system/legacy", () => ({
 }));
 jest.mock("@/utils/analytics", () => ({ captureAnalyticsEvent: jest.fn() }));
 
+import { createHash } from "node:crypto";
+
 import type { WorldQuestion } from "@/data/worldQuiz";
 import {
   fetchQuizIndex,
@@ -65,6 +67,8 @@ function response(
     json: async () => body,
     ok: status >= 200 && status < 300,
     status,
+    // Packs are served as their exact text so the sha256 check is real.
+    text: async () => (typeof body === "string" ? body : JSON.stringify(body)),
   } as unknown as Response;
 }
 
@@ -203,19 +207,32 @@ function asyncStorage() {
 }
 
 const PACK_FILE = "file:///docs/persist_quiz_packs.json";
-const INDEX = {
-  lang: "en",
-  packs: [
-    { count: 2, file: "pack-001.json", id: "pack-001", sha256: SHA_A },
-    { count: 1, file: "pack-002.json", id: "pack-002", sha256: SHA_B },
-  ],
-  version: "v1",
-};
 const PACKS: Record<string, unknown> = {
   "pack-001.json": {
     questions: [question("geo-0101"), question("geo-0102", { answer: 7 })],
   },
   "pack-002.json": { questions: [question("geo-0201")] },
+};
+/** Real hash of a pack body exactly as `response()` serves it. */
+const shaOf = (body: unknown) =>
+  createHash("sha256").update(JSON.stringify(body)).digest("hex");
+const INDEX = {
+  lang: "en",
+  packs: [
+    {
+      count: 2,
+      file: "pack-001.json",
+      id: "pack-001",
+      sha256: shaOf(PACKS["pack-001.json"]),
+    },
+    {
+      count: 1,
+      file: "pack-002.json",
+      id: "pack-002",
+      sha256: shaOf(PACKS["pack-002.json"]),
+    },
+  ],
+  version: "v1",
 };
 
 let fetchMock: jest.Mock;
@@ -367,20 +384,44 @@ describe("useQuizPackStore sync", () => {
     const { useQuizPackStore } = await loadStores();
     await useQuizPackStore.getState().syncQuizPacks("en");
     useQuizPackStore.setState({ lastSyncAt: 0, status: "idle" });
+    const newPack2 = {
+      questions: [question("geo-0201"), question("geo-0202")],
+    };
     const changed = {
       ...INDEX,
-      packs: [INDEX.packs[0], { ...INDEX.packs[1], sha256: "c".repeat(64) }],
+      packs: [INDEX.packs[0], { ...INDEX.packs[1], sha256: shaOf(newPack2) }],
       version: "v2",
     };
-    serve((url) =>
-      url.endsWith("index.json") ? response(200, changed) : defaultHandler(url)
-    );
+    serve((url) => {
+      if (url.endsWith("index.json")) {
+        return response(200, changed);
+      }
+      return PACK_2_URL.test(url)
+        ? response(200, newPack2)
+        : defaultHandler(url);
+    });
     await useQuizPackStore.getState().syncQuizPacks("en");
     const urls = fetchMock.mock.calls.map((c) => String(c[0]));
     expect(urls.filter((u) => u.includes("pack-"))).toEqual([
       expect.stringMatching(PACK_2_URL),
     ]);
     expect(useQuizPackStore.getState().version).toBe("v2");
+    expect(useQuizPackStore.getState().packs[1].questions).toHaveLength(2);
+  });
+
+  test("a pack whose bytes do not match the index hash is rejected", async () => {
+    const { useQuizPackStore } = await loadStores();
+    // pack-002 is served with different content than the index promises.
+    serve((url) =>
+      PACK_2_URL.test(url)
+        ? response(200, { questions: [question("geo-0999")] })
+        : defaultHandler(url)
+    );
+    await useQuizPackStore.getState().syncQuizPacks("en");
+    const s = useQuizPackStore.getState();
+    expect(s.status).toBe("error");
+    expect(s.packs.map((p) => p.id)).toEqual(["pack-001"]);
+    expect(JSON.stringify(s.packs)).not.toContain("geo-0999");
   });
 
   test("a failed pack keeps what arrived and clears the validators", async () => {

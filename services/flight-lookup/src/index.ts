@@ -16,6 +16,7 @@ import {
   type LookupConfig,
   type LookupResponse,
   parseConfig,
+  rateLimitClientKey,
   takeBudget,
 } from "./core";
 
@@ -25,12 +26,17 @@ export interface Env {
   FLIGHT_CACHE: KVNamespace;
   /** Workers Rate Limiting binding (optional; in-memory fallback). */
   IP_RATE_LIMITER?: RateLimit;
-  /** Global daily upstream counter (optional; per-isolate fallback). */
+  /**
+   * Daily upstream counters (optional; per-isolate fallback): the instance
+   * named "global" plus one per client ("client:<hashed key>").
+   */
   UPSTREAM_BUDGET?: DurableObjectNamespace<UpstreamBudget>;
   [key: string]: unknown;
 }
 
 const BUDGET_KEY = "budget";
+/** Idle counters delete themselves, so per-client instances don't pile up. */
+const BUDGET_CLEANUP_MS = 2 * 86_400_000;
 
 /**
  * One global instance counts upstream calls per UTC day. SQLite-backed
@@ -43,14 +49,21 @@ export class UpstreamBudget extends DurableObject {
     const next = takeBudget(state, Date.now(), cap);
     if (next.allowed) {
       await this.ctx.storage.put(BUDGET_KEY, next.state);
+      await this.ctx.storage.setAlarm(Date.now() + BUDGET_CLEANUP_MS);
     }
     return next.allowed;
+  }
+
+  async alarm(): Promise<void> {
+    await this.ctx.storage.deleteAll();
   }
 }
 
 // Best-effort fallbacks, per isolate (see README "Abuse protection").
 let memoryLimiter: FixedWindowLimiter | null = null;
 let memoryBudget: BudgetState | null = null;
+const memoryClientBudgets = new Map<string, BudgetState>();
+const MEMORY_CLIENT_BUDGETS_MAX = 5000;
 
 async function hashKey(value: string) {
   const digest = await crypto.subtle.digest(
@@ -103,7 +116,10 @@ async function fetchWithTimeout(
 }
 
 function makeDeps(request: Request, env: Env, config: LookupConfig) {
-  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  // IPv6 clients are keyed by their /64 (see rateLimitClientKey).
+  const client = rateLimitClientKey(
+    request.headers.get("CF-Connecting-IP") ?? "unknown"
+  );
   return {
     apiKey: env.AERODATABOX_API_KEY,
     cacheGet: (key: string) => env.FLIGHT_CACHE.get(key),
@@ -113,13 +129,39 @@ function makeDeps(request: Request, env: Env, config: LookupConfig) {
       fetchWithTimeout(url, headers, config.upstreamTimeoutMs),
     now: () => Date.now(),
     rateLimit: async () => {
-      const key = await hashKey(ip);
+      const key = await hashKey(client);
       if (env.IP_RATE_LIMITER) {
         const { success } = await env.IP_RATE_LIMITER.limit({ key });
         return success;
       }
       memoryLimiter ??= new FixedWindowLimiter(config.ipLimitPerMinute);
       return memoryLimiter.check(key, Date.now());
+    },
+    takeClientBudget: async () => {
+      if (config.clientDailyCap <= 0) {
+        return true;
+      }
+      const key = await hashKey(client);
+      if (env.UPSTREAM_BUDGET) {
+        try {
+          const stub = env.UPSTREAM_BUDGET.get(
+            env.UPSTREAM_BUDGET.idFromName(`client:${key}`)
+          );
+          return await stub.take(config.clientDailyCap);
+        } catch {
+          return false; // fail closed, like the global budget
+        }
+      }
+      if (memoryClientBudgets.size >= MEMORY_CLIENT_BUDGETS_MAX) {
+        memoryClientBudgets.clear();
+      }
+      const next = takeBudget(
+        memoryClientBudgets.get(key),
+        Date.now(),
+        config.clientDailyCap
+      );
+      memoryClientBudgets.set(key, next.state);
+      return next.allowed;
     },
     takeUpstreamBudget: async () => {
       if (env.UPSTREAM_BUDGET) {

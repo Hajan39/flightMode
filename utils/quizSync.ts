@@ -1,12 +1,14 @@
 import type { WorldQuestion } from "@/data/worldQuiz";
 import { isAcceptableFeedContentType } from "@/utils/contentSync";
+import { sha256Hex } from "@/utils/sha256";
 
 /**
  * Remote world-quiz packs: static JSON under `content/quiz/<lang>/` in the
  * public GitHub repo (no backend). `index.json` lists the packs with their
  * sha256; the app downloads only packs it does not have (or whose sha
- * changed). The sha is a change marker, not an integrity check — every
- * question is still shape-validated and invalid ones are dropped. Publishing = re-run `scripts/build-quiz-data.mjs` and commit —
+ * changed). Every downloaded pack is verified against that sha (a stale or
+ * tampered file is rejected and retried later) and each question is still
+ * shape-validated; invalid ones are dropped. Publishing = re-run `scripts/build-quiz-data.mjs` and commit —
  * `release-main` ignores `content/**`, so no app release is triggered.
  */
 export const QUIZ_FEED_BASE_URL = (
@@ -222,7 +224,11 @@ async function timedFetch<T>(
   url: string,
   headers: Record<string, string>,
   fetchImpl: typeof fetch,
-  handle: (response: Response, readJson: () => Promise<unknown>) => Promise<T>
+  handle: (
+    response: Response,
+    readJson: () => Promise<unknown>,
+    readText: () => Promise<string>
+  ) => Promise<T>
 ): Promise<T> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -245,19 +251,29 @@ async function timedFetch<T>(
           headers,
           signal: controller.signal,
         });
-        return handle(response, async () => {
+        const startBody = () => {
           if (
             !isAcceptableFeedContentType(response.headers.get("content-type"))
           ) {
             throw new Error("Quiz data is not JSON");
           }
           arm(QUIZ_BODY_TIMEOUT_MS, "body");
-          try {
-            return await response.json();
-          } catch (error) {
-            throw new Error("Quiz data is not JSON", { cause: error });
+        };
+        return handle(
+          response,
+          async () => {
+            startBody();
+            try {
+              return await response.json();
+            } catch (error) {
+              throw new Error("Quiz data is not JSON", { cause: error });
+            }
+          },
+          async () => {
+            startBody();
+            return await response.text();
           }
-        });
+        );
       })(),
       timeout,
     ]);
@@ -333,13 +349,24 @@ export function fetchQuizPack(
     quizPackUrl(language, entry.file),
     { Accept: "application/json" },
     fetchImpl,
-    async (response, readJson) => {
+    async (response, _readJson, readText) => {
       if (!response.ok) {
         throw new Error(`Quiz pack failed with status ${response.status}`);
       }
+      // Integrity: the bytes must match the hash published in the index.
+      const text = await readText();
+      if (sha256Hex(text) !== entry.sha256) {
+        throw new Error("Quiz pack does not match its index hash");
+      }
+      let body: unknown;
+      try {
+        body = JSON.parse(text);
+      } catch (error) {
+        throw new Error("Quiz data is not JSON", { cause: error });
+      }
       return {
         id: entry.id,
-        questions: parseQuizPack(await readJson()),
+        questions: parseQuizPack(body),
         sha256: entry.sha256,
       };
     }
