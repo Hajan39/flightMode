@@ -1152,6 +1152,9 @@ export const en = {
   achieveWordHunterTitle: "Word Hunter",
   achieveWordHunterDesc: "Score 1500 or more in Word Search.",
   a11yClearFlight: "Clear flight",
+  flightStatusOnGoogle: "Flight status on Google",
+  flightStatusOnGoogleHint:
+    "Opens Google search in your browser. Needs internet.",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "Level {{level}}",
   nextLevel: "Next level",

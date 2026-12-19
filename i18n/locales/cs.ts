@@ -1146,6 +1146,9 @@ export const cs = {
   achieveWordHunterTitle: "Lovec slov",
   achieveWordHunterDesc: "Získej 1500 a více bodů v Osmisměrce.",
   a11yClearFlight: "Zrušit let",
+  flightStatusOnGoogle: "Stav letu na Googlu",
+  flightStatusOnGoogleHint:
+    "Otevře vyhledávání Google v prohlížeči. Potřebuje internet.",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "Úroveň {{level}}",
   nextLevel: "Další úroveň",

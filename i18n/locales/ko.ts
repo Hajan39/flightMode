@@ -1122,6 +1122,9 @@
   achieveWordHunterTitle: "단어 사냥꾼",
   achieveWordHunterDesc: "단어 찾기에서 1500점 이상을 획득하세요.",
   a11yClearFlight: "비행 지우기",
+  flightStatusOnGoogle: "Google에서 항공편 상태 보기",
+  flightStatusOnGoogleHint:
+    "브라우저에서 Google 검색을 엽니다. 인터넷이 필요합니다.",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "레벨 {{level}}",
   nextLevel: "다음 레벨",

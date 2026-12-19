@@ -9,6 +9,8 @@ export type AnalyticsEventName =
   | "flight_setup_completed"
   /** { result: filled | not_found | error | offline } — never number/date. */
   | "flight_lookup_result"
+  /** { phase } — user opened Google's flight status in the browser; never the number. */
+  | "flight_status_opened"
   | "game_start"
   | "game_finish"
   | "first_session_completed"

@@ -1127,6 +1127,9 @@
   achieveWordHunterTitle: "ワードハンター",
   achieveWordHunterDesc: "ワードサーチで1500点以上を取る。",
   a11yClearFlight: "フライトを消去",
+  flightStatusOnGoogle: "Googleでフライト状況を見る",
+  flightStatusOnGoogleHint:
+    "ブラウザでGoogle検索を開きます。インターネット接続が必要です。",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "レベル {{level}}",
   nextLevel: "次のレベル",

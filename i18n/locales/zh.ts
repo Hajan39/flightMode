@@ -1101,6 +1101,8 @@
   achieveWordHunterTitle: "单词猎人",
   achieveWordHunterDesc: "在找单词中获得 1500 分或以上。",
   a11yClearFlight: "清除航班",
+  flightStatusOnGoogle: "在 Google 上查看航班状态",
+  flightStatusOnGoogleHint: "在浏览器中打开 Google 搜索。需要联网。",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "第 {{level}} 关",
   nextLevel: "下一关",

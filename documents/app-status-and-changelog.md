@@ -24,6 +24,7 @@ Aktualne je nejsilnejsi implementovana vrstva:
 - profile + achievements + local stats
 - settings kompaktne seskupene na app preferences, article sync a support
 - 45 offline miniher s centralni registry v `data/games.ts` (nejnovejsi: Mahjong, Palubni trojky / match-3, Nakladani kufru / blokova skladacka, Pasians / Klondike); 11 her pro vice hracu nad sdilenymi komponentami `components/multiplayer/`
+- stav letu online: pokud je u letu platne cislo letu (IATA/ICAO), karta letu na Home ukaze tlacitko „Stav letu na Googlu", ktere otevre vyhledavani Google v prohlizeci (`utils/flightStatusLink.ts`); zadne API ani scraping, event `flight_status_opened` jen s `phase`
 - cestovni nastroje offline: checklist per let (`app/checklist.tsx`), lokalni cas v destinaci + jet-lag karta na Home, fraznik 24 jazyku (`app/phrasebook.tsx`), prevodnik men a jednotek (`app/converter.tsx`)
 - 50 clanku v `data/content.json` (44 free + 6 Plus pruvodcu en/cs/de se zdroji v poli `sources`)
 - content lokalizace kompletni pro `en/cs/de`; ostatni jazyky vidi clanky anglicky s badge `EN` (drive 0 clanku)
@@ -131,6 +132,10 @@ Aktualne je nejsilnejsi implementovana vrstva:
 - advanced personalization
 
 ## 4. Changelog
+
+## 2026-12-19
+
+- karta letu na Home: tlacitko „Stav letu na Googlu" (jen pri platnem cisle letu) otevre `https://www.google.com/search?q=<cislo>` v prohlizeci — Google tam ukaze svou kartu se stavem letu (gate, zpozdeni, prilet). Google nema verejne letove API, aplikace nic nestahuje ani neparsuje. Analytika `flight_status_opened { phase }` bez cisla letu. 2 nove klice × 12 jazyku
 
 ## 2026-11-07
 
