@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, View as RNView, StyleSheet } from "react-native";
+import { Linking, Pressable, View as RNView, StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import JetlagCard from "@/components/JetlagCard";
@@ -11,7 +11,9 @@ import { type Destination, getDestinationCity } from "@/data/destinations";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getFlightProgress, getRemainingMinutes } from "@/store/useFlightStore";
 import type { Flight } from "@/types/flight";
+import { captureAnalyticsEvent } from "@/utils/analytics";
 import type { FlightPhase } from "@/utils/flightPhase";
+import { flightStatusSearchUrl } from "@/utils/flightStatusLink";
 import { formatTimeInZone, getDayOffset } from "@/utils/timezone";
 
 interface Props {
@@ -81,6 +83,18 @@ export default function FlightCard({
       </AnimatedPressable>
     );
   }
+
+  const statusUrl = flightStatusSearchUrl(flight.flightNumber);
+  const openFlightStatus = () => {
+    if (!statusUrl) {
+      return;
+    }
+    // Coarse phase only — never the flight number.
+    captureAnalyticsEvent("flight_status_opened", { phase });
+    Linking.openURL(statusUrl).catch(() => {
+      // No browser available — nothing useful to show.
+    });
+  };
 
   const progress = getFlightProgress(flight, nowMs);
   const remaining = getRemainingMinutes(flight, nowMs);
@@ -196,6 +210,23 @@ export default function FlightCard({
             </Text>
           </View>
         )}
+
+        {statusUrl ? (
+          <Pressable
+            accessibilityHint={t("flightStatusOnGoogleHint")}
+            accessibilityLabel={t("flightStatusOnGoogle")}
+            accessibilityRole="link"
+            hitSlop={6}
+            onPress={openFlightStatus}
+            style={[styles.statusLink, { borderColor: theme.border }]}
+          >
+            <Ionicons color={theme.tint} name="globe-outline" size={16} />
+            <Text style={[styles.statusLinkText, { color: theme.tint }]}>
+              {t("flightStatusOnGoogle")}
+            </Text>
+            <Ionicons color={theme.tint} name="open-outline" size={14} />
+          </Pressable>
+        ) : null}
       </AnimatedPressable>
       {destination ? (
         <JetlagCard destination={destination} flight={flight} nowMs={nowMs} />
@@ -266,4 +297,16 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   recommendationText: { flex: 1, fontSize: 13 },
+  statusLink: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    marginTop: 12,
+    minHeight: 44,
+    paddingHorizontal: 14,
+  },
+  statusLinkText: { fontSize: 14, fontWeight: "600" },
 });

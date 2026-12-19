@@ -1180,6 +1180,9 @@
   achieveWordHunterTitle: "Wortjäger",
   achieveWordHunterDesc: "Erreiche 1500 oder mehr in der Wortsuche.",
   a11yClearFlight: "Flug entfernen",
+  flightStatusOnGoogle: "Flugstatus bei Google",
+  flightStatusOnGoogleHint:
+    "Öffnet die Google-Suche im Browser. Braucht Internet.",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "Level {{level}}",
   nextLevel: "Nächstes Level",

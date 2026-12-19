@@ -1163,6 +1163,9 @@
   achieveWordHunterTitle: "Cazapalabras",
   achieveWordHunterDesc: "Consigue 1500 o más en Sopa de letras.",
   a11yClearFlight: "Borrar vuelo",
+  flightStatusOnGoogle: "Estado del vuelo en Google",
+  flightStatusOnGoogleHint:
+    "Abre la búsqueda de Google en el navegador. Necesita internet.",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "Nivel {{level}}",
   nextLevel: "Siguiente nivel",

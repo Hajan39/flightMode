@@ -1144,6 +1144,9 @@
   achieveWordHunterTitle: "Łowca słów",
   achieveWordHunterDesc: "Zdobądź 1500 lub więcej w Wykreślance.",
   a11yClearFlight: "Wyczyść lot",
+  flightStatusOnGoogle: "Status lotu w Google",
+  flightStatusOnGoogleHint:
+    "Otwiera wyszukiwarkę Google w przeglądarce. Wymaga internetu.",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "Poziom {{level}}",
   nextLevel: "Następny poziom",

@@ -1113,6 +1113,8 @@
   achieveWordHunterTitle: "शब्द शिकारी",
   achieveWordHunterDesc: "शब्द खोज में 1500 या अधिक अंक पाएं।",
   a11yClearFlight: "उड़ान हटाएँ",
+  flightStatusOnGoogle: "Google पर फ्लाइट स्टेटस",
+  flightStatusOnGoogleHint: "ब्राउज़र में Google सर्च खोलता है। इंटरनेट चाहिए।",
   // Logic games (Runway Jam, Sky Pixels, Sun & Moon)
   levelLabel: "स्तर {{level}}",
   nextLevel: "अगला स्तर",
