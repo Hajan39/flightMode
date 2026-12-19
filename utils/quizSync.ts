@@ -5,7 +5,8 @@ import { isAcceptableFeedContentType } from "@/utils/contentSync";
  * Remote world-quiz packs: static JSON under `content/quiz/<lang>/` in the
  * public GitHub repo (no backend). `index.json` lists the packs with their
  * sha256; the app downloads only packs it does not have (or whose sha
- * changed). Publishing = re-run `scripts/build-quiz-data.mjs` and commit —
+ * changed). The sha is a change marker, not an integrity check — every
+ * question is still shape-validated and invalid ones are dropped. Publishing = re-run `scripts/build-quiz-data.mjs` and commit —
  * `release-main` ignores `content/**`, so no app release is triggered.
  */
 export const QUIZ_FEED_BASE_URL = (

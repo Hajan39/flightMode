@@ -90,7 +90,11 @@ export function addNotificationResponseListener(
           ? (data as Record<string, unknown>).reminder_kind
           : undefined;
 
-      if (typeof reminderKind !== "string") {
+      // Allowlist: only our own kinds ever reach analytics.
+      if (
+        reminderKind !== FLIGHT_REMINDER_KIND &&
+        reminderKind !== JETLAG_SLEEP_KIND
+      ) {
         return;
       }
 

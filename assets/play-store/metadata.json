@@ -17,8 +17,8 @@
   "contactPhone": "",
   "privacyPolicyUrl": "https://hajan39.github.io/flightMode/privacy/",
   "releaseNotes": {
-    "en-US": "New in 1.8:\n- Kids mode for ages 3–6: 12 simple games (maze, colouring, shapes, pairs and more), no ads or purchases, exit only by holding the parent lock\n- World quiz: over 1,000 questions about the world in 12 languages, with a fun fact after every answer\n- Fixes: Sudoku, currency converter, data saving and stability",
-    "cs-CZ": "Novinky ve verzi 1.8:\n- Dětský režim pro děti 3–6 let: 12 jednoduchých her (bludiště, omalovánky, tvary, pexeso a další), bez reklam a nákupů, ven jen podržením zámku\n- Světový kvíz: přes 1 000 otázek o světě ve 12 jazycích a zajímavost po každé odpovědi\n- Opravy: sudoku, převodník měn, ukládání dat a stabilita"
+    "en-US": "New in 1.8:\n- Kids mode for ages 3–6: 12 simple games (maze, colouring, shapes, pairs and more), no ads or purchases, exit only by holding the parent lock\n- World quiz: over 1,000 questions about the world in 12 languages, with a fun fact after every answer\n- Flight status on Google in one tap from the flight card\n- FlightMode Plus: new breathing patterns, in-depth guides and expert levels\n- Fixes: Sudoku, currency converter, data saving and stability",
+    "cs-CZ": "Novinky ve verzi 1.8:\n- Dětský režim pro děti 3–6 let: 12 jednoduchých her (bludiště, omalovánky, tvary, pexeso a další), bez reklam a nákupů, ven jen podržením zámku\n- Světový kvíz: přes 1 000 otázek o světě ve 12 jazycích a zajímavost po každé odpovědi\n- Stav letu na Googlu jedním klepnutím z karty letu\n- FlightMode Plus: nová dechová cvičení, podrobní průvodci a expertní levely\n- Opravy: sudoku, převodník měn, ukládání dat a stabilita"
   },
   "storeAssets": {
     "appIcon512": "assets/play-store/promo-512.png",

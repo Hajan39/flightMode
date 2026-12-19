@@ -5,7 +5,8 @@ import path from "node:path";
 const [, , branch] = process.argv;
 const allowedBranches = new Set(["preview", "production"]);
 
-const UNRELEASED_SECTION = /^## \[Unreleased\]\s*\n([\s\S]*?)(?=^## \[|Z)/m;
+const UNRELEASED_SECTION =
+  /^## \[Unreleased\]\s*\n([\s\S]*?)(?=^## \[|$(?![\s\S]))/m;
 const LINE_BREAK = /\r?\n/;
 const HEADING_PREFIX = /^###\s+/;
 
@@ -88,7 +89,7 @@ console.log(message);
 const result = spawnSync(
   process.platform === "win32" ? "npx.cmd" : "npx",
   [
-    "eas-cli",
+    "eas-cli@28.5.0",
     "update",
     "--branch",
     branch,

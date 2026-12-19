@@ -39,7 +39,7 @@ jobs:
 
       - name: Detect Breaking-Sensitive Changes
         id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           filters: |
@@ -74,10 +74,10 @@ jobs:
   build_and_deploy:
     name: Build + Submit Android
     needs: decide
-    if: needs.decide.outputs.should_build == 'true'
+    # Production publishes only ever come from main (a manual dispatch on
+    # another branch must not ship unreviewed code).
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.should_build == 'true'
     runs-on: ubuntu-latest
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -91,16 +91,18 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # The token is scoped to this step only (not visible to `npm ci`
+      # install scripts); eas-cli is pinned to an exact version.
       - name: Build and Submit (production)
-        run: npx eas-cli build --platform android --auto-submit --profile production --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@28.5.0 build --platform android --auto-submit --profile production --non-interactive
 
   ota_production:
     name: OTA Production
     needs: decide
-    if: needs.decide.outputs.should_build != 'true'
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.should_build != 'true'
     runs-on: ubuntu-latest
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -115,4 +117,6 @@ jobs:
         run: npm ci
 
       - name: Publish OTA from CHANGELOG Unreleased
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: npm run ota:production
