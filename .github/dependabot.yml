@@ -5,9 +5,9 @@
 # which the release workflow routes to a full native build + Play draft. So
 # updates are grouped into few monthly PRs instead of one PR per package.
 #
-# Expo SDK-coupled packages (expo*, react, react-native*) must stay inside the
-# current SDK: their majors (and React Native minors) are ignored here and
-# move only with a deliberate SDK upgrade (`npx expo install --fix`).
+# Major versions and the packages whose exact version the Expo SDK dictates
+# (react, react-native and its native libraries) are ignored here and move
+# only with a deliberate SDK upgrade.
 # Security advisories are handled by "Dependabot security updates"
 # (repo Settings → Advanced Security), which open PRs right away.
 version: 2
@@ -17,6 +17,9 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 4
+    # Touch package.json only when the new version is outside the range —
+    # in-range updates change just the lockfile.
+    versioning-strategy: increase-if-necessary
     groups:
       expo-sdk:
         patterns:
@@ -24,12 +27,6 @@ updates:
           - "expo-*"
           - "@expo/*"
           - "jest-expo"
-          - "react"
-          - "react-dom"
-          - "react-native"
-          - "react-native-*"
-          - "@react-native*"
-          - "@types/react"
         update-types: ["minor", "patch"]
       app-libraries:
         dependency-type: production
@@ -38,34 +35,28 @@ updates:
         dependency-type: development
         update-types: ["minor", "patch"]
     ignore:
-      # One Expo SDK = one major. SDK upgrades are done by hand.
-      - dependency-name: "expo"
+      # Major versions always need hands-on work (Expo SDK, Jest, TypeScript,
+      # Ultracite…) — do them deliberately, not from a bot PR.
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "expo-*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@expo/*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "jest-expo"
-        update-types: ["version-update:semver-major"]
-      # Versions dictated by the Expo SDK (native code must match).
+      # Exact versions dictated by the Expo SDK. React must equal the renderer
+      # built into React Native (a mismatch crashes the native app at start),
+      # and the native libraries must match the SDK's native code. They move
+      # only with an SDK upgrade (versions from expo's bundledNativeModules).
       - dependency-name: "react"
-        update-types:
-          ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-dom"
-        update-types:
-          ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "@types/react"
-        update-types:
-          ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-native"
-        update-types:
-          ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: "react-native-*"
-        update-types:
-          ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "react-native-web"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-worklets"
+      - dependency-name: "react-native-safe-area-context"
+      - dependency-name: "react-native-screens"
       - dependency-name: "@react-native-async-storage/async-storage"
-        update-types:
-          ["version-update:semver-major", "version-update:semver-minor"]
+      # Lint toolchain: a Biome minor adds rules and fails CI; upgrade it
+      # together with Ultracite by hand.
+      - dependency-name: "@biomejs/biome"
+      - dependency-name: "ultracite"
       # Pinned to the browsers preinstalled in CI / the cloud sandbox.
       - dependency-name: "@playwright/test"
 
@@ -75,11 +66,17 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 2
+    versioning-strategy: increase-if-necessary
     groups:
       worker:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
-  # Keeps the workflow actions (and their pinned SHAs) current.
+  # Workflow actions. Their tags are major versions, so every update is a
+  # major: review the release and deploy workflows before merging one.
   - package-ecosystem: github-actions
     directory: /
     schedule:
