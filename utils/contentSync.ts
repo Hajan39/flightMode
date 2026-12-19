@@ -178,40 +178,76 @@ export function parseContentFeed(
     return null;
   }
 
-  const items = feed.items.filter(isContentItem);
+  // Bounded: a broken or hostile feed can't fill memory / storage.
+  const items = feed.items.slice(0, MAX_FEED_ITEMS).filter(isContentItem);
   return { items, version: feed.version };
 }
+
+/** Feed size limits — far above real content (longest body ≈ 5 kB). */
+export const MAX_FEED_ITEMS = 2000;
+const MAX_TITLE_CHARS = 300;
+const MAX_BODY_CHARS = 60_000;
+const MAX_SOURCES = 20;
+const MAX_URL_CHARS = 500;
+const ITEM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
 
 export function isContentItem(value: unknown): value is ContentItem {
   const item = value as ContentItem;
   return (
     typeof item?.id === "string" &&
+    ITEM_ID_RE.test(item.id) &&
     typeof item.readTime === "number" &&
     item.readTime > 0 &&
-    hasEnglish(item.title) &&
-    hasEnglish(item.category) &&
-    hasEnglish(item.body) &&
-    (item.image === undefined || typeof item.image === "string") &&
+    isLocalizedText(item.title, MAX_TITLE_CHARS) &&
+    isLocalizedText(item.category, MAX_TITLE_CHARS) &&
+    isLocalizedText(item.body, MAX_BODY_CHARS) &&
+    (item.image === undefined ||
+      (typeof item.image === "string" && item.image.length <= MAX_URL_CHARS)) &&
     // Plus only when explicitly `true`; anything else non-boolean is invalid.
     (item.plus === undefined || typeof item.plus === "boolean") &&
     (item.sources === undefined || isSourceList(item.sources))
   );
 }
 
+/** Plain https only (no other schemes, no `user@host`) — same rule as images. */
+const SOURCE_URL_RE = /^https:\/\/[^\s/?#@]+(?:[/?#]\S*)?$/i;
+
 function isSourceList(value: unknown): boolean {
   return (
     Array.isArray(value) &&
+    value.length <= MAX_SOURCES &&
     value.every((s: unknown) => {
       if (typeof s !== "object" || s === null) {
         return false;
       }
       const { title, url } = s as Record<string, unknown>;
-      return typeof title === "string" && typeof url === "string";
+      return (
+        typeof title === "string" &&
+        title.length <= MAX_TITLE_CHARS &&
+        typeof url === "string" &&
+        url.length <= MAX_URL_CHARS &&
+        SOURCE_URL_RE.test(url)
+      );
     })
   );
 }
 
-function hasEnglish(text: unknown): boolean {
-  const en = (text as Record<string, unknown> | null)?.en;
-  return typeof en === "string" && en.trim().length > 0;
+/**
+ * `{ en: "…", cs?: "…" }`: English is required and EVERY language value must
+ * be a bounded string — a non-string in another language would crash the
+ * article screen for users of that language.
+ */
+function isLocalizedText(text: unknown, maxChars: number): boolean {
+  if (typeof text !== "object" || text === null || Array.isArray(text)) {
+    return false;
+  }
+  const record = text as Record<string, unknown>;
+  const { en } = record;
+  return (
+    typeof en === "string" &&
+    en.trim().length > 0 &&
+    Object.values(record).every(
+      (v) => typeof v === "string" && v.length <= maxChars
+    )
+  );
 }

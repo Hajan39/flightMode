@@ -1,4 +1,6 @@
 New in 1.8:
 - Kids mode for ages 3–6: 12 simple games (maze, colouring, shapes, pairs and more), no ads or purchases, exit only by holding the parent lock
 - World quiz: over 1,000 questions about the world in 12 languages, with a fun fact after every answer
+- Flight status on Google in one tap from the flight card
+- FlightMode Plus: new breathing patterns, in-depth guides and expert levels
 - Fixes: Sudoku, currency converter, data saving and stability

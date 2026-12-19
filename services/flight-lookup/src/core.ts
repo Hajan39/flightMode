@@ -28,6 +28,8 @@ const MAX_LEG_MINUTES = 24 * 60;
 export interface LookupConfig {
   /** Upper bound for a positive cache entry, seconds. */
   cacheMaxSeconds: number;
+  /** Upstream calls (cache misses) one client may cause per UTC day; 0 = no per-client cap. */
+  clientDailyCap: number;
   /** Rate-limit fallback (when the Rate Limiting binding is absent). */
   ipLimitPerMinute: number;
   maxDaysAhead: number;
@@ -50,6 +52,7 @@ export interface LookupConfig {
 
 export const DEFAULT_CONFIG: LookupConfig = {
   cacheMaxSeconds: 3 * 86_400,
+  clientDailyCap: 20,
   ipLimitPerMinute: 10,
   maxDaysAhead: 330,
   maxDaysBehind: 1,
@@ -92,6 +95,12 @@ export function parseConfig(vars: Record<string, unknown>): LookupConfig {
       d.cacheMaxSeconds,
       KV_MIN_TTL_SECONDS,
       30 * 86_400
+    ),
+    clientDailyCap: intVar(
+      vars.CLIENT_DAILY_CAP,
+      d.clientDailyCap,
+      0,
+      1_000_000
     ),
     ipLimitPerMinute: intVar(
       vars.IP_LIMIT_PER_MINUTE,
@@ -278,6 +287,54 @@ export function negativeTtlSeconds(
     config.negativeCacheSeconds,
     positiveTtlSeconds(date, nowMs, config)
   );
+}
+
+/**
+ * "Not found" answers we are not sure about (upstream 400, or a 200 whose
+ * body we could not read as "no flights") are cached only briefly, so an
+ * upstream hiccup or API shape change can't hide a real flight for hours.
+ */
+export const AMBIGUOUS_NOT_FOUND_TTL_SECONDS = KV_MIN_TTL_SECONDS;
+
+/** Definitive "no such flight": an empty list. Anything else is ambiguous. */
+export function isDefinitiveEmptyBody(body: unknown): boolean {
+  return Array.isArray(body) && body.length === 0;
+}
+
+const LEADING_ZEROS_RE = /^0+(?=.)/;
+const IPV4_MAPPED_RE = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i;
+
+/**
+ * Rate-limit identity for a client address. IPv4 → the address. IPv6 → its
+ * /64 prefix, because one subscriber usually owns a whole /64 and could
+ * otherwise rotate addresses to dodge per-address limits.
+ */
+export function rateLimitClientKey(ip: string): string {
+  const address = ip.trim().toLowerCase();
+  const mapped = IPV4_MAPPED_RE.exec(address);
+  if (mapped) {
+    return mapped[1];
+  }
+  if (!address.includes(":")) {
+    return address;
+  }
+  const [head, tail] = address.split("::") as [string, string | undefined];
+  const headParts = head === "" ? [] : head.split(":");
+  const tailParts = tail === undefined || tail === "" ? [] : tail.split(":");
+  const missing =
+    tail === undefined
+      ? 0
+      : Math.max(0, 8 - headParts.length - tailParts.length);
+  const full = [
+    ...headParts,
+    ...new Array<string>(missing).fill("0"),
+    ...tailParts,
+  ];
+  const prefix = full
+    .slice(0, 4)
+    .map((part) => part.replace(LEADING_ZEROS_RE, ""))
+    .join(":");
+  return `${prefix}::/64`;
 }
 
 export type CachedEntry =
@@ -714,6 +771,11 @@ export interface LookupDeps {
   now: () => number;
   /** Per-client limiter; true = allowed. */
   rateLimit: () => Promise<boolean>;
+  /**
+   * Per-client daily upstream budget (cache misses only); true = allowed.
+   * Optional so one client can't spend the whole global budget.
+   */
+  takeClientBudget?: () => Promise<boolean>;
   /** Global daily upstream budget; true = a call may be made. */
   takeUpstreamBudget: () => Promise<boolean>;
 }
@@ -779,6 +841,9 @@ export async function handleLookup(
   if (!deps.apiKey) {
     return errorResponse(503, "upstream_unavailable");
   }
+  if (deps.takeClientBudget && !(await deps.takeClientBudget())) {
+    return errorResponse(429, "rate_limited");
+  }
   if (!(await deps.takeUpstreamBudget())) {
     return errorResponse(503, "upstream_unavailable");
   }
@@ -801,11 +866,14 @@ export async function handleLookup(
     return errorResponse(503, "upstream_unavailable");
   }
   if (kind === "not_found") {
+    // 400 = "cannot parse" for a number we already validated: not certain.
     await safePut(
       deps,
       key,
       { kind: "not_found" },
-      negativeTtlSeconds(query.date, nowMs, config)
+      upstream.status === 400
+        ? AMBIGUOUS_NOT_FOUND_TTL_SECONDS
+        : negativeTtlSeconds(query.date, nowMs, config)
     );
     return errorResponse(404, "not_found");
   }
@@ -822,7 +890,9 @@ export async function handleLookup(
       deps,
       key,
       { kind: "not_found" },
-      negativeTtlSeconds(query.date, nowMs, config)
+      isDefinitiveEmptyBody(body)
+        ? negativeTtlSeconds(query.date, nowMs, config)
+        : AMBIGUOUS_NOT_FOUND_TTL_SECONDS
     );
     return errorResponse(404, "not_found");
   }

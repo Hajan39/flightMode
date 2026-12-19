@@ -97,7 +97,7 @@
         <h1>Zásady ochrany soukromí — FlightMode</h1>
         <p class="meta">
           <strong>Poslední aktualizace:</strong>
-          1. listopadu 2026
+          19. prosince 2026
         </p>
         <h2>1. Úvod</h2>
         <p>
@@ -211,14 +211,16 @@
             dalšího spuštění aplikace ještě před odesláním jakékoli události.
           </li>
         </ul>
-        <h3>3.2 Aktualizace článků (GitHub)</h3>
+        <h3>3.2 Aktualizace článků a kvízu (GitHub)</h3>
         <p>
           Aby mohla Aplikace dodávat nové cestovní články bez aktualizace
           aplikace, pravidelně stahuje veřejný soubor (<code
             >content/feed.json</code
           >) z <strong>raw.githubusercontent.com</strong> (GitHub). Obrázky k
           článkům se stahují ze serverů s obrázky uvedených v tomto souboru
-          (aktuálně images.unsplash.com). Jde o prosté stahování: neodesílají se
+          (aktuálně images.unsplash.com). Stejným způsobem si kvíz stahuje další
+          balíčky otázek pro tvůj jazyk (soubory <code>content/quiz</code>
+          z raw.githubusercontent.com). Jde o prosté stahování: neodesílají se
           žádné osobní údaje, ale servery obdrží tvoji IP adresu a běžné
           informace o požadavku. Toto stahování respektuje tvé nastavení
           <strong>Online synchronizace</strong>
@@ -275,8 +277,9 @@
             <strong>Cloudflare Workers</strong>
             (Cloudflare, Inc.), která si u poskytovatele letových dat
             <strong>AeroDataBox</strong>
-            vyžádá letový řád daného letu. AeroDataBox obdrží jen číslo letu a
-            datum — ne tvoji IP adresu ani nic o tobě.
+            (přes tržiště API <strong>API.Market</strong>) vyžádá letový řád
+            daného letu. AeroDataBox obdrží jen číslo letu a datum — ne tvoji IP
+            adresu ani nic o tobě.
           </li>
           <li>
             <strong>Co se ukládá:</strong>
@@ -304,6 +307,26 @@
             nikdy číslo letu ani datum.
           </li>
         </ul>
+        <h3>3.8 Aktualizace aplikace (Expo)</h3>
+        <p>
+          Drobné opravy a aktualizace obsahu mezi vydáními v obchodě dodáváme
+          přes <strong>Expo Updates</strong> (Expo, 650 Industries, Inc.). Když
+          se Aplikace spustí a jsi online, zeptá se aktualizačního serveru Expo
+          (<code>u.expo.dev</code>), jestli je k dispozici novější verze, a
+          případně ji stáhne. Požadavek obsahuje jen technické údaje: verzi
+          aplikace, platformu, právě nainstalovanou aktualizaci a náhodný
+          identifikátor instalace vytvořený aktualizační knihovnou. Neobsahuje
+          nic, co jsi do Aplikace zadal(a); jako u každého internetového
+          požadavku obdrží server tvoji IP adresu.
+        </p>
+        <h3>3.9 Stav letu na Googlu (tvoje volba)</h3>
+        <p>
+          Pokud máš uložené číslo letu, karta letu nabídne tlačítko
+          <strong>Stav letu na Googlu</strong>. Klepnutím se v tvém prohlížeči
+          otevře vyhledávání Google pro dané číslo letu. Dokud neklepneš, nic se
+          neodesílá; poté platí zásady ochrany soukromí společnosti Google.
+          Aplikace si z Googlu nic nenačítá.
+        </p>
         <h2>4. Funkce zařízení a oprávnění</h2>
         <ul>
           <li>
@@ -328,8 +351,8 @@
           </li>
           <li>
             <strong>Internet</strong>
-            — používá se pouze pro volitelná stahování a analytiku popsané výše.
-            Všechny hlavní funkce fungují offline.
+            — používá se pouze pro stahování, kontrolu aktualizací a analytiku
+            popsané výše. Všechny hlavní funkce fungují offline.
           </li>
         </ul>
         <p>

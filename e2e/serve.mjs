@@ -48,7 +48,13 @@ function dynamicSibling(dir) {
 }
 
 function resolveFile(urlPath) {
-  const rel = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath);
+  } catch {
+    return null; // malformed % escape
+  }
+  const rel = normalize(decoded).replace(/^([/\\])+/, "");
   const abs = join(root, rel);
   if (abs !== root && !abs.startsWith(root + sep)) {
     return null; // path traversal

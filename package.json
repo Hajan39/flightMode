@@ -6,12 +6,12 @@
   "scripts": {
     "android": "expo start --android",
     "check": "ultracite check",
-    "deploy:android": "npx eas-cli build --platform android --auto-submit --profile production",
-    "deploy:internal": "npx eas-cli build --platform android --profile production --auto-submit-with-profile internal",
+    "deploy:android": "npx eas-cli@28.5.0 build --platform android --auto-submit --profile production",
+    "deploy:internal": "npx eas-cli@28.5.0 build --platform android --profile production --auto-submit-with-profile internal",
     "e2e": "playwright test --config e2e/playwright.config.ts",
     "e2e:build": "expo export --platform web --output-dir dist-e2e",
-    "eas:build:android": "npx eas-cli build --platform android --profile production",
-    "eas:submit:android": "npx eas-cli submit --platform android --profile production",
+    "eas:build:android": "npx eas-cli@28.5.0 build --platform android --profile production",
+    "eas:submit:android": "npx eas-cli@28.5.0 submit --platform android --profile production",
     "fix": "ultracite fix",
     "ios": "expo start --ios",
     "lint": "ultracite check",
@@ -41,6 +41,9 @@
       "/node_modules/",
       "<rootDir>/.claude/"
     ]
+  },
+  "overrides": {
+    "expo-router": "$expo-router"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

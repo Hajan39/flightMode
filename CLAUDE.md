@@ -35,7 +35,7 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 
 **Stack:** Expo 57 · React Native 0.86 · React 19 · Expo Router · Zustand 5 · AsyncStorage · expo-audio · expo-sensors · PostHog
 
-**App version:** 1.8.0 (in `app.json`). Bundle IDs: `com.hajan39.flightmode` (iOS + Android).
+**App version:** 1.8.1 (in `app.json`). Bundle IDs: `com.hajan39.flightmode` (iOS + Android).
 
 **Navigation:** Expo Router. Root stack in `app/_layout.tsx`. Main tabs in `app/(tabs)/`. Detail routes: `app/game/[id].tsx`, `app/content/[id].tsx`, `app/flight/edit.tsx`. Profile, settings, `app/preflight.tsx` (offline-readiness), `app/checklist.tsx` (travel checklist) and `app/converter.tsx` (currency/units) are modal stack screens; `app/destinations.tsx` (destination tips) and `app/phrasebook.tsx` are pushed card screens. Onboarding flow at `app/onboarding.tsx`.
 
@@ -195,7 +195,7 @@ Remote articles come from **`content/feed.json`** (`{ version, items: ContentIte
 - **Bundled:** `data/worldQuiz/<lang>.json` — 100 questions × 12 languages (`{ fallback, lang, questions: [{ answer, category, difficulty, explanation, id, options, question }] }`), loaded lazily via `data/worldQuiz/index.ts`. No `source`/`tags` in app data (never shown); provenance in `content/quiz/sources.json`.
 - **Build script:** `node scripts/build-quiz-data.mjs <quizDir>` (the question-pipeline folder: `checked/*-batch-NN.json`, `bundled/`, `i18n/<lang>/` — every language with a folder there gets packs) regenerates bundled files + packs deterministically and Biome-formats them. Missing translation → English fallback / no packs, with a WARNING; `__tests__/worldQuizData.test.ts` fails on a fallback file. Never hand-edit the generated JSON.
 - **Remote packs:** `content/quiz/<lang>/index.json` (`{ lang, packs: [{ id, file, count, bytes, sha256 }], version }`) + `pack-NNN.json` (≤ 250, never bundled ids) for all 12 languages (`QUIZ_REMOTE_LANGUAGES` in `utils/quizSync.ts`). Per-language `<lang>_drop` flags in the pipeline skip questions that give their answer away (or are region-sensitive) in that language. Publishing = re-run the script + commit (`release-main` ignores `content/**`). New waves append (pack assignment follows English order).
-- **Sync:** `utils/quizSync.ts` (fetch/validate; base URL `EXPO_PUBLIC_QUIZ_FEED_URL`, default raw.githubusercontent `main/content/quiz`) + `store/useQuizPackStore.ts` (fileStorage, hydration-gated, Online Sync policy, 24 h cooldown per language, ETag/304, 404 = not published, only new/changed-sha packs, invalid questions dropped) + `components/QuizSyncBootstrap.tsx`. Analytics: `quiz_pack_sync_result { result, packs }` only.
+- **Sync:** `utils/quizSync.ts` (fetch/validate; each pack's text is verified against the index `sha256` via `utils/sha256.ts`; base URL `EXPO_PUBLIC_QUIZ_FEED_URL`, default raw.githubusercontent `main/content/quiz`) + `store/useQuizPackStore.ts` (fileStorage, hydration-gated, Online Sync policy, 24 h cooldown per language, ETag/304, 404 = not published, only new/changed-sha packs, invalid questions dropped) + `components/QuizSyncBootstrap.tsx`. Analytics: `quiz_pack_sync_result { result, packs }` only.
 - **Selection:** `games/quiz/logic.ts` — `pickWithoutRepeats` (asked ids per language, capped at 2000, new cycle when exhausted), `shuffleOptions` (Fisher–Yates, answer index remapped). Quiz scoring / `updateProgress("quiz", score)` unchanged.
 
 ## Achievements
@@ -239,12 +239,13 @@ Event queue (max 100) is buffered until the PostHog sink is ready. `components/A
 GitHub Actions in `.github/workflows/`:
 
 - **`ci.yml`** — on every push and PR: `npx tsc --noEmit` + `npx biome ci .` (lint errors fail, warnings don't) + `npm test`. This is the quality gate; keep it green.
-- **`release-main.yml`** — on push to **`main`** (or manual `workflow_dispatch`): a `decide` job inspects the diff and **auto-picks the release lane**:
+- **`release-main.yml`** — on push to **`main`** (or manual `workflow_dispatch`): a `decide` job runs `scripts/release-lane.mjs` (diff against the last **successful** release run, safe fallback = build) and **auto-picks the release lane**; publish jobs run only on `main`:
   - **Build lane** (if any *breaking-sensitive* file changed: `app.json`, `app.config.*`, `eas.json`, `package.json`, `package-lock.json`, `babel.config.js`, `metro.config.js`, `plugins/**`, `modules/**`, `android/**`, `ios/**`) → `eas build --platform android --auto-submit --profile production` (native AAB + submit to the production track as draft; version code auto-increments via `autoIncrement`).
   - **OTA lane** (only JS/TS, translations, data, compatible assets changed) → `npm run ota:production` (derives the message from `CHANGELOG.md` `Unreleased`).
   - Requires the `EXPO_TOKEN` repo secret.
 - **`e2e.yml`** — Playwright E2E on PRs and main.
 - **`static-analysis.yml`** — CodeQL (JavaScript/TypeScript, security-and-quality) on PRs, main and weekly; Dependency Review blocks PRs that add a dependency with a high/critical advisory. No AI tokens or secrets.
+- **`.github/dependabot.yml`** — Dependabot opens grouped monthly update PRs (root npm, `services/flight-lookup`, GitHub Actions); never auto-merged. Expo SDK-coupled majors (and React Native minors) are ignored — SDK upgrades are manual. An npm PR merged to main goes down the Build lane. `package.json` `overrides` pins nested `expo-router` to the app's version (`@expo/cli`'s optional peer otherwise installs a second, newer copy and breaks the web export).
 - **Code review** is done by **GitHub Copilot** (enabled in repo settings → Rules) guided by `.github/copilot-instructions.md` (review checklist first; keep it under ~4,000 characters — Copilot code review reads only the start). There is no Claude review workflow.
 - `release-main.yml` ignores `.github/**`, `.githooks/**`, `**/*.md`, `content/**`, `docs/**`, `services/**` (no app release for CI, content, website or Worker changes).
 

@@ -24,9 +24,13 @@ UPSTREAM_TIMEOUT_MS = "6000"
 # Global upstream calls per UTC day (cache misses only). Keep below the
 # plan's quota and below the free KV limit of 1,000 writes/day.
 UPSTREAM_DAILY_CAP = "100"
+# Upstream calls one client (IPv4 address / IPv6 /64) may cause per UTC day,
+# so a single client cannot spend the whole global budget. 0 = off.
+CLIENT_DAILY_CAP = "20"
 # Positive cache: until the day after the flight, at most this many seconds.
 CACHE_MAX_SECONDS = "259200"
-# "Not found" answers are cached this long.
+# Definitive "not found" answers are cached this long (uncertain ones —
+# upstream 400 or an unreadable body — only for 60 s).
 NEGATIVE_CACHE_SECONDS = "21600"
 # Accepted dates: today − MAX_DAYS_BEHIND … today + MAX_DAYS_AHEAD (UTC).
 MAX_DAYS_BEHIND = "1"

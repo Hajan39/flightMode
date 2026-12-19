@@ -4,6 +4,7 @@
  * the full request flow with injected (fake) bindings.
  */
 import {
+  AMBIGUOUS_NOT_FOUND_TTL_SECONDS,
   buildUpstreamRequest,
   cacheKey,
   classifyUpstreamStatus,
@@ -21,6 +22,7 @@ import {
   parseConfig,
   parseUpstreamTime,
   positiveTtlSeconds,
+  rateLimitClientKey,
   takeBudget,
   validateQuery,
 } from "@/services/flight-lookup/src/core";
@@ -565,6 +567,65 @@ describe("handleLookup flow", () => {
     expect(kv.size).toBe(1);
   });
 
+  it("uncertain not-found answers are cached only briefly", async () => {
+    // Upstream 400 for a number we validated ourselves.
+    const bad = makeDeps({
+      fetchUpstream: async () => ({ json: async () => ({}), status: 400 }),
+    });
+    const res400 = await handleLookup(
+      "OK766",
+      "2026-11-14",
+      bad.deps,
+      DEFAULT_CONFIG
+    );
+    expect(res400.status).toBe(404);
+    expect(bad.kv.get("v1:OK766:2026-11-14")?.ttl).toBe(
+      AMBIGUOUS_NOT_FOUND_TTL_SECONDS
+    );
+
+    // 200 with a body that is not an (empty) list of flights.
+    const odd = makeDeps({
+      fetchUpstream: async () => ({
+        json: async () => ({ message: "changed shape" }),
+        status: 200,
+      }),
+    });
+    await handleLookup("OK766", "2026-11-14", odd.deps, DEFAULT_CONFIG);
+    expect(odd.kv.get("v1:OK766:2026-11-14")?.ttl).toBe(
+      AMBIGUOUS_NOT_FOUND_TTL_SECONDS
+    );
+
+    // An empty list is a definitive "no such flight".
+    const empty = makeDeps({
+      fetchUpstream: async () => ({ json: async () => [], status: 200 }),
+    });
+    await handleLookup("OK766", "2026-11-14", empty.deps, DEFAULT_CONFIG);
+    expect(empty.kv.get("v1:OK766:2026-11-14")?.ttl).toBe(
+      DEFAULT_CONFIG.negativeCacheSeconds
+    );
+  });
+
+  it("429 without upstream call when the client's daily budget is spent", async () => {
+    const takeClientBudget = jest.fn(async () => false);
+    const { calls, deps } = makeDeps({ takeClientBudget });
+    const res = await handleLookup("OK766", "2026-11-14", deps, DEFAULT_CONFIG);
+    expect(res).toEqual({
+      body: { error: "rate_limited" },
+      maxAge: 0,
+      status: 429,
+    });
+    expect(calls.upstream).toBe(0);
+    expect(calls.budget).toBe(0); // global budget untouched
+  });
+
+  it("a cached answer does not use the client's daily budget", async () => {
+    const takeClientBudget = jest.fn(async () => true);
+    const { deps } = makeDeps({ takeClientBudget });
+    await handleLookup("OK766", "2026-11-14", deps, DEFAULT_CONFIG);
+    await handleLookup("OK766", "2026-11-14", deps, DEFAULT_CONFIG);
+    expect(takeClientBudget).toHaveBeenCalledTimes(1);
+  });
+
   it("429 when the client is rate limited (before the cache)", async () => {
     const cacheGet = jest.fn(async () => null);
     const { calls, deps } = makeDeps({
@@ -646,5 +707,23 @@ describe("handleLookup flow", () => {
     });
     const res = await handleLookup("OK766", "2026-11-14", deps, DEFAULT_CONFIG);
     expect(res.status).toBe(200);
+  });
+});
+
+describe("rateLimitClientKey", () => {
+  it("keeps IPv4 addresses (also IPv4-mapped IPv6)", () => {
+    expect(rateLimitClientKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(rateLimitClientKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(rateLimitClientKey("unknown")).toBe("unknown");
+  });
+
+  it("groups IPv6 addresses by their /64", () => {
+    const a = rateLimitClientKey("2001:db8:12:3400:aaaa:bbbb:cccc:dddd");
+    const b = rateLimitClientKey("2001:0DB8:0012:3400::1");
+    expect(a).toBe("2001:db8:12:3400::/64");
+    expect(b).toBe(a);
+    expect(rateLimitClientKey("2001:db8:12:3401::1")).not.toBe(a);
+    expect(rateLimitClientKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(rateLimitClientKey("::1")).toBe("0:0:0:0::/64");
   });
 });

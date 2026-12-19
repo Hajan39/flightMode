@@ -86,7 +86,7 @@
     <main id="main" class="wrap prose">
       <article>
         <h1>Privacy Policy — FlightMode</h1>
-        <p class="meta"><strong>Last updated:</strong> 1 November 2026</p>
+        <p class="meta"><strong>Last updated:</strong> 19 December 2026</p>
         <h2>1. Introduction</h2>
         <p>
           This Privacy Policy describes how the FlightMode mobile application
@@ -195,13 +195,15 @@
             next app start before any event is sent.
           </li>
         </ul>
-        <h3>3.2 Article updates (GitHub)</h3>
+        <h3>3.2 Article and quiz updates (GitHub)</h3>
         <p>
           To deliver new travel articles without an app update, the App
           periodically downloads a public file (<code>content/feed.json</code>)
           from <strong>raw.githubusercontent.com</strong> (GitHub). Article
           images are downloaded from the image hosts listed in that file
-          (currently images.unsplash.com). These are plain downloads: no
+          (currently images.unsplash.com). In the same way, the quiz downloads
+          additional question packs for your language (<code>content/quiz</code>
+          files from raw.githubusercontent.com). These are plain downloads: no
           personal data is sent, but the servers receive your IP address and
           standard request information. This respects your
           <strong>Online Sync</strong>
@@ -258,6 +260,7 @@
             <strong>Cloudflare Workers</strong>
             (Cloudflare, Inc.), which asks the flight-data provider
             <strong>AeroDataBox</strong>
+            (reached through the API marketplace <strong>API.Market</strong>)
             for the schedule of that flight. AeroDataBox receives only the
             flight number and date — not your IP address or anything about you.
           </li>
@@ -286,6 +289,28 @@
             flight number or date.
           </li>
         </ul>
+        <h3>3.8 App updates (Expo)</h3>
+        <p>
+          Small fixes and content updates are delivered between store releases
+          through <strong>Expo Updates</strong> (Expo, 650 Industries, Inc.).
+          When the App starts and you are online, it asks Expo's update server (<code
+            >u.expo.dev</code
+          >) whether a newer version is available and downloads it if so. The
+          request contains technical information only: the app version,
+          platform, the update currently installed and a random installation
+          identifier created by the update library. It contains nothing you
+          entered in the App; like any internet request, the server receives
+          your IP address.
+        </p>
+        <h3>3.9 Flight status on Google (your choice)</h3>
+        <p>
+          If you saved a flight number, the flight card offers a
+          <strong>Flight status on Google</strong>
+          button. Tapping it opens a Google search for that flight number in
+          your browser. Nothing is sent until you tap; after that, Google's own
+          privacy policy applies. The App does not read anything back from
+          Google.
+        </p>
         <h2>4. Device Features and Permissions</h2>
         <ul>
           <li>
@@ -309,7 +334,7 @@
           </li>
           <li>
             <strong>Internet</strong>
-            — used only for the optional downloads and analytics described
+            — used only for the downloads, update checks and analytics described
             above. All core features work offline.
           </li>
         </ul>

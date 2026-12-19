@@ -135,6 +135,7 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 2026-12-19
 
+- bezpecnost + udrzba (nativni build **1.8.1**): patch updaty Expo SDK 57, zustand 5.1.0, posthog 4.90.1, `npm audit fix` (critical 1 → 0, high 6 → 3; zbyva `decode-uri-component` v expo-router — oprava az se SDK 58); feed: `sources[].url` jen https; CI s read-only tokenem, actions tretich stran pripnute na SHA. Tri nezavisle security review (app, nativni modul + konfigurace, CI + Worker + web): zadny high nalez; opraveno: release jen z `main`, `EXPO_TOKEN` jen v publish kroku, `eas-cli` pripnute, validace feedu (typy vsech jazyku, limity, feed nemuze zamknout free clanek za Plus), blokovana nepotrebna Android opravneni, zasady soukromi doplneny (Expo updates, kvizove balicky, API.Market, odkaz na Google); Dependabot (`.github/dependabot.yml`); kvizove balicky se overuji proti SHA-256 z indexu (`utils/sha256.ts`); release lane rozhoduje `scripts/release-lane.mjs` proti poslednimu USPESNEMU releasu (nativni zmena vypadla z fronty → stejne build); Worker: nejiste „nenalezeno" jen 60 s, IPv6 po /64, denni limit na klienta
 - karta letu na Home: tlacitko „Stav letu na Googlu" (jen pri platnem cisle letu) otevre `https://www.google.com/search?q=<cislo>` v prohlizeci — Google tam ukaze svou kartu se stavem letu (gate, zpozdeni, prilet). Google nema verejne letove API, aplikace nic nestahuje ani neparsuje. Analytika `flight_status_opened { phase }` bez cisla letu. 2 nove klice × 12 jazyku
 
 ## 2026-11-07

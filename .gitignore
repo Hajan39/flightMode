@@ -55,3 +55,9 @@ modules/*/android/build/
 dist-e2e/
 test-results/
 playwright-report/
+
+# Signing / service credentials (never commit)
+*.keystore
+google-services.json
+GoogleService-Info.plist
+*service-account*.json

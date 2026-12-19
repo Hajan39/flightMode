@@ -1,4 +1,5 @@
 import contentJson from "@/data/content.json";
+import { mergeContentItems } from "@/hooks/useContentItems";
 import { en } from "@/i18n/locales/en";
 import type { ContentItem } from "@/types/content";
 import {
@@ -279,6 +280,49 @@ describe("content validation: plus + sources", () => {
     expect(isContentItem({ ...valid, sources: [] })).toBe(true);
     expect(isContentItem({ ...valid, sources: "https://x" })).toBe(false);
     expect(isContentItem({ ...valid, sources: [{ title: "T" }] })).toBe(false);
+    // Only plain https links — never javascript:, intent:, file: or user@host.
+    for (const url of [
+      "javascript:alert(1)",
+      "intent://x#Intent;end",
+      "file:///data/x",
+      "http://example.com",
+      "https://user@example.com/",
+    ]) {
+      expect(isContentItem({ ...valid, sources: [{ title: "T", url }] })).toBe(
+        false
+      );
+    }
+  });
+
+  test("every language value must be a bounded string; ids are slugs", () => {
+    expect(
+      isContentItem({ ...valid, body: { cs: 5, en: "ok" } as never })
+    ).toBe(false);
+    expect(
+      isContentItem({ ...valid, title: { cs: { a: 1 }, en: "ok" } as never })
+    ).toBe(false);
+    expect(isContentItem({ ...valid, body: { en: "x".repeat(60_001) } })).toBe(
+      false
+    );
+    expect(isContentItem({ ...valid, id: "../etc" })).toBe(false);
+    expect(isContentItem({ ...valid, id: "a".repeat(81) })).toBe(false);
+  });
+
+  test("a remote item cannot put a bundled free article behind Plus", () => {
+    const free = { ...valid, id: "free-one" };
+    const plusGuide = { ...valid, id: "plus-one", plus: true };
+    const merged = mergeContentItems(
+      [free, plusGuide],
+      [
+        { ...free, plus: true },
+        { ...plusGuide, plus: true },
+        { ...valid, id: "new-plus", plus: true },
+      ]
+    );
+    const byId = new Map(merged.map((i) => [i.id, i]));
+    expect(byId.get("free-one")?.plus).toBe(false);
+    expect(byId.get("plus-one")?.plus).toBe(true);
+    expect(byId.get("new-plus")?.plus).toBe(true);
   });
 
   test("the feed parser keeps valid Plus items and drops malformed ones", () => {

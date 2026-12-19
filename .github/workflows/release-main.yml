@@ -28,56 +28,33 @@ jobs:
   decide:
     name: Decide Release Lane
     runs-on: ubuntu-latest
+    permissions:
+      actions: read # list earlier release runs
+      contents: read
     outputs:
-      should_build: ${{ steps.filter.outputs.should_build }}
+      should_build: ${{ steps.lane.outputs.should_build }}
       lane: ${{ steps.lane.outputs.value }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0 # full history: diff against the last released commit
 
-      - name: Detect Breaking-Sensitive Changes
-        id: filter
-        uses: dorny/paths-filter@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          filters: |
-            should_build:
-              - 'app.json'
-              - 'app.config.js'
-              - 'app.config.ts'
-              - 'eas.json'
-              - 'package.json'
-              - 'package-lock.json'
-              - 'babel.config.js'
-              - 'metro.config.js'
-              - 'plugins/**'
-              - 'modules/**'
-              - 'android/**'
-              - 'ios/**'
-
-      - name: Set Lane Output
+      # Build lane when a native-sensitive file changed since the LAST
+      # SUCCESSFUL release (not just the last commit) — see the script header.
+      - name: Decide Lane
         id: lane
-        run: |
-          if [ "${{ steps.filter.outputs.should_build }}" = "true" ]; then
-            echo "value=build" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=ota" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Print Decision
-        run: |
-          echo "Release lane: ${{ steps.lane.outputs.value }}"
-          echo "Breaking-sensitive change detected: ${{ steps.filter.outputs.should_build }}"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release-lane.mjs
 
   build_and_deploy:
     name: Build + Submit Android
     needs: decide
-    if: needs.decide.outputs.should_build == 'true'
+    # Production publishes only ever come from main (a manual dispatch on
+    # another branch must not ship unreviewed code).
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.should_build == 'true'
     runs-on: ubuntu-latest
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -91,16 +68,18 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # The token is scoped to this step only (not visible to `npm ci`
+      # install scripts); eas-cli is pinned to an exact version.
       - name: Build and Submit (production)
-        run: npx eas-cli build --platform android --auto-submit --profile production --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@28.5.0 build --platform android --auto-submit --profile production --non-interactive
 
   ota_production:
     name: OTA Production
     needs: decide
-    if: needs.decide.outputs.should_build != 'true'
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.should_build != 'true'
     runs-on: ubuntu-latest
-    env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -115,4 +94,6 @@ jobs:
         run: npm ci
 
       - name: Publish OTA from CHANGELOG Unreleased
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: npm run ota:production
