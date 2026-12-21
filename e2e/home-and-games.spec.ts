@@ -47,7 +47,11 @@ test("Games tab lists games and search filters them", async ({ page }) => {
   await page.getByRole("tab", { name: /Games/ }).click();
   await expect(page).toHaveURL(/\/games$/);
 
-  const cards = page.getByRole("button", { name: /~\d+ min/ });
+  // Expo Router 58 keeps the other tabs mounted under an `inert` wrapper
+  // (not `display: none`), so leave their cards out.
+  const cards = page
+    .getByRole("button", { name: /~\d+ min/ })
+    .and(page.locator(":not([inert] *)"));
   // The list renders progressively; wait for it to fill.
   await expect.poll(() => cards.count()).toBeGreaterThan(20);
 
@@ -96,6 +100,8 @@ test("Memory: flip two cards, header back", async ({ page }) => {
   // Face-down cards show "?"; the rules button "?" comes first in the DOM,
   // so take cards from the end of the list.
   const faceDown = page.getByText("?", { exact: true });
+  // The board mounts a moment after the URL changes: wait for the cards.
+  await expect.poll(() => faceDown.count()).toBeGreaterThan(1);
   const before = await faceDown.count();
   await faceDown.last().click();
   await expect(faceDown).toHaveCount(before - 1);

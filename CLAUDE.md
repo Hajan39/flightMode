@@ -33,9 +33,9 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 
 ## Architecture
 
-**Stack:** Expo 57 · React Native 0.86 · React 19 · Expo Router · Zustand 5 · AsyncStorage · expo-audio · expo-sensors · PostHog
+**Stack:** Expo 58 · React Native 0.88 · React 19 · Expo Router · Zustand 5 · AsyncStorage · expo-audio · expo-sensors · PostHog
 
-**App version:** 1.8.2 (in `app.json`). Bundle IDs: `com.hajan39.flightmode` (iOS + Android).
+**App version:** 1.9.0 (in `app.json`). Bundle IDs: `com.hajan39.flightmode` (iOS + Android).
 
 **Navigation:** Expo Router. Root stack in `app/_layout.tsx`. Main tabs in `app/(tabs)/`. Detail routes: `app/game/[id].tsx`, `app/content/[id].tsx`, `app/flight/edit.tsx`. Profile, settings, `app/preflight.tsx` (offline-readiness), `app/checklist.tsx` (travel checklist) and `app/converter.tsx` (currency/units) are modal stack screens; `app/destinations.tsx` (destination tips) and `app/phrasebook.tsx` are pushed card screens. Onboarding flow at `app/onboarding.tsx`.
 
@@ -245,7 +245,7 @@ GitHub Actions in `.github/workflows/`:
   - Requires the `EXPO_TOKEN` repo secret.
 - **`e2e.yml`** — Playwright E2E on PRs and main.
 - **`static-analysis.yml`** — CodeQL (JavaScript/TypeScript, security-and-quality) on PRs, main and weekly; Dependency Review blocks PRs that add a dependency with a high/critical advisory. No AI tokens or secrets.
-- **`.github/dependabot.yml`** — Dependabot opens grouped monthly update PRs (root npm, `services/flight-lookup`, GitHub Actions); never auto-merged. All majors, the SDK-pinned packages (react, react-native and its native libraries — React must equal RN's built-in renderer) and the lint toolchain (Biome / Ultracite) are ignored — those upgrades are manual. An npm PR merged to main goes down the Build lane. `package.json` `overrides` pins nested `expo-router` to the app's version (`@expo/cli`'s optional peer otherwise installs a second, newer copy and breaks the web export).
+- **`.github/dependabot.yml`** — Dependabot opens grouped monthly update PRs (root npm, `services/flight-lookup`, GitHub Actions); never auto-merged. All majors, the SDK-pinned packages (react, react-native and its native libraries — React must equal RN's built-in renderer) and the lint toolchain (Biome / Ultracite) are ignored — those upgrades are manual. An npm PR merged to main goes down the Build lane.
 - **Code review** is done by **GitHub Copilot** (enabled in repo settings → Rules) guided by `.github/copilot-instructions.md` (review checklist first; keep it under ~4,000 characters — Copilot code review reads only the start). There is no Claude review workflow.
 - `release-main.yml` ignores `.github/**`, `.githooks/**`, `**/*.md`, `content/**`, `docs/**`, `services/**` (no app release for CI, content, website or Worker changes).
 

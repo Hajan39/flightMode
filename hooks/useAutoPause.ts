@@ -71,7 +71,9 @@ export function useAutoPause(onPause: () => void, enabled = true): void {
     }
     const sub = AppState.addEventListener(
       "change",
-      createAutoPauseListener(AppState.currentState, () => pauseNow())
+      createAutoPauseListener(AppState.currentState as AppStateStatus, () =>
+        pauseNow()
+      )
     );
     return () => sub.remove();
   }, [enabled]);

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -169,7 +169,7 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const completeOnboarding = useSettingsStore((s) => s.completeOnboarding);
   const haptic = useHaptic();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   // Pages are exactly one window wide; follow rotation / foldable resizes.
   const { width: pageWidth } = useWindowDimensions();

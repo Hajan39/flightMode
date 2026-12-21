@@ -1,4 +1,10 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   type AccessibilityActionEvent,
   type GestureResponderEvent,
@@ -213,8 +219,8 @@ export default function CargoBlocksGame() {
   const lift = cell * 1.2;
 
   // Window-space origins (touches arrive as pageX/pageY).
-  const rootRef = useRef<RNView>(null);
-  const boardRef = useRef<RNView>(null);
+  const rootRef = useRef<ComponentRef<typeof RNView>>(null);
+  const boardRef = useRef<ComponentRef<typeof RNView>>(null);
   const rootOrigin = useRef<Point>({ x: 0, y: 0 });
   const boardOrigin = useRef<Point>({ x: 0, y: 0 });
   const measure = () => {
