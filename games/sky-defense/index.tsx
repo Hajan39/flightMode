@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import {
@@ -724,7 +724,7 @@ export default function SkyDefenseGame() {
   // locationX/Y, which is relative to whichever child (enemy, tower, grid
   // line) was actually under the finger and would land the tower on the
   // wrong cell when tapping over on-board elements.
-  const boardViewRef = useRef<RNView>(null);
+  const boardViewRef = useRef<ComponentRef<typeof RNView>>(null);
   const boardOriginRef = useRef({ x: 0, y: 0 });
   const measureBoard = () => {
     boardViewRef.current?.measureInWindow((x, y) => {

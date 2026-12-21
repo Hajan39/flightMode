@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Animated,
   type GestureResponderEvent,
@@ -316,7 +322,7 @@ export default function WordSearchGame() {
   };
 
   // ── Drag across letters ──
-  const boardRef = useRef<RNView>(null);
+  const boardRef = useRef<ComponentRef<typeof RNView>>(null);
   const boardOrigin = useRef({ x: 0, y: 0 });
   const dragStart = useRef<number | null>(null);
   const cellFromTouch = (e: GestureResponderEvent): number | null => {

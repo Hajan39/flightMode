@@ -145,7 +145,7 @@ export default function TabLayout() {
         name="index"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color} name="home-outline" size={size} />
+            <Ionicons color={color as string} name="home-outline" size={size} />
           ),
           title: t("tabsHome"),
         }}
@@ -155,7 +155,7 @@ export default function TabLayout() {
         options={{
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              color={color}
+              color={color as string}
               name="game-controller-outline"
               size={size}
             />
@@ -167,7 +167,11 @@ export default function TabLayout() {
         name="explore"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color} name="compass-outline" size={size} />
+            <Ionicons
+              color={color as string}
+              name="compass-outline"
+              size={size}
+            />
           ),
           title: t("tabsExplore"),
         }}
@@ -176,7 +180,7 @@ export default function TabLayout() {
         name="relax"
         options={{
           tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color} name="leaf-outline" size={size} />
+            <Ionicons color={color as string} name="leaf-outline" size={size} />
           ),
           title: t("tabsRelax"),
         }}

@@ -133,6 +133,10 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 4. Changelog
 
+## 2026-12-21
+
+- upgrade na **Expo SDK 58** (nativni build **1.9.0**): RN 0.88.2, React 19.3, reanimated 4.7.1, worklets 0.13.3; bez zmen funkci; upravy typu (ref na ScrollView/View, `StyleProp`, barva ikon v tab baru); `npm audit` 0 high; `overrides` pro expo-router odebrano; `react-test-renderer` jako prima dev zavislost. Overeno: tsc, Biome, Jest, Playwright E2E na webovem exportu, `expo prebuild` pro Android. Neovereno: release build na zarizeni
+
 ## 2026-12-20
 
 - nativni build **1.8.2**: prvni seskupeny Dependabot update knihoven (expo-updates 57.0.29, expo-notifications 57.0.26, expo-splash-screen, expo-build-properties, expo-insights, zustand 5.1.0, posthog-react-native 4.90.1) — v 1.8.1 tyto verze oproti puvodnimu zapisu nebyly; GitHub Actions na aktualnich hlavnich verzich; Dependabot zprisnen (bez majoru, bez balicku pripnutych Expo SDK, bez lint toolchainu)

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -39,7 +39,7 @@ export default function PhrasebookScreen() {
   const initial: PhraseLanguageCode = getPhraseLanguage(lang)?.code ?? "es";
   const [active, setActive] = useState<PhraseLanguageCode>(initial);
   const language = getPhraseLanguage(active) ?? phraseLanguageList[0];
-  const chipScrollRef = useRef<ScrollView>(null);
+  const chipScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   // The opening language (often deep-linked, e.g. Japanese far down the
   // list) is scrolled into view once its chip has been laid out.
   const initialChipScrolledRef = useRef<boolean>(false);

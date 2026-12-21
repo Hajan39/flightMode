@@ -1,6 +1,6 @@
 # Copilot instructions — FlightMode
 
-FlightMode is an offline-first Expo / React Native app (Expo 57, RN 0.86, React 19 with the React Compiler, Expo Router, Zustand 5) for airplane passengers: 47 games, kids mode, a world quiz, relax audio and offline travel tools. The full architecture reference is `CLAUDE.md` in the repo root; it wins when this file and the code disagree.
+FlightMode is an offline-first Expo / React Native app (Expo 58, RN 0.88, React 19 with the React Compiler, Expo Router, Zustand 5) for airplane passengers: 47 games, kids mode, a world quiz, relax audio and offline travel tools. The full architecture reference is `CLAUDE.md` in the repo root; it wins when this file and the code disagree.
 
 ## Code review checklist (check every PR against these)
 

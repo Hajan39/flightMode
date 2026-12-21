@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import {
   type AccessibilityActionEvent,
   type AccessibilityActionInfo,
@@ -314,7 +314,7 @@ export default function SkyMatchGame() {
 
   const busy = useRef<boolean>(false);
   const idGen = useRef<IdGen>(createIdGen());
-  const boardRef = useRef<RNView>(null);
+  const boardRef = useRef<ComponentRef<typeof RNView>>(null);
   const origin = useRef({ x: 0, y: 0 });
   const touchStart = useRef<{ cell: number; x: number; y: number } | null>(
     null

@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
-import { useMemo, useRef, useState } from "react";
+import { type ComponentRef, useMemo, useRef, useState } from "react";
 import {
   type LayoutChangeEvent,
   Pressable,
@@ -36,7 +36,7 @@ export default function DestinationsScreen() {
   const focusedId =
     hasFocusParam && focus ? focus : (destinations[0]?.id ?? null);
   const [expandedId, setExpandedId] = useState<string | null>(focusedId);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   // Card to bring into view on its next layout: the deep-linked one on open,
   // then whichever card the traveller expands.
   const pendingScrollIdRef = useRef<string | null>(

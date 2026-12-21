@@ -3,6 +3,7 @@ import {
   type GestureResponderEvent,
   Pressable,
   type PressableProps,
+  type StyleProp,
   type ViewStyle,
 } from "react-native";
 import Animated, {
@@ -13,7 +14,7 @@ import Animated, {
 
 type Props = PressableProps & {
   children: ReactNode;
-  style?: ViewStyle | ViewStyle[];
+  style?: StyleProp<ViewStyle>;
   scaleTo?: number;
 };
 

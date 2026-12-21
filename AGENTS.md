@@ -23,7 +23,7 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 
 ## Architecture
 
-**Stack:** Expo 57 · React Native 0.86 · React 19 · Expo Router · Zustand 5 · AsyncStorage · expo-audio · PostHog
+**Stack:** Expo 58 · React Native 0.88 · React 19 · Expo Router · Zustand 5 · AsyncStorage · expo-audio · PostHog
 
 **App version:** 1.4.0 (in `app.json`). Bundle IDs: `com.hajan39.flightmode` (iOS + Android).
 
