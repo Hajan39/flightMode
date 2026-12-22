@@ -342,8 +342,21 @@ export default function RunwayJamGame() {
 
   const stars = getFinalStars(moves, level.minMoves, hintsUsed);
   const exitTop = BOARD_PADDING + 2 * cellStep + cellSize / 2 - 12;
-  const hintCellKey =
-    hintMove === null ? null : hintMove.row * GRID_SIZE + hintMove.col;
+  // The hint marks the cell to tap. A tap moves the piece's leading edge to
+  // the tapped cell, so for moves right / down that is the far end of the
+  // piece at its target position, not its origin.
+  let hintCellKey: number | null = null;
+  if (hintMove !== null) {
+    const hinted = pieces.find((p) => p.id === hintMove.id);
+    let hintRow = hintMove.row;
+    let hintCol = hintMove.col;
+    if (hinted?.horiz && hintMove.col > hinted.col) {
+      hintCol += hinted.len - 1;
+    } else if (hinted && !hinted.horiz && hintMove.row > hinted.row) {
+      hintRow += hinted.len - 1;
+    }
+    hintCellKey = hintRow * GRID_SIZE + hintCol;
+  }
 
   return (
     <View style={s.root}>

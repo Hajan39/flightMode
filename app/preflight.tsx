@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
@@ -9,6 +10,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
 import { gameRegistry } from "@/data/games";
+import { getBundledWorldQuestions } from "@/data/worldQuiz";
 import { useContentItems } from "@/hooks/useContentItems";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
@@ -17,11 +19,22 @@ import {
   useChecklistStore,
 } from "@/store/useChecklistStore";
 import { useContentStore } from "@/store/useContentStore";
+import { useImageCacheStore } from "@/store/useImageCacheStore";
 import { canSyncOnNetwork, useNetworkStore } from "@/store/useNetworkStore";
-import { useRatesStore } from "@/store/useRatesStore";
+import { selectQuizDownload, useQuizPackStore } from "@/store/useQuizPackStore";
+import { getRatesProvenance, useRatesStore } from "@/store/useRatesStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { captureAnalyticsEvent } from "@/utils/analytics";
-import { hasContentSyncEndpoint } from "@/utils/contentSync";
+import {
+  type DownloadState,
+  decideDownloadState,
+  hasContentSyncEndpoint,
+} from "@/utils/contentSync";
+import {
+  type ArticleImageCounts,
+  getArticleImageCounts,
+  syncArticleImages,
+} from "@/utils/imageSync";
 
 function ReadyRow({
   icon,
@@ -75,6 +88,326 @@ function ReadyRow({
   );
 }
 
+type Translate = ReturnType<typeof useTranslation>["t"];
+
+function downloadStateLabel(state: DownloadState, t: Translate) {
+  switch (state) {
+    case "stored":
+      return t("preflightReadyLabel");
+    case "downloading":
+      return t("preflightDownloadDownloading");
+    case "failed":
+      return t("preflightRefreshFailed");
+    case "blocked":
+      return t("preflightRefreshBlocked");
+    case "offline":
+      return t("preflightDownloadOffline");
+    default:
+      return t("preflightDownloadMissing");
+  }
+}
+
+const STATE_ICONS = {
+  blocked: "settings-outline",
+  failed: "refresh",
+  missing: "cloud-download-outline",
+  offline: "cloud-offline-outline",
+  stored: "checkmark-circle",
+} as const;
+
+/** One optional download: what is stored, and what a tap can do about the rest. */
+function DownloadRow({
+  detail,
+  disabled,
+  icon,
+  label,
+  onDownload,
+  onOpenSettings,
+  state,
+  t,
+  theme,
+}: {
+  /** What is on the device right now. */
+  detail: string;
+  disabled: boolean;
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onDownload: () => void;
+  onOpenSettings: () => void;
+  state: DownloadState;
+  t: Translate;
+  theme: (typeof Colors)["dark"];
+}) {
+  let onPress: (() => void) | undefined;
+  if (state === "blocked") {
+    onPress = onOpenSettings;
+  } else if (state === "failed" || state === "missing") {
+    onPress = onDownload;
+  }
+  const Wrapper = onPress ? AnimatedPressable : View;
+  return (
+    <Wrapper
+      style={[styles.row, { borderColor: theme.border }]}
+      {...(onPress
+        ? { accessibilityState: { disabled }, disabled, onPress }
+        : {})}
+    >
+      <View
+        darkColor="transparent"
+        lightColor="transparent"
+        style={[styles.rowIcon, { backgroundColor: theme.accentSoft }]}
+      >
+        <Ionicons color={theme.tint} name={icon} size={20} />
+      </View>
+      <View
+        darkColor="transparent"
+        lightColor="transparent"
+        style={styles.rowText}
+      >
+        <Text style={styles.rowLabel}>{label}</Text>
+        <Text style={[styles.rowSub, { color: theme.mutedText }]}>
+          {detail}
+        </Text>
+        <Text
+          style={[
+            styles.rowSub,
+            { color: state === "failed" ? theme.text : theme.mutedText },
+          ]}
+        >
+          {downloadStateLabel(state, t)}
+        </Text>
+      </View>
+      {state === "downloading" ? (
+        <ActivityIndicator color={theme.tint} size="small" />
+      ) : (
+        <Ionicons
+          color={state === "stored" ? theme.successBorder : theme.mutedText}
+          name={STATE_ICONS[state]}
+          size={22}
+        />
+      )}
+    </Wrapper>
+  );
+}
+
+/** Optional online extras: per-download truth + "download everything now". */
+function OptionalDownloads({
+  articles,
+  theme,
+}: {
+  articles: ReturnType<typeof useContentItems>;
+  theme: (typeof Colors)["dark"];
+}) {
+  const { language, t } = useTranslation();
+  const push = usePushGuard();
+  const isInternetReachable = useNetworkStore((s) => s.isInternetReachable);
+  const networkType = useNetworkStore((s) => s.type);
+  const syncNetworkPolicy = useSettingsStore((s) => s.syncNetworkPolicy);
+
+  const contentStatus = useContentStore((s) => s.status);
+  const contentVersion = useContentStore((s) => s.version);
+  const contentSyncedAt = useContentStore((s) => s.lastSyncAt);
+  const syncContent = useContentStore((s) => s.syncContent);
+  const quizState = useQuizPackStore();
+  const ratesStatus = useRatesStore((s) => s.status);
+  const rates = useRatesStore((s) => s.rates);
+  const ratesAsOf = useRatesStore((s) => s.ratesAsOf);
+  const syncRates = useRatesStore((s) => s.syncRates);
+  const imageStatus = useImageCacheStore((s) => s.status);
+  const imageCache = useImageCacheStore((s) => s.cache);
+
+  const [downloadingAll, setDownloadingAll] = useState(false);
+  // Counted from the files, not the list: the system may have purged some.
+  const [images, setImages] = useState<ArticleImageCounts | null>(null);
+  useEffect(() => {
+    let alive = true;
+    // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
+    void getArticleImageCounts(articles, imageCache).then((counts) => {
+      if (alive) {
+        setImages(counts);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [articles, imageCache]);
+
+  const online = isInternetReachable === true;
+  const allowed = canSyncOnNetwork(
+    { isInternetReachable, type: networkType },
+    syncNetworkPolicy
+  );
+  const quiz = selectQuizDownload(quizState, language);
+  const provenance = getRatesProvenance({ rates, ratesAsOf });
+
+  const rowState = (status: string, stored: boolean, canSync = allowed) =>
+    decideDownloadState({
+      allowed: canSync,
+      failed: status === "error",
+      online,
+      stored,
+      syncing: status === "syncing",
+    });
+  const states = {
+    articles: rowState(
+      contentStatus,
+      contentVersion !== null && contentSyncedAt !== null,
+      allowed && hasContentSyncEndpoint()
+    ),
+    images: rowState(
+      imageStatus,
+      images !== null && images.cached >= images.total
+    ),
+    quiz: rowState(quizState.status, quiz.complete),
+    rates: rowState(ratesStatus, provenance.live),
+  };
+  const all = Object.values(states);
+  const busy = downloadingAll || all.includes("downloading");
+  const allStored = all.every((state) => state === "stored");
+
+  const downloadArticles = () => syncContent({ force: true });
+  const downloadQuiz = () => quizState.syncQuizPacks(language, { force: true });
+  const downloadRates = () => syncRates({ force: true });
+  const downloadImages = () => syncArticleImages({ retryFailed: "now" });
+  const downloadAll = async () => {
+    setDownloadingAll(true);
+    try {
+      // The feed first: it decides which images there are.
+      await downloadArticles();
+      await downloadQuiz();
+      await downloadRates();
+      await downloadImages();
+    } finally {
+      setDownloadingAll(false);
+    }
+  };
+  const openSettings = () => push("/settings");
+
+  let buttonLabel = t("preflightRefresh");
+  if (busy) {
+    buttonLabel = t("preflightRefreshing");
+  } else if (!allowed) {
+    buttonLabel = t("preflightRefreshBlocked");
+  } else if (all.includes("failed")) {
+    buttonLabel = t("preflightRefreshFailed");
+  }
+
+  const rowProps = { disabled: busy, onOpenSettings: openSettings, t, theme };
+  return (
+    <>
+      <Text style={styles.sectionTitle}>{t("preflightDownloadTitle")}</Text>
+      <View
+        darkColor="transparent"
+        lightColor="transparent"
+        style={styles.list}
+      >
+        <DownloadRow
+          {...rowProps}
+          detail={
+            contentVersion !== null && contentSyncedAt !== null
+              ? t("preflightDownloadArticlesSynced", {
+                  date: new Date(contentSyncedAt).toLocaleDateString(language, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  }),
+                })
+              : t("preflightDownloadBundledOnly")
+          }
+          icon="newspaper-outline"
+          label={t("preflightDownloadArticles")}
+          onDownload={downloadArticles}
+          state={states.articles}
+        />
+        <DownloadRow
+          {...rowProps}
+          detail={t("preflightDownloadQuizCount", {
+            bundled: getBundledWorldQuestions(language).length,
+            downloaded: quiz.count,
+          })}
+          icon="help-circle-outline"
+          label={t("preflightDownloadQuiz")}
+          onDownload={downloadQuiz}
+          state={states.quiz}
+        />
+        <DownloadRow
+          {...rowProps}
+          detail={t(
+            provenance.live ? "converterRatesLive" : "converterRatesAsOf",
+            { date: provenance.asOf }
+          )}
+          icon="cash-outline"
+          label={t("preflightDownloadRates")}
+          onDownload={downloadRates}
+          state={states.rates}
+        />
+        {images ? (
+          <DownloadRow
+            {...rowProps}
+            detail={t("preflightDownloadImagesCount", { ...images })}
+            icon="image-outline"
+            label={t("preflightDownloadImages")}
+            onDownload={downloadImages}
+            state={states.images}
+          />
+        ) : null}
+      </View>
+
+      {allStored ? (
+        <View
+          style={[
+            styles.networkRow,
+            {
+              backgroundColor: theme.successSurface,
+              borderColor: theme.successBorder,
+            },
+          ]}
+        >
+          <Ionicons
+            color={theme.successBorder}
+            name="checkmark-circle"
+            size={18}
+          />
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[styles.networkText, { color: theme.text }]}
+          >
+            {t("preflightDownloadAllStored")}
+          </Text>
+        </View>
+      ) : null}
+
+      {online ? (
+        <AnimatedPressable
+          accessibilityState={{ busy, disabled: busy }}
+          disabled={busy}
+          onPress={() => {
+            if (allowed) {
+              // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
+              void downloadAll();
+            } else {
+              openSettings();
+            }
+          }}
+          style={[
+            styles.refreshBtn,
+            { backgroundColor: theme.tint, opacity: busy ? 0.6 : 1 },
+          ]}
+        >
+          <Ionicons
+            color={theme.onTint}
+            name="cloud-download-outline"
+            size={18}
+          />
+          <Text style={[styles.refreshText, { color: theme.onTint }]}>
+            {buttonLabel}
+          </Text>
+        </AnimatedPressable>
+      ) : null}
+    </>
+  );
+}
+
 export default function PreflightScreen() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
@@ -89,35 +422,10 @@ export default function PreflightScreen() {
     getCurrentDestinationItemIds()
   );
   const isInternetReachable = useNetworkStore((s) => s.isInternetReachable);
-  const networkType = useNetworkStore((s) => s.type);
-  const syncNetworkPolicy = useSettingsStore((s) => s.syncNetworkPolicy);
-  const syncStatus = useContentStore((s) => s.status);
-  const syncContent = useContentStore((s) => s.syncContent);
-  const syncRates = useRatesStore((s) => s.syncRates);
 
   const online = isInternetReachable === true;
   const gameCount = gameRegistry.length;
   const articleCount = articles.length;
-
-  // "skipped" means up to date only when it was the cooldown; when the sync
-  // setting (or a missing feed) blocked it, nothing was checked at all.
-  const syncBlocked = !(
-    hasContentSyncEndpoint() &&
-    canSyncOnNetwork(
-      { isInternetReachable, type: networkType },
-      syncNetworkPolicy
-    )
-  );
-  let refreshLabel = t("preflightRefresh");
-  if (syncStatus === "syncing") {
-    refreshLabel = t("preflightRefreshing");
-  } else if (syncStatus === "error") {
-    refreshLabel = t("preflightRefreshFailed");
-  } else if (syncStatus === "skipped" && syncBlocked) {
-    refreshLabel = t("preflightRefreshBlocked");
-  } else if (syncStatus === "success" || syncStatus === "skipped") {
-    refreshLabel = t("preflightUpToDate");
-  }
 
   return (
     <SafeAreaView
@@ -223,28 +531,8 @@ export default function PreflightScreen() {
           </Text>
         </View>
 
-        {/* Optional: refresh remote content while still online */}
-        {online && (
-          <AnimatedPressable
-            disabled={syncStatus === "syncing"}
-            onPress={() => {
-              // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
-              void syncContent();
-              // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
-              void syncRates({ force: true });
-            }}
-            style={[
-              styles.refreshBtn,
-              {
-                backgroundColor: theme.tint,
-                opacity: syncStatus === "syncing" ? 0.6 : 1,
-              },
-            ]}
-          >
-            <Ionicons color="#fff" name="cloud-download-outline" size={18} />
-            <Text style={styles.refreshText}>{refreshLabel}</Text>
-          </AnimatedPressable>
-        )}
+        {/* Optional extras to fetch while still online */}
+        <OptionalDownloads articles={articles} theme={theme} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -285,9 +573,16 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: "center",
     marginTop: 16,
+    paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  refreshText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  refreshText: {
+    color: "#fff",
+    flexShrink: 1,
+    fontSize: 15,
+    fontWeight: "700",
+    textAlign: "center",
+  },
   row: {
     alignItems: "center",
     borderRadius: 14,
@@ -307,4 +602,10 @@ const styles = StyleSheet.create({
   rowSub: { fontSize: 12 },
   rowText: { flex: 1, gap: 2 },
   screen: { flex: 1 },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 10,
+    marginTop: 24,
+  },
 });

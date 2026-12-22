@@ -1,4 +1,4 @@
-import { Pressable, View as RNView, StyleSheet } from "react-native";
+import { View as RNView, StyleSheet } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 
 import { Text } from "@/components/Themed";
@@ -10,6 +10,7 @@ import type { MatchPlayer } from "@/hooks/useMatchPlayers";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/i18n/translations";
 
+import { TouchTargetView } from "./DuelTouchArea";
 import { type Challenge, COLOR_HEX, type ColorId } from "./logic";
 
 export type PaneStatus = "idle" | "countdown" | "live" | "won" | "lost" | "tie";
@@ -24,8 +25,9 @@ export interface PaneProps {
   greenOn: boolean;
   /** Live hold duration for the "hold" challenge (ms), null when not holding. */
   holdMs: number | null;
-  onHoldEnd: () => void;
-  onHoldStart: () => void;
+  /** Screen-reader activation of the hold button: starts, then ends the hold. */
+  onHoldToggle: () => void;
+  /** Screen-reader activation of a tap target (fingers go via DuelTouchArea). */
   onTap: (payload?: number) => void;
   player: MatchPlayer;
   /** Reaction time to show on a won pane. */
@@ -58,12 +60,12 @@ export default function DuelPane({
   reactionMs,
   wins,
   onTap,
-  onHoldStart,
-  onHoldEnd,
+  onHoldToggle,
 }: PaneProps) {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
+  const seat = player.index === 0 ? 0 : 1;
 
   let resultBg: string = theme.card;
   if (status === "won") {
@@ -127,9 +129,11 @@ export default function DuelPane({
     switch (challenge.kind) {
       case "color":
         return (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => onTap()}
+          <TouchTargetView
+            action="tap"
+            label={t("sdTapWhen", { color: t(COLOR_KEYS[challenge.target]) })}
+            onActivate={() => onTap()}
+            seat={seat}
             style={styles.fill}
           >
             <Text style={[styles.prompt, { color: theme.text }]}>
@@ -145,7 +149,7 @@ export default function DuelPane({
                 },
               ]}
             />
-          </Pressable>
+          </TouchTargetView>
         );
       case "odd":
         return (
@@ -155,17 +159,20 @@ export default function DuelPane({
             </Text>
             <RNView style={styles.grid}>
               {challenge.grid.map((emoji, i) => (
-                <Pressable
-                  accessibilityRole="button"
+                <TouchTargetView
+                  action="tap"
                   key={`${i}-${emoji}`}
-                  onPress={() => onTap(i)}
+                  label={emoji}
+                  onActivate={() => onTap(i)}
+                  payload={i}
+                  seat={seat}
                   style={[
                     styles.gridCell,
                     { backgroundColor: theme.card, borderColor: theme.border },
                   ]}
                 >
                   <Text style={styles.gridEmoji}>{emoji}</Text>
-                </Pressable>
+                </TouchTargetView>
               ))}
             </RNView>
           </RNView>
@@ -178,10 +185,11 @@ export default function DuelPane({
                 seconds: (challenge.targetMs / 1000).toFixed(1),
               })}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPressIn={onHoldStart}
-              onPressOut={onHoldEnd}
+            <TouchTargetView
+              action="hold"
+              label={holdMs === null ? t("sdHold") : t("sdHolding")}
+              onActivate={onHoldToggle}
+              seat={seat}
               style={[
                 styles.holdBtn,
                 {
@@ -198,7 +206,7 @@ export default function DuelPane({
               >
                 {holdMs === null ? t("sdHold") : t("sdHolding")}
               </Text>
-            </Pressable>
+            </TouchTargetView>
           </RNView>
         );
       case "math":
@@ -209,10 +217,13 @@ export default function DuelPane({
             </Text>
             <RNView style={styles.optionRow}>
               {challenge.options.map((opt) => (
-                <Pressable
-                  accessibilityRole="button"
+                <TouchTargetView
+                  action="tap"
                   key={opt}
-                  onPress={() => onTap(opt)}
+                  label={String(opt)}
+                  onActivate={() => onTap(opt)}
+                  payload={opt}
+                  seat={seat}
                   style={[
                     styles.optionBtn,
                     { backgroundColor: theme.card, borderColor: theme.border },
@@ -221,16 +232,18 @@ export default function DuelPane({
                   <Text style={[styles.optionText, { color: theme.text }]}>
                     {opt}
                   </Text>
-                </Pressable>
+                </TouchTargetView>
               ))}
             </RNView>
           </RNView>
         );
       case "green":
         return (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => onTap()}
+          <TouchTargetView
+            action="tap"
+            label={greenOn ? t("sdTapNow") : t("sdTapGreen")}
+            onActivate={() => onTap()}
+            seat={seat}
             style={[
               styles.fill,
               {
@@ -247,7 +260,7 @@ export default function DuelPane({
             >
               {greenOn ? t("sdTapNow") : t("sdTapGreen")}
             </Text>
-          </Pressable>
+          </TouchTargetView>
         );
       default:
         // Exhaustive over Challenge["kind"] — unreachable.

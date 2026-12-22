@@ -248,6 +248,15 @@ function chooseGhostDir(
   s: MazeState,
   rng: Rng
 ): Dir | null {
+  // Eyes that reached the house stop there, so the step ends exactly on the
+  // tile and the ghost can revive (otherwise leftover distance carries it on).
+  if (
+    g.mode === "eyes" &&
+    g.tx === HOUSE_SPOTS[0].x &&
+    g.ty === HOUSE_SPOTS[0].y
+  ) {
+    return null;
+  }
   const options = DIR_ORDER.filter((d) => {
     if (g.dir && d === OPPOSITE[g.dir]) {
       return false;

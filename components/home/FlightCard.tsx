@@ -112,7 +112,13 @@ export default function FlightCard({
   const arrivalLocal = destination
     ? (() => {
         const time = formatTimeInZone(arrivalMs, destination);
-        const dayOffset = getDayOffset(arrivalMs, destination, nowMs);
+        // Before departure "+1 day" means the day after the departure date,
+        // not after today (the flight may be days away).
+        const dayOffset = getDayOffset(
+          arrivalMs,
+          destination,
+          preflight && flight ? flight.departureTime : nowMs
+        );
         return dayOffset > 0 ? `${time} ${t("nextDaySuffix")}` : time;
       })()
     : null;

@@ -151,6 +151,12 @@ export default function ReactionGame() {
     if (waitTimerRef.current) {
       clearTimeout(waitTimerRef.current);
     }
+    // A tap during the 600 ms gap starts the round at once; drop the pending
+    // auto-start so it cannot start a second round later.
+    if (nextRoundTimer.current) {
+      clearTimeout(nextRoundTimer.current);
+      nextRoundTimer.current = null;
+    }
     if (round === 0) {
       setBestMs(null);
       setLastMs(null);
@@ -176,6 +182,10 @@ export default function ReactionGame() {
     if (phase === "waiting") {
       if (waitTimerRef.current) {
         clearTimeout(waitTimerRef.current);
+      }
+      if (nextRoundTimer.current) {
+        clearTimeout(nextRoundTimer.current);
+        nextRoundTimer.current = null;
       }
       setPhase("idle");
       setRound(0);
@@ -350,8 +360,8 @@ export default function ReactionGame() {
             formatScore={(value) => `${value} ${t("reactionMs")}`}
             isNewBest={progressInfo?.isNewBest}
             last={
-              progressInfo?.last
-                ? decodeReactionScore(progressInfo.last)
+              progressInfo?.previousLast
+                ? decodeReactionScore(progressInfo.previousLast)
                 : undefined
             }
             onPlayAgain={restart}

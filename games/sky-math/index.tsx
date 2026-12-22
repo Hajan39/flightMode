@@ -10,6 +10,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
@@ -134,6 +135,8 @@ function createQuestion(
 export default function SkyMathGame() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
+  const { height: gameHeight } = useGameDimensions();
+  const compact = gameHeight < 700;
   const updateProgress = useGameStore((s) => s.updateProgress);
   const storedBest = useGameStore(
     (s) => s.progress["sky-math"]?.highScore ?? 0
@@ -266,7 +269,9 @@ export default function SkyMathGame() {
   return (
     <A11yOverlayScope>
       <View style={styles.screen}>
-        <A11yOverlayContent style={styles.root}>
+        <A11yOverlayContent
+          style={[styles.root, compact && styles.rootCompact]}
+        >
           {/* ── Header controls ── */}
           <RNView style={styles.headerRow}>
             <RNView style={[styles.bestPill, { backgroundColor: theme.card }]}>
@@ -337,6 +342,7 @@ export default function SkyMathGame() {
           <View
             style={[
               styles.questionCard,
+              compact && styles.questionCardCompact,
               { backgroundColor: theme.card, borderColor: theme.border },
             ]}
           >
@@ -371,6 +377,7 @@ export default function SkyMathGame() {
                   onPress={() => handleAnswer(option)}
                   style={[
                     styles.optionBtn,
+                    compact && styles.optionBtnCompact,
                     { backgroundColor: bg, borderColor: border },
                   ]}
                 >
@@ -397,7 +404,7 @@ export default function SkyMathGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={restart}
             score={score}
             streak={progressInfo?.currentStreak}
@@ -449,6 +456,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     paddingVertical: 16,
   },
+  /* ── Question ── */
+  optionBtnCompact: { paddingVertical: 10 },
   /* ── Options ── */
   options: { gap: 10 },
   optionText: { fontSize: 24, fontWeight: "800" },
@@ -468,7 +477,6 @@ const styles = StyleSheet.create({
     height: 6,
     overflow: "hidden",
   },
-  /* ── Question ── */
   questionCard: {
     alignItems: "center",
     borderRadius: 20,
@@ -477,9 +485,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 28,
   },
+  questionCardCompact: { paddingVertical: 14 },
   questionEquals: { fontSize: 20, fontWeight: "700" },
   questionText: { fontSize: 44, fontWeight: "900", letterSpacing: -1 },
   root: { flex: 1, gap: 16, padding: 20 },
+  // Short screens (e.g. 360x640): all four answers must stay on screen.
+  rootCompact: { gap: 10, padding: 12 },
   /* ── Score ── */
   scoreText: { fontSize: 14, fontWeight: "600", textAlign: "center" },
   screen: { flex: 1 },

@@ -23,7 +23,6 @@ import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 import {
   checkGuess,
-  getDayOfYear,
   getKeyboardRows,
   getWordPool,
   KEY_GAP,
@@ -31,6 +30,7 @@ import {
   keyMetrics,
   type LetterState,
   mergeKeyboard,
+  pickWord,
   wordGuessLanguage,
 } from "./logic";
 
@@ -126,7 +126,12 @@ export default function WordGuessGame() {
 
   const startGame = useCallback(() => {
     const pool = getWordPool(wgLanguage);
-    const word = pool[getDayOfYear() % pool.length];
+    const word = pickWord(
+      pool,
+      useGameStore.getState().progress["word-guess"]?.lastPlayed,
+      new Date(),
+      Math.random
+    );
     clearPendingTimers();
     setTargetWord(word);
     setGuesses(
@@ -486,11 +491,7 @@ export default function WordGuessGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={
-              result.last === (won ? 1000 - currentAttempt * 150 : 0)
-                ? undefined
-                : result.last
-            }
+            last={result.previousLast}
             onPlayAgain={startGame}
             score={won ? 1000 - currentAttempt * 150 : 0}
             streak={

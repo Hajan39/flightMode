@@ -770,7 +770,6 @@
   passPhoneTo: "Passe o telefone para {{player}}",
   passPhoneReady: "Vamos lá",
   passPhoneDontLook: "Não olhe!",
-  hmPassToGuesserHint: "Quem escolhe a palavra não deve olhar a tela",
   ldDiceRolledHint: "Certifique-se de que só você vê a tela",
   ldPeek: "Mostrar meus dados",
 
@@ -818,6 +817,11 @@
   msRevealHint: "Toque para revelar · Segure para marcar",
   msBeginner: "Iniciante",
   msExpert: "Especialista",
+  msA11yCovered: "Coberta",
+  msA11yFlagged: "Marcada",
+  msA11yMine: "Mina",
+  msA11yNearby: "Minas por perto: {{count}}",
+  msA11yFlagAction: "Colocar ou remover bandeira",
   gameSolitaireName: "Paciência",
   gameSolitaireDescription:
     "O clássico Klondike — monte os quatro naipes do ás ao rei",
@@ -1757,6 +1761,19 @@
     "Não foi possível atualizar — toque para tentar de novo",
   preflightRefreshBlocked:
     "Não atualizado — a sincronização está limitada nas Configurações",
+  preflightDownloadTitle: "Downloads opcionais",
+  preflightDownloadArticles: "Artigos mais recentes",
+  preflightDownloadQuiz: "Mais perguntas do quiz",
+  preflightDownloadRates: "Taxas de câmbio atuais",
+  preflightDownloadImages: "Imagens dos artigos",
+  preflightDownloadArticlesSynced: "Atualizado em {{date}}",
+  preflightDownloadBundledOnly: "Somente a versão incluída no app",
+  preflightDownloadQuizCount: "{{bundled}} incluídas + {{downloaded}} baixadas",
+  preflightDownloadImagesCount: "{{cached}} de {{total}} salvas",
+  preflightDownloadDownloading: "Baixando…",
+  preflightDownloadMissing: "Ainda não baixado",
+  preflightDownloadOffline: "Conecte-se à internet para baixar",
+  preflightDownloadAllStored: "Tudo foi baixado para o seu voo",
   plusPendingPayment:
     "Pagamento pendente — o Plus é desbloqueado automaticamente quando o Google Play confirmar.",
   plusOfflineHint:

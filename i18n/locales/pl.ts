@@ -767,7 +767,6 @@
   passPhoneTo: "Podaj telefon graczowi {{player}}",
   passPhoneReady: "Zaczynam",
   passPhoneDontLook: "Nie podglądaj!",
-  hmPassToGuesserHint: "Osoba wybierająca słowo nie powinna patrzeć na ekran",
   ldDiceRolledHint: "Upewnij się, że tylko ty widzisz ekran",
   ldPeek: "Pokaż moje kości",
 
@@ -815,6 +814,11 @@
   msRevealHint: "Stuknij, aby odkryć · Przytrzymaj, aby flagować",
   msBeginner: "Początkujący",
   msExpert: "Ekspert",
+  msA11yCovered: "Zakryte",
+  msA11yFlagged: "Oznaczone flagą",
+  msA11yMine: "Mina",
+  msA11yNearby: "Miny w pobliżu: {{count}}",
+  msA11yFlagAction: "Postaw lub usuń flagę",
   gameSolitaireName: "Pasjans",
   gameSolitaireDescription:
     "Klasyczny Klondike — ułóż cztery kolory od asa do króla",
@@ -1741,6 +1745,20 @@
   preflightRefreshFailed: "Nie udało się odświeżyć — dotknij, aby ponowić",
   preflightRefreshBlocked:
     "Nie odświeżono — synchronizacja ograniczona w Ustawieniach",
+  preflightDownloadTitle: "Opcjonalne pobieranie",
+  preflightDownloadArticles: "Najnowsze artykuły",
+  preflightDownloadQuiz: "Dodatkowe pytania do quizu",
+  preflightDownloadRates: "Aktualne kursy walut",
+  preflightDownloadImages: "Obrazy do artykułów",
+  preflightDownloadArticlesSynced: "Zaktualizowano {{date}}",
+  preflightDownloadBundledOnly: "Tylko wersja wbudowana w aplikację",
+  preflightDownloadQuizCount:
+    "Wbudowane: {{bundled}} + pobrane: {{downloaded}}",
+  preflightDownloadImagesCount: "Zapisano {{cached}} z {{total}}",
+  preflightDownloadDownloading: "Pobieranie…",
+  preflightDownloadMissing: "Jeszcze nie pobrano",
+  preflightDownloadOffline: "Połącz się z internetem, aby pobrać",
+  preflightDownloadAllStored: "Wszystko pobrane na Twój lot",
   plusPendingPayment:
     "Płatność oczekuje — Plus odblokuje się automatycznie, gdy Google Play ją potwierdzi.",
   plusOfflineHint:

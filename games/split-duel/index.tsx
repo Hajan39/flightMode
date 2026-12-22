@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { View as RNView, StyleSheet } from "react-native";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { AppState, View as RNView, StyleSheet } from "react-native";
 
 import {
   A11yOverlayContent,
@@ -12,6 +12,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { TextStyle } from "@/constants/Typography";
+import { useAutoPause } from "@/hooks/useAutoPause";
 import { useHaptic } from "@/hooks/useHaptic";
 import type { MatchPlayer } from "@/hooks/useMatchPlayers";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -20,6 +21,7 @@ import { getSoleWinnerIndex, recordMatch } from "@/utils/multiplayerScoring";
 import { clearIntervalRef } from "@/utils/timerRefs";
 
 import DuelPane, { type PaneStatus } from "./DuelPane";
+import { DuelTouchArea, usePanePointerEvents } from "./DuelTouchArea";
 import {
   type Challenge,
   type ColorId,
@@ -28,6 +30,7 @@ import {
   MAX_ROUNDS,
   pickChallenges,
   resolveHold,
+  type TouchAction,
 } from "./logic";
 
 const GAME_ID = "split-duel";
@@ -71,6 +74,8 @@ export default function SplitDuelGame() {
 
   const resolvedRef = useRef<boolean>(false);
   const roundStartRef = useRef(0);
+  /** When the thing to react to appeared (green / target colour / puzzle). */
+  const stimulusAtRef = useRef<number | null>(null);
   const holdStartRef = useRef<[number | null, number | null]>([null, null]);
   const heldRef = useRef<[number | null, number | null]>([null, null]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -80,6 +85,10 @@ export default function SplitDuelGame() {
   const challengesRef = useRef<Challenge[]>([]);
   const roundIndexRef = useRef(0);
   const winsRef = useRef<[number, number]>([0, 0]);
+  /** The app is not in the foreground: no round may start or be decided. */
+  const [away, setAway] = useState(false);
+  const awayRef = useRef<boolean>(false);
+  const panePointerEvents = usePanePointerEvents();
 
   const clearTimers = () => {
     for (const tm of timers.current) {
@@ -133,6 +142,11 @@ export default function SplitDuelGame() {
     setHoldMs([null, null]);
     holdStartRef.current = [null, null];
     heldRef.current = [null, null];
+    stimulusAtRef.current = null;
+    if (awayRef.current) {
+      setRoundState("idle");
+      return;
+    }
     setRoundState("countdown");
     setCountdown(3);
     haptic.tap();
@@ -162,12 +176,17 @@ export default function SplitDuelGame() {
     if (current.kind === "color") {
       setDiscColor(colorAt(current, 0));
       tickRef.current = setInterval(() => {
-        const elapsed = Date.now() - roundStartRef.current;
-        setDiscColor(colorAt(current, elapsed));
+        const now = Date.now();
+        const color = colorAt(current, now - roundStartRef.current);
+        if (color === current.target) {
+          stimulusAtRef.current ??= now;
+        }
+        setDiscColor(color);
       }, 50);
       later(() => resolveRound("tie"), current.totalMs);
     } else if (current.kind === "green") {
       later(() => {
+        stimulusAtRef.current = Date.now();
         setGreenOn(true);
         haptic.heavy();
       }, current.delayMs);
@@ -176,6 +195,7 @@ export default function SplitDuelGame() {
       // Anyone who never releases by the timeout forfeits.
       later(() => finishHold(), current.targetMs + 4000);
     } else {
+      stimulusAtRef.current = roundStartRef.current;
       later(() => resolveRound("tie"), ROUND_TIMEOUT_MS);
     }
   };
@@ -247,7 +267,8 @@ export default function SplitDuelGame() {
     if (roundState !== "live" || resolvedRef.current || !challenge) {
       return;
     }
-    const reaction = Date.now() - roundStartRef.current;
+    const reaction =
+      Date.now() - (stimulusAtRef.current ?? roundStartRef.current);
     const other: Seat = seat === 0 ? 1 : 0;
     switch (challenge.kind) {
       case "color": {
@@ -317,6 +338,66 @@ export default function SplitDuelGame() {
     }
   };
 
+  /** The system took the touch away: not a release, the player may hold again. */
+  const handleHoldCancel = (seat: Seat) => {
+    if (holdStartRef.current[seat] === null) {
+      return;
+    }
+    holdStartRef.current[seat] = null;
+    setHoldMs((prev) => (seat === 0 ? [null, prev[1]] : [prev[0], null]));
+  };
+
+  const handleTouchAction = ({ target, type }: TouchAction) => {
+    switch (type) {
+      case "tap":
+        handleTap(target.seat, target.payload);
+        return;
+      case "holdStart":
+        handleHoldStart(target.seat);
+        return;
+      case "holdEnd":
+        handleHoldEnd(target.seat);
+        return;
+      case "holdCancel":
+        handleHoldCancel(target.seat);
+        return;
+      default:
+        // Exhaustive over TouchAction["type"] — unreachable.
+        return;
+    }
+  };
+
+  // Leaving the app abandons the running mini-round (the score stays); it
+  // starts over with a fresh countdown once the players are back. A round that
+  // is already decided keeps its result.
+  useAutoPause(() => {
+    awayRef.current = true;
+    setAway(true);
+    if (roundState === "countdown" || roundState === "live") {
+      clearTimers();
+      setRoundState("idle");
+    }
+  }, phase === "playing");
+
+  const comeBack = useEffectEvent(() => {
+    awayRef.current = false;
+    setAway(false);
+    if (phase === "playing" && roundState === "idle") {
+      beginCountdown();
+    }
+  });
+  useEffect(() => {
+    if (!away) {
+      return;
+    }
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") {
+        comeBack();
+      }
+    });
+    return () => sub.remove();
+  }, [away]);
+
   if (phase === "setup") {
     return (
       <PlayerSetup
@@ -350,8 +431,8 @@ export default function SplitDuelGame() {
     discColor,
     greenOn,
     holdMs: holdMs[seat],
-    onHoldEnd: () => handleHoldEnd(seat),
-    onHoldStart: () => handleHoldStart(seat),
+    onHoldToggle: () =>
+      holdMs[seat] === null ? handleHoldStart(seat) : handleHoldEnd(seat),
     onTap: (payload?: number) => handleTap(seat, payload),
     player: players[seat],
     reactionMs: roundWinner === seat ? reactionMs : null,
@@ -363,40 +444,45 @@ export default function SplitDuelGame() {
     <A11yOverlayScope>
       <View style={styles.screen}>
         <A11yOverlayContent style={styles.root}>
-          {/* Top player faces the other way — rotate their whole pane. */}
-          <RNView style={[styles.half, styles.rotated]}>
-            <DuelPane {...paneProps(1)} />
-          </RNView>
+          <DuelTouchArea onAction={handleTouchAction} style={styles.touchArea}>
+            {/* Top player faces the other way — rotate their whole pane. */}
+            <RNView
+              pointerEvents={panePointerEvents}
+              style={[styles.half, styles.rotated]}
+            >
+              <DuelPane {...paneProps(1)} />
+            </RNView>
 
-          <RNView
-            style={[
-              styles.divider,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <Text
+            <RNView
               style={[
-                styles.roundText,
-                { color: theme.mutedText, transform: [{ rotate: "180deg" }] },
+                styles.divider,
+                { backgroundColor: theme.surface, borderColor: theme.border },
               ]}
             >
-              {t("mpRoundOf", {
-                round: Math.min(roundIndex + 1, MAX_ROUNDS),
-                total: MAX_ROUNDS,
-              })}
-            </Text>
-            <GameControls onReset={() => startMatch(players)} />
-            <Text style={[styles.roundText, { color: theme.mutedText }]}>
-              {t("mpRoundOf", {
-                round: Math.min(roundIndex + 1, MAX_ROUNDS),
-                total: MAX_ROUNDS,
-              })}
-            </Text>
-          </RNView>
+              <Text
+                style={[
+                  styles.roundText,
+                  { color: theme.mutedText, transform: [{ rotate: "180deg" }] },
+                ]}
+              >
+                {t("mpRoundOf", {
+                  round: Math.min(roundIndex + 1, MAX_ROUNDS),
+                  total: MAX_ROUNDS,
+                })}
+              </Text>
+              <GameControls onReset={() => startMatch(players)} />
+              <Text style={[styles.roundText, { color: theme.mutedText }]}>
+                {t("mpRoundOf", {
+                  round: Math.min(roundIndex + 1, MAX_ROUNDS),
+                  total: MAX_ROUNDS,
+                })}
+              </Text>
+            </RNView>
 
-          <RNView style={styles.half}>
-            <DuelPane {...paneProps(0)} />
-          </RNView>
+            <RNView pointerEvents={panePointerEvents} style={styles.half}>
+              <DuelPane {...paneProps(0)} />
+            </RNView>
+          </DuelTouchArea>
         </A11yOverlayContent>
         {phase === "done" ? (
           <MatchResult
@@ -433,8 +519,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   half: { flex: 1 },
-  root: { flex: 1, gap: Spacing.sm, padding: Spacing.sm },
+  root: { flex: 1, padding: Spacing.sm },
   rotated: { transform: [{ rotate: "180deg" }] },
   roundText: { ...TextStyle.chipLabel },
   screen: { flex: 1 },
+  touchArea: { flex: 1, gap: Spacing.sm },
 });

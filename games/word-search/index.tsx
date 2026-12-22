@@ -10,6 +10,7 @@ import {
   type GestureResponderEvent,
   Pressable,
   View as RNView,
+  ScrollView,
   StyleSheet,
 } from "react-native";
 
@@ -534,7 +535,10 @@ export default function WordSearchGame() {
             <Text style={[styles.wordSectionLabel, { color: theme.mutedText }]}>
               {t("wsWords")}
             </Text>
-            <RNView style={styles.wordList}>
+            <ScrollView
+              contentContainerStyle={styles.wordList}
+              style={styles.wordScroll}
+            >
               {puzzle.placements.map((p: Placement) => {
                 const found = foundWords.includes(p.word);
                 return (
@@ -562,7 +566,7 @@ export default function WordSearchGame() {
                   </RNView>
                 );
               })}
-            </RNView>
+            </ScrollView>
           </RNView>
         </A11yOverlayContent>
         {/* Result overlay */}
@@ -570,7 +574,7 @@ export default function WordSearchGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={resetGame}
             score={finalScore}
             streak={progressInfo?.currentStreak}
@@ -690,10 +694,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   // ── Word list ──
+  // Scrolls when the list is longer than the space under the board (the
+  // big puzzle has up to 23 words; a 360x640 phone shows about three rows).
+  wordScroll: { alignSelf: "stretch", flexGrow: 0 },
   wordSection: {
     alignItems: "center",
     alignSelf: "stretch",
+    flexShrink: 1,
     gap: Spacing.sm,
+    minHeight: 72,
   },
   wordSectionLabel: {
     fontSize: 10,

@@ -880,6 +880,11 @@ export const en = {
   msRevealHint: "Tap to reveal · Hold to flag",
   msBeginner: "Beginner",
   msExpert: "Expert",
+  msA11yCovered: "Covered",
+  msA11yFlagged: "Flagged",
+  msA11yMine: "Mine",
+  msA11yNearby: "Mines nearby: {{count}}",
+  msA11yFlagAction: "Place or remove flag",
   // Solitaire
   gameSolitaireName: "Solitaire",
   gameSolitaireDescription:
@@ -937,7 +942,6 @@ export const en = {
   passPhoneTo: "Hand the phone to {{player}}",
   passPhoneReady: "I'm ready",
   passPhoneDontLook: "Don't peek!",
-  hmPassToGuesserHint: "The word picker should not look at the screen",
   ldDiceRolledHint: "Make sure only you can see the screen",
   ldPeek: "Show my dice",
   ldLosesDie: "loses a die!",
@@ -1744,6 +1748,20 @@ export const en = {
   settingsMailUnavailableMessage: "Write to us at {{email}}",
   preflightRefreshFailed: "Couldn't refresh — tap to retry",
   preflightRefreshBlocked: "Not refreshed — sync is limited in Settings",
+  preflightDownloadTitle: "Optional downloads",
+  preflightDownloadArticles: "Latest articles",
+  preflightDownloadQuiz: "Extra quiz questions",
+  preflightDownloadRates: "Live exchange rates",
+  preflightDownloadImages: "Article images",
+  preflightDownloadArticlesSynced: "Updated {{date}}",
+  preflightDownloadBundledOnly: "Built-in version only",
+  preflightDownloadQuizCount:
+    "{{bundled}} built in + {{downloaded}} downloaded",
+  preflightDownloadImagesCount: "{{cached}} of {{total}} stored",
+  preflightDownloadDownloading: "Downloading…",
+  preflightDownloadMissing: "Not downloaded yet",
+  preflightDownloadOffline: "Go online to download",
+  preflightDownloadAllStored: "Everything is downloaded for your flight",
   plusPendingPayment:
     "Payment pending — Plus unlocks automatically once Google Play confirms it.",
   plusOfflineHint:

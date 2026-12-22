@@ -277,8 +277,19 @@ export default function FlightEditScreen() {
     shiftDeparture(delta * 60);
   }
 
+  /**
+   * Steps the minutes to the next / previous multiple of the step, so a time
+   * that starts off the grid (a new flight opens at "now", e.g. 14:37) can
+   * still reach round values like 15:00.
+   */
   function adjustMinute(delta: number) {
-    shiftDeparture(delta);
+    const step = Math.abs(delta);
+    const remainder = ((clockMinute % step) + step) % step;
+    if (remainder === 0) {
+      shiftDeparture(delta);
+    } else {
+      shiftDeparture(delta > 0 ? step - remainder : -remainder);
+    }
   }
 
   // Duration steppers

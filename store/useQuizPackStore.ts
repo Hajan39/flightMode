@@ -26,6 +26,8 @@ export const QUIZ_SYNC_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
 /** After a failure, wait before retrying — the bootstrap re-runs on every status change. */
 export const QUIZ_RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
 let lastFailureAt = 0;
+/** The running sync, so a manual download can wait for it instead of doubling it. */
+let inFlight: { language: string; promise: Promise<void> } | null = null;
 
 /** Test helper: forget the in-memory failure backoff. */
 export function resetQuizSyncBackoff() {
@@ -36,6 +38,12 @@ type QuizSyncStatus = "idle" | "syncing" | "success" | "error" | "skipped";
 
 interface QuizPackState {
   clearPacks: () => void;
+  /**
+   * Language that turned out to have no packs while another language's packs
+   * are still stored (not persisted; `emptyAt` is its cooldown).
+   */
+  emptyAt: number | null;
+  emptyLang: string | null;
   etag: string | null;
   /** Language the stored packs / validators / version belong to. */
   lang: string | null;
@@ -44,11 +52,20 @@ interface QuizPackState {
   lastSyncAt: number | null;
   packs: StoredQuizPack[];
   status: QuizSyncStatus;
-  syncQuizPacks: (language: string) => Promise<void>;
+  /**
+   * `force` (manual download) ignores the cooldown and the failure backoff —
+   * never the Online Sync policy — and waits for a sync already running.
+   */
+  syncQuizPacks: (
+    language: string,
+    opts?: { force?: boolean }
+  ) => Promise<void>;
   version: string | null;
 }
 
 const EMPTY = {
+  emptyAt: null,
+  emptyLang: null,
   etag: null,
   lang: null,
   lastModified: null,
@@ -64,9 +81,17 @@ export const useQuizPackStore = create<QuizPackState>()(
       clearPacks: () => set({ ...EMPTY, lastError: null, status: "idle" }),
       lastError: null,
       status: "idle",
-      syncQuizPacks: async (language) => {
+      syncQuizPacks: async (language, opts) => {
+        const force = opts?.force === true;
+        if (force && get().status === "syncing" && inFlight) {
+          const running = inFlight;
+          await running.promise;
+          if (running.language === language) {
+            return;
+          }
+        }
         const state = get();
-        const gate = syncGate(state, language);
+        const gate = syncGate(state, language, force);
         if (gate === "skip") {
           set({ lastError: null, status: "skipped" });
         }
@@ -75,72 +100,8 @@ export const useQuizPackStore = create<QuizPackState>()(
         }
 
         set({ lastError: null, status: "syncing" });
-        const sameLanguage = state.lang === language;
-        const progress = { downloaded: 0 };
-        try {
-          // Validators only with packs in hand: a 304 means "keep yours".
-          const outcome = await fetchQuizIndex(
-            language,
-            sameLanguage && state.version !== null
-              ? { etag: state.etag, lastModified: state.lastModified }
-              : null
-          );
-          if (outcome.notModified) {
-            set({
-              etag: outcome.validators.etag,
-              lastModified: outcome.validators.lastModified,
-              lastSyncAt: Date.now(),
-              status: "success",
-            });
-            reportResult("unchanged", 0);
-            return;
-          }
-          if (!outcome.index) {
-            // 404: nothing published for this language (any more).
-            set({
-              ...EMPTY,
-              lang: language,
-              lastSyncAt: Date.now(),
-              status: "success",
-            });
-            reportResult("not_published", 0);
-            return;
-          }
-          const { index } = outcome;
-          const packs = await downloadPacks(
-            language,
-            index,
-            sameLanguage ? state.packs : [],
-            progress,
-            (partial) =>
-              // Keep what arrived; drop the validators so the next sync
-              // re-reads the index instead of getting a 304.
-              set({
-                etag: null,
-                lang: language,
-                lastModified: null,
-                packs: partial,
-                version: null,
-              })
-          );
-          set({
-            etag: outcome.validators.etag,
-            lang: language,
-            lastModified: outcome.validators.lastModified,
-            lastSyncAt: Date.now(),
-            packs,
-            status: "success",
-            version: index.version,
-          });
-          reportResult(
-            progress.downloaded > 0 ? "updated" : "unchanged",
-            progress.downloaded
-          );
-        } catch (error) {
-          lastFailureAt = Date.now();
-          set({ lastError: errorText(error), status: "error" });
-          reportResult("error", progress.downloaded);
-        }
+        inFlight = { language, promise: runQuizSync(state, language, set) };
+        await inFlight.promise;
       },
     }),
     safePersistOptions(() => fileStorage, {
@@ -175,10 +136,102 @@ export const useQuizPackStore = create<QuizPackState>()(
 );
 enablePersistRecovery(useQuizPackStore);
 
+/** One index + packs round; never rejects — the outcome ends up in `status`. */
+async function runQuizSync(
+  state: QuizPackState,
+  language: QuizRemoteLanguage,
+  set: (patch: Partial<QuizPackState>) => void
+) {
+  const sameLanguage = state.lang === language;
+  const progress = { downloaded: 0 };
+  try {
+    // Validators only with packs in hand: a 304 means "keep yours".
+    const outcome = await fetchQuizIndex(
+      language,
+      sameLanguage && state.version !== null
+        ? { etag: state.etag, lastModified: state.lastModified }
+        : null
+    );
+    if (outcome.notModified) {
+      set({
+        etag: outcome.validators.etag,
+        lastModified: outcome.validators.lastModified,
+        lastSyncAt: Date.now(),
+        status: "success",
+      });
+      reportResult("unchanged", 0);
+      return;
+    }
+    const nothingPublished = !outcome.index || outcome.index.packs.length === 0;
+    if (nothingPublished && !sameLanguage && state.packs.length > 0) {
+      // Nothing to replace the previous language's packs with: keep them.
+      set({
+        emptyAt: Date.now(),
+        emptyLang: language,
+        status: "success",
+      });
+      reportResult("not_published", 0);
+      return;
+    }
+    if (!outcome.index) {
+      // 404: nothing published for this language (any more).
+      set({
+        ...EMPTY,
+        lang: language,
+        lastSyncAt: Date.now(),
+        status: "success",
+      });
+      reportResult("not_published", 0);
+      return;
+    }
+    const { index } = outcome;
+    const packs = await downloadPacks(
+      language,
+      index,
+      sameLanguage ? state.packs : [],
+      progress,
+      (partial) =>
+        // Keep what arrived; drop the validators so the next sync
+        // re-reads the index instead of getting a 304, and the cooldown
+        // so it is not a day away.
+        set({
+          emptyAt: null,
+          emptyLang: null,
+          etag: null,
+          lang: language,
+          lastModified: null,
+          lastSyncAt: null,
+          packs: partial,
+          version: null,
+        })
+    );
+    set({
+      emptyAt: null,
+      emptyLang: null,
+      etag: outcome.validators.etag,
+      lang: language,
+      lastModified: outcome.validators.lastModified,
+      lastSyncAt: Date.now(),
+      packs,
+      status: "success",
+      version: index.version,
+    });
+    reportResult(
+      progress.downloaded > 0 ? "updated" : "unchanged",
+      progress.downloaded
+    );
+  } catch (error) {
+    lastFailureAt = Date.now();
+    set({ lastError: errorText(error), status: "error" });
+    reportResult("error", progress.downloaded);
+  }
+}
+
 /** Whether a sync may run now: "wait" = silently later, "skip" = not now. */
 function syncGate(
   state: QuizPackState,
-  language: string
+  language: string,
+  force: boolean
 ): "run" | "skip" | "wait" {
   // Before hydration lang / lastSyncAt / ETag are defaults and the sync
   // policy may not be the user's: the bootstrap retries after loading.
@@ -195,12 +248,17 @@ function syncGate(
   ) {
     return "skip";
   }
-  if (
-    state.lang === language &&
-    state.lastSyncAt !== null &&
-    Date.now() - state.lastSyncAt < QUIZ_SYNC_MIN_INTERVAL_MS
-  ) {
-    return "skip";
+  if (force) {
+    return "run";
+  }
+  const checkedAt =
+    state.emptyLang === language
+      ? state.emptyAt
+      : state.lang === language && state.lastSyncAt;
+  if (checkedAt && Date.now() - checkedAt < QUIZ_SYNC_MIN_INTERVAL_MS) {
+    // A failed manual download stays visible: the bootstrap calls this right
+    // after every status change.
+    return state.status === "error" ? "wait" : "skip";
   }
   if (Date.now() - lastFailureAt < QUIZ_RETRY_AFTER_FAILURE_MS) {
     return "wait";
@@ -209,8 +267,10 @@ function syncGate(
 }
 
 /**
- * Downloads new / changed packs one by one (slow in-flight Wi-Fi). On a
- * failure `onPartial` gets what is usable so far, then the error is thrown.
+ * Downloads new / changed packs one by one (slow in-flight Wi-Fi). A stored
+ * pack is only given up once its replacement has arrived and been verified: on
+ * a failure `onPartial` gets the new packs plus every stored one not replaced
+ * yet (not called when nothing arrived), then the error is thrown.
  */
 async function downloadPacks(
   language: QuizRemoteLanguage,
@@ -220,18 +280,21 @@ async function downloadPacks(
   onPartial: (packs: StoredQuizPack[]) => void
 ): Promise<StoredQuizPack[]> {
   const plan = planPackSync(index, stored);
-  const packs = [...plan.keep];
+  const fresh: StoredQuizPack[] = [];
   try {
     for (const entry of plan.download) {
       // biome-ignore lint/performance/noAwaitInLoops: sequential on purpose
-      packs.push(await fetchQuizPack(language, entry));
+      fresh.push(await fetchQuizPack(language, entry));
       progress.downloaded += 1;
     }
   } catch (error) {
-    onPartial(orderLike(index.packs, packs));
+    if (fresh.length > 0) {
+      const replaced = new Set(fresh.map((p) => p.id));
+      onPartial([...fresh, ...stored.filter((p) => !replaced.has(p.id))]);
+    }
     throw error;
   }
-  return orderLike(index.packs, packs);
+  return orderLike(index.packs, [...plan.keep, ...fresh]);
 }
 
 function errorText(error: unknown) {
@@ -290,4 +353,27 @@ export function selectDownloadedQuestions(
     return [];
   }
   return state.packs.flatMap((p) => p.questions);
+}
+
+/** What is stored for `language`: question count and whether it is all there is. */
+export function selectQuizDownload(
+  state: Pick<
+    QuizPackState,
+    "emptyLang" | "lang" | "lastSyncAt" | "packs" | "version"
+  >,
+  language: string
+): { complete: boolean; count: number } {
+  const ids = new Set(
+    selectDownloadedQuestions(state, language).map((q) => q.id)
+  );
+  return {
+    complete:
+      state.emptyLang === language ||
+      (state.lang === language &&
+        state.lastSyncAt !== null &&
+        // Packs without a version = an interrupted download; no packs and no
+        // version = nothing is published for this language.
+        (state.version !== null || state.packs.length === 0)),
+    count: ids.size,
+  };
 }

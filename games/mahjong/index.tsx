@@ -28,6 +28,7 @@ import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 import {
   type Board,
+  canShuffleHelp,
   deal,
   extent,
   FACES,
@@ -193,6 +194,9 @@ export default function MahjongGame() {
     board.filter((tile) => isFree(board, tile)).map((tile) => tile.id)
   );
   const stuck = phase === "playing" && board.length > 0 && pairs.length === 0;
+  // Stuck and no shuffle can help (remaining tiles cover each other): only
+  // Undo gets out, so Shuffle must not be offered (it costs points).
+  const deadEnd = stuck && !canShuffleHelp(board);
 
   const commitBoard = (next: Board) => {
     setHistory((h) => [...h, board]);
@@ -253,6 +257,9 @@ export default function MahjongGame() {
   };
 
   const onShuffle = () => {
+    if (deadEnd) {
+      return;
+    }
     haptic.tap();
     commitBoard(shuffleBoard(board, Math.random));
     setShuffles((n) => n + 1);
@@ -536,12 +543,14 @@ export default function MahjongGame() {
           <RNView style={styles.actions}>
             {action("arrow-undo", t("mjUndo"), onUndo, {
               disabled: history.length === 0,
+              highlight: deadEnd,
             })}
             {action("bulb-outline", t("mjHint"), onHint, {
               disabled: stuck,
             })}
             {action("shuffle", t("mjShuffle"), onShuffle, {
-              highlight: stuck,
+              disabled: deadEnd,
+              highlight: stuck && !deadEnd,
             })}
           </RNView>
         </A11yOverlayContent>
@@ -564,7 +573,7 @@ export default function MahjongGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === final.score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={() => setPhase("menu")}
             score={final.score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

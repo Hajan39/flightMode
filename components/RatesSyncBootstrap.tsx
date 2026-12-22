@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { useForegroundRetry } from "@/components/ContentSyncBootstrap";
 import { canSyncOnNetwork, useNetworkStore } from "@/store/useNetworkStore";
 import { useRatesStore } from "@/store/useRatesStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
@@ -15,6 +16,11 @@ export default function RatesSyncBootstrap() {
   const syncRates = useRatesStore((s) => s.syncRates);
   // lastSyncAt (cooldown) and the sync policy must be the persisted values.
   const ready = usePersistHydrated(useRatesStore, useSettingsStore);
+
+  useForegroundRetry(() => {
+    // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
+    void syncRates();
+  });
 
   useEffect(() => {
     if (

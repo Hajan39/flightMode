@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import {
   BackHandler,
@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import KidsParentLock from "@/components/kids/KidsParentLock";
 import { useColorScheme } from "@/components/useColorScheme";
+import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
 import { kidsGames } from "@/data/kidsGames";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -34,7 +35,8 @@ const MAX_TILE = 260;
 export default function KidsHomeScreen() {
   const theme = Colors[useColorScheme()];
   const { t } = useTranslation();
-  const router = useRouter();
+  // Guarded: a double tap must not stack two copies of a game.
+  const push = usePushGuard();
   const haptic = useHaptic();
   const { width } = useWindowDimensions();
   const setKidsMode = useSettingsStore((s) => s.setKidsMode);
@@ -87,7 +89,7 @@ export default function KidsHomeScreen() {
               key={game.id}
               onPress={() => {
                 haptic.tap();
-                router.push(`/kids/${game.id}` as never);
+                push(`/kids/${game.id}`);
               }}
               style={({ pressed }) => [
                 styles.tile,

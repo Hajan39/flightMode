@@ -5,6 +5,7 @@ import {
   getHintCell,
   isComplete,
   isSolvedGrid,
+  leftMistake,
   parseRows,
   type SunMoonCell,
   serializeRows,
@@ -305,5 +306,30 @@ describe("sun-moon getHintCell", () => {
     for (const lvl of LEVELS) {
       expect(getHintCell(parseRows(lvl.solution), lvl)).toBeNull();
     }
+  });
+});
+
+describe("leftMistake", () => {
+  // 4×4, row 0 = S S . .
+  const row = (a: string) => [...`${a}............`] as SunMoonCell[];
+
+  it("does not blame a cell the player cleared again", () => {
+    expect(leftMistake(row("SS.."), 4, 2, new Set())).toBe(false);
+  });
+
+  it("does not blame a moon that passed through a conflicting sun", () => {
+    // The sun in between (S S S .) is a run of three, but the cell ends as M.
+    expect(findConflicts(row("SSS."), 4).size).toBeGreaterThan(0);
+    expect(leftMistake(row("SSM."), 4, 2, new Set())).toBe(false);
+  });
+
+  it("blames a symbol left in a new conflict", () => {
+    expect(leftMistake(row("SSS."), 4, 2, new Set())).toBe(true);
+  });
+
+  it("ignores conflicts that were there before the cell was touched", () => {
+    const before = findConflicts(row("SSS."), 4);
+    // Player then puts a moon at index 3: still the old conflict only.
+    expect(leftMistake(row("SSSM"), 4, 3, before)).toBe(false);
   });
 });

@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   FlatList,
@@ -14,6 +13,7 @@ import LanguageBadge from "@/components/LanguageBadge";
 import PlusBadge from "@/components/PlusBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
+import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
 import { hasLanguage, useContentItems } from "@/hooks/useContentItems";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
@@ -25,7 +25,7 @@ import { isPlusContent } from "@/utils/plusContent";
 type SortMode = "recommended" | "read-short" | "read-long" | "title";
 
 export default function ExploreScreen() {
-  const router = useRouter();
+  const push = usePushGuard();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -220,6 +220,7 @@ export default function ExploreScreen() {
             filteredArticles.length === 0 && styles.emptyList,
           ]}
           data={filteredArticles}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View style={styles.emptyState}>
@@ -235,7 +236,7 @@ export default function ExploreScreen() {
           }
           renderItem={({ item }) => (
             <AnimatedPressable
-              onPress={() => router.push(`/content/${item.id}` as never)}
+              onPress={() => push(`/content/${item.id}`)}
               style={[
                 styles.card,
                 { backgroundColor: theme.card, borderColor: theme.border },

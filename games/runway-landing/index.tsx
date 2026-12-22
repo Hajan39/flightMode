@@ -367,7 +367,7 @@ export default function RunwayLandingGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={restart}
             score={score}
             streak={progressInfo?.currentStreak}

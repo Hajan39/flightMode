@@ -507,8 +507,7 @@ export default function StackSortGame() {
     return 1;
   }
 
-  const dead =
-    phase === "playing" && isDeadlocked(columns, goal) && history.length === 0;
+  const dead = phase === "playing" && isDeadlocked(columns, goal);
 
   /* ================================================================
 	   RENDER — MENU

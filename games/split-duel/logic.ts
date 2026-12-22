@@ -227,3 +227,121 @@ export function isMatchOver(
     roundsPlayed >= MAX_ROUNDS
   );
 }
+
+/* ------------------------------------------------------- multi-touch */
+
+export interface Rect {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
+/** One on-screen control of one player. */
+export interface TouchTarget {
+  action: "tap" | "hold";
+  id: string;
+  /** Grid index / math option for tap targets that carry a value. */
+  payload?: number;
+  /** On-screen bounding box in window coordinates. */
+  rect: Rect;
+  seat: 0 | 1;
+}
+
+/** The part of a native touch the game needs (`nativeEvent.changedTouches`). */
+export interface TouchPoint {
+  identifier: number | string;
+  pageX: number;
+  pageY: number;
+}
+
+export type TouchPhase = "start" | "end" | "cancel";
+
+export interface TouchAction {
+  target: TouchTarget;
+  type: "tap" | "holdStart" | "holdEnd" | "holdCancel";
+}
+
+/** Fingers currently down, each with the target it went down on. */
+export type ActiveTouches = ReadonlyMap<number | string, TouchTarget>;
+
+/** How far a finger may drift off a target and still count as a tap. */
+export const TAP_SLOP = 20;
+
+const contains = (rect: Rect, x: number, y: number, slop = 0) =>
+  x >= rect.x - slop &&
+  x < rect.x + rect.width + slop &&
+  y >= rect.y - slop &&
+  y < rect.y + rect.height + slop;
+
+/** The target under a point, or null. */
+export function hitTest(
+  targets: Iterable<TouchTarget>,
+  x: number,
+  y: number
+): TouchTarget | null {
+  for (const target of targets) {
+    if (contains(target.rect, x, y)) {
+      return target;
+    }
+  }
+  return null;
+}
+
+function releaseAction(
+  target: TouchTarget,
+  touch: TouchPoint,
+  phase: "end" | "cancel"
+): TouchAction | null {
+  if (target.action === "hold") {
+    return { target, type: phase === "end" ? "holdEnd" : "holdCancel" };
+  }
+  // Like a button press: it counts on release, unless the finger slid away.
+  return phase === "end" &&
+    contains(target.rect, touch.pageX, touch.pageY, TAP_SLOP)
+    ? { target, type: "tap" }
+    : null;
+}
+
+/**
+ * Folds one raw touch event into the set of active touches. A release always
+ * belongs to the target its finger went down on, wherever it is lifted.
+ * Safe to call twice with the same event (native may repeat an event once per
+ * changed touch or per touched view).
+ */
+export function trackTouches(
+  active: ActiveTouches,
+  phase: TouchPhase,
+  changed: Iterable<TouchPoint>,
+  targets: Iterable<TouchTarget>
+): { actions: TouchAction[]; active: ActiveTouches } {
+  const next = new Map(active);
+  const actions: TouchAction[] = [];
+  const available = [...targets];
+  for (const touch of changed) {
+    const owned = next.get(touch.identifier);
+    if (phase !== "start") {
+      if (owned) {
+        next.delete(touch.identifier);
+        const action = releaseAction(owned, touch, phase);
+        if (action) {
+          actions.push(action);
+        }
+      }
+      continue;
+    }
+    const target = owned ? null : hitTest(available, touch.pageX, touch.pageY);
+    if (!target) {
+      continue;
+    }
+    if (target.action === "hold") {
+      // A second finger on a held button must not restart or end the hold.
+      if ([...next.values()].some((t) => t.id === target.id)) {
+        continue;
+      }
+      actions.push({ target, type: "holdStart" });
+    }
+    next.set(touch.identifier, target);
+  }
+  return { actions, active: next };
+}

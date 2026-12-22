@@ -276,11 +276,37 @@ export default function MinesweeperGame() {
 
     const isDisabled = phase === "over" || cell.isRevealed;
 
+    // Screen readers: position + what the cell shows; flagging is offered as
+    // a custom action because a long press is hard to do with TalkBack.
+    let stateLabel = t("msA11yCovered");
+    if (cell.isRevealed) {
+      if (cell.isMine) {
+        stateLabel = t("msA11yMine");
+      } else if (cell.adjacentMines > 0) {
+        stateLabel = t("msA11yNearby", { count: cell.adjacentMines });
+      } else {
+        stateLabel = t("sunMoonEmpty");
+      }
+    } else if (cell.isFlagged) {
+      stateLabel = t("msA11yFlagged");
+    }
+    const canFlag = phase === "playing" && !cell.isRevealed;
+
     return (
       <Pressable
+        accessibilityActions={
+          canFlag ? [{ label: t("msA11yFlagAction"), name: "longpress" }] : []
+        }
+        accessibilityLabel={`${t("a11yRowCol", { col: col + 1, row: row + 1 })}: ${stateLabel}`}
+        accessibilityRole="button"
         delayLongPress={350}
         disabled={isDisabled && phase !== "idle"}
         key={key}
+        onAccessibilityAction={(event) => {
+          if (event.nativeEvent.actionName === "longpress") {
+            handleLongPress(row, col);
+          }
+        }}
         onLongPress={() => handleLongPress(row, col)}
         onPress={() => handlePress(row, col)}
         style={[
@@ -380,7 +406,7 @@ export default function MinesweeperGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={resetGame}
             score={finalScore}
             streak={progressInfo?.currentStreak}

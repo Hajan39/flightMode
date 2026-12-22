@@ -41,6 +41,8 @@ const CELL_FONT_SCALE = 1.3;
 // Constants
 // ---------------------------------------------------------------------------
 
+/** Height taken by everything except the board (header, scores, D-pad). */
+const RESERVED_HEIGHT = 380;
 const GAP = 8;
 const PADDING = 12;
 
@@ -151,7 +153,7 @@ export default function TwentyFortyEightGame() {
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const haptic = useHaptic();
-  const { width: screenWidth } = useGameDimensions();
+  const { height: screenHeight, width: screenWidth } = useGameDimensions();
 
   const storedBest = useGameStore(
     (s) => s.progress["twenty-forty-eight"]?.highScore ?? 0
@@ -174,8 +176,12 @@ export default function TwentyFortyEightGame() {
   const gridRef = useRef<Grid>(grid);
   const scoreRef = useRef(0);
 
-  // Derived cell size based on screen width
-  const gridWidth = screenWidth - Spacing.lg * 2;
+  // Cell size from the width, capped by the height left after the header,
+  // score row and D-pad so the "down" arrow stays on short / landscape screens.
+  const gridWidth = Math.max(
+    200,
+    Math.min(screenWidth - Spacing.lg * 2, screenHeight - RESERVED_HEIGHT)
+  );
   const cellSize =
     (gridWidth - GAP * (GRID_SIZE - 1) - PADDING * 2) / GRID_SIZE;
 
@@ -452,7 +458,7 @@ export default function TwentyFortyEightGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={startGame}
             score={score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

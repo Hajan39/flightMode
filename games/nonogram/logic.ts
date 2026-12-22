@@ -315,3 +315,21 @@ export function solveByLineLogic(clues: Clues, size: number): string[] | null {
     row.map((cell) => (cell === FILLED ? "#" : ".")).join("")
   );
 }
+
+/**
+ * The first cell the player marked X although it belongs to the picture,
+ * returned as the fill that corrects it; null when every X is right.
+ */
+export function findWrongMark(
+  solution: readonly string[],
+  grid: CellState[][]
+): ForcedCell | null {
+  for (let r = 0; r < grid.length; r += 1) {
+    for (let c = 0; c < grid[r].length; c += 1) {
+      if (grid[r][c] === EMPTY && solution[r][c] === "#") {
+        return { c, r, state: FILLED };
+      }
+    }
+  }
+  return null;
+}

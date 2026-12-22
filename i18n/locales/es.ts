@@ -195,8 +195,8 @@
   skyDefenseTowerSam: "SAM",
   skyDefenseTowerWind: "Viento",
   skyDefenseTowerBolt: "Rayo",
-  skyDefenseTowerStats: "💰{{cost}} · dmg {{damage}} · rng {{range}}",
-  skyDefenseEnemyStats: "hp {{hp}} · spd {{speed}}",
+  skyDefenseTowerStats: "💰{{cost}} · daño {{damage}} · alc {{range}}",
+  skyDefenseEnemyStats: "pv {{hp}} · vel {{speed}}",
   skyDefenseSelectDifficulty: "SELECCIONAR DIFICULTAD",
   skyDefenseWavesCount: "{{count}} oleadas",
   skyDefenseDifficultyEasy: "Fácil",
@@ -777,7 +777,6 @@
   passPhoneTo: "Pasa el teléfono a {{player}}",
   passPhoneReady: "¡Vamos!",
   passPhoneDontLook: "¡No mires!",
-  hmPassToGuesserHint: "Quien elige la palabra no debe mirar la pantalla",
   ldDiceRolledHint: "Asegúrate de que solo tú veas la pantalla",
   ldPeek: "Mostrar mis dados",
 
@@ -826,6 +825,11 @@
   msRevealHint: "Toca para revelar · Mantén para marcar",
   msBeginner: "Principiante",
   msExpert: "Experto",
+  msA11yCovered: "Cubierta",
+  msA11yFlagged: "Marcada",
+  msA11yMine: "Mina",
+  msA11yNearby: "Minas cercanas: {{count}}",
+  msA11yFlagAction: "Poner o quitar bandera",
   gameSolitaireName: "Solitario",
   gameSolitaireDescription:
     "Klondike clásico — completa los cuatro palos del as al rey",
@@ -1773,6 +1777,20 @@
   preflightRefreshFailed: "No se pudo actualizar: toca para reintentar",
   preflightRefreshBlocked:
     "Sin actualizar: la sincronización está limitada en Ajustes",
+  preflightDownloadTitle: "Descargas opcionales",
+  preflightDownloadArticles: "Artículos más recientes",
+  preflightDownloadQuiz: "Más preguntas del quiz",
+  preflightDownloadRates: "Tipos de cambio actuales",
+  preflightDownloadImages: "Imágenes de los artículos",
+  preflightDownloadArticlesSynced: "Actualizado: {{date}}",
+  preflightDownloadBundledOnly: "Solo la versión incluida en la app",
+  preflightDownloadQuizCount:
+    "{{bundled}} incluidas + {{downloaded}} descargadas",
+  preflightDownloadImagesCount: "{{cached}} de {{total}} guardadas",
+  preflightDownloadDownloading: "Descargando…",
+  preflightDownloadMissing: "Aún sin descargar",
+  preflightDownloadOffline: "Conéctate a internet para descargar",
+  preflightDownloadAllStored: "Todo está descargado para tu vuelo",
   plusPendingPayment:
     "Pago pendiente: Plus se desbloqueará automáticamente cuando Google Play lo confirme.",
   plusOfflineHint:

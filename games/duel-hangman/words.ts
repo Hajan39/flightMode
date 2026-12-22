@@ -746,7 +746,27 @@ export function getWordPool(lang: Language, difficulty: Difficulty): string[] {
   return pools[lang]?.[difficulty] ?? pools.en[difficulty];
 }
 
-export function pickWord(lang: Language, difficulty: Difficulty): string {
+/**
+ * Random word from the pool. `used` (words already played in this match) are
+ * skipped so nobody gets a word everyone has just seen; when the pool is
+ * exhausted any word may come again.
+ */
+export function pickWord(
+  lang: Language,
+  difficulty: Difficulty,
+  used?: ReadonlySet<string>
+): string {
   const pool = getWordPool(lang, difficulty);
-  return pool[Math.floor(Math.random() * pool.length)];
+  const fresh = used ? pool.filter((word) => !used.has(word)) : pool;
+  const from = fresh.length > 0 ? fresh : pool;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
+/**
+ * Rounds per match: 8 solo, otherwise the smallest multiple of the player
+ * count that is at least 8, so every seat guesses the same number of times.
+ */
+export function hangmanRounds(playerCount: number): number {
+  const count = Math.max(1, Math.floor(playerCount));
+  return count * Math.ceil(8 / count);
 }

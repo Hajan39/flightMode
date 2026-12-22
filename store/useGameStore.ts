@@ -110,6 +110,8 @@ export const useGameStore = create<GameState>()(
             isNewBest: false,
             last: existing.lastScore,
             previousBest: existing.highScore,
+            previousLast:
+              existing.timesPlayed > 0 ? existing.lastScore : undefined,
             timesPlayed: existing.timesPlayed,
           };
         }
@@ -156,6 +158,8 @@ export const useGameStore = create<GameState>()(
           isNewBest,
           last: score,
           previousBest,
+          previousLast:
+            existing.timesPlayed > 0 ? existing.lastScore : undefined,
           timesPlayed: next.timesPlayed,
         };
       },

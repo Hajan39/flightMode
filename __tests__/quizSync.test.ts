@@ -355,9 +355,149 @@ describe("useQuizPackStore sync", () => {
     );
     await useQuizPackStore.getState().syncQuizPacks("cs");
     expect(fetchMock).toHaveBeenCalled();
+    // Nothing published in Czech: the English packs stay on the device, are
+    // never served as Czech, and the answer has its own cooldown.
+    const s = useQuizPackStore.getState();
+    const { selectDownloadedQuestions, selectQuizDownload } =
+      require("@/store/useQuizPackStore") as typeof import("@/store/useQuizPackStore");
+    expect(s.status).toBe("success");
+    expect(s.lang).toBe("en");
+    expect(s.packs).toHaveLength(2);
+    expect(selectDownloadedQuestions(s, "cs")).toEqual([]);
+    expect(selectQuizDownload(s, "cs")).toEqual({ complete: true, count: 0 });
+    const csCalls = fetchMock.mock.calls.length;
+    await useQuizPackStore.getState().syncQuizPacks("cs");
+    expect(fetchMock.mock.calls.length).toBe(csCalls);
+  });
+
+  /** v2 of both packs: new content, new hashes. */
+  const NEW_PACKS: Record<string, unknown> = {
+    "pack-001.json": { questions: [question("geo-0111")] },
+    "pack-002.json": { questions: [question("geo-0211")] },
+  };
+  const NEW_INDEX = {
+    ...INDEX,
+    packs: INDEX.packs.map((p) => ({ ...p, sha256: shaOf(NEW_PACKS[p.file]) })),
+    version: "v2",
+  };
+  const serveUpdate = (failing: string) =>
+    serve((url) => {
+      if (url.endsWith("index.json")) {
+        return response(200, NEW_INDEX);
+      }
+      const file = url.split("/").pop() as string;
+      return file === failing
+        ? response(503, null)
+        : response(200, NEW_PACKS[file]);
+    });
+  const storedOnDisk = () =>
+    JSON.parse(mockFiles.get(PACK_FILE) as string).state as {
+      lang: string;
+      packs: { id: string; questions: { id: string }[] }[];
+    };
+
+  test("a failed update of the first pack keeps every stored pack", async () => {
+    const { useQuizPackStore } = await loadStores();
+    await useQuizPackStore.getState().syncQuizPacks("en");
+    serveUpdate("pack-001.json");
+    await useQuizPackStore.getState().syncQuizPacks("en", { force: true });
+    await flush();
+    expect(useQuizPackStore.getState().status).toBe("error");
+    expect(
+      storedOnDisk().packs.flatMap((p) => p.questions.map((q) => q.id))
+    ).toEqual(["geo-0101", "geo-0201"]);
+  });
+
+  test("a half-finished update keeps the old version of the missing pack, then completes", async () => {
+    const { useQuizPackStore } = await loadStores();
+    const { selectQuizDownload } =
+      require("@/store/useQuizPackStore") as typeof import("@/store/useQuizPackStore");
+    await useQuizPackStore.getState().syncQuizPacks("en");
+    serveUpdate("pack-002.json");
+    await useQuizPackStore.getState().syncQuizPacks("en", { force: true });
+    await flush();
+    expect(
+      storedOnDisk().packs.flatMap((p) => p.questions.map((q) => q.id))
+    ).toEqual(["geo-0111", "geo-0201"]);
+    expect(selectQuizDownload(useQuizPackStore.getState(), "en")).toEqual({
+      complete: false,
+      count: 2,
+    });
+
+    serveUpdate("none");
+    await useQuizPackStore.getState().syncQuizPacks("en"); // backing off
+    expect(fetchMock).not.toHaveBeenCalled();
+    await useQuizPackStore.getState().syncQuizPacks("en", { force: true });
+    const s = useQuizPackStore.getState();
+    expect(s.packs.flatMap((p) => p.questions.map((q) => q.id))).toEqual([
+      "geo-0111",
+      "geo-0211",
+    ]);
+    expect(selectQuizDownload(s, "en")).toEqual({ complete: true, count: 2 });
+  });
+
+  test("a language switch keeps the old packs until a new one has arrived", async () => {
+    const { useQuizPackStore } = await loadStores();
+    const { selectDownloadedQuestions } =
+      require("@/store/useQuizPackStore") as typeof import("@/store/useQuizPackStore");
+    const csIndex = { ...INDEX, lang: "cs" };
+    const serveCs = (failing: string) =>
+      serve((url) => {
+        if (url.endsWith("index.json")) {
+          return response(200, csIndex);
+        }
+        return url.endsWith(failing)
+          ? response(503, null)
+          : defaultHandler(url);
+      });
+    await useQuizPackStore.getState().syncQuizPacks("en");
+
+    serveCs("pack-001.json");
+    await useQuizPackStore.getState().syncQuizPacks("cs");
+    await flush();
+    expect(useQuizPackStore.getState().status).toBe("error");
+    expect(storedOnDisk().lang).toBe("en");
+    expect(storedOnDisk().packs).toHaveLength(2);
+    // Never served as Czech; back in English they are all still there.
+    const kept = useQuizPackStore.getState();
+    expect(selectDownloadedQuestions(kept, "cs")).toEqual([]);
+    expect(selectDownloadedQuestions(kept, "en")).toHaveLength(2);
+
+    serveCs("pack-002.json");
+    await useQuizPackStore.getState().syncQuizPacks("cs", { force: true });
     const s = useQuizPackStore.getState();
     expect(s.lang).toBe("cs");
-    expect(s.packs).toEqual([]); // English packs are not kept for Czech
+    expect(s.packs.map((p) => p.id)).toEqual(["pack-001"]);
+    expect(s.lastSyncAt).toBeNull(); // not the English cooldown
+  });
+
+  test("force skips cooldown and backoff but not the sync policy", async () => {
+    const { useQuizPackStore, useSettingsStore } = await loadStores();
+    await useQuizPackStore.getState().syncQuizPacks("en");
+    serve(() => response(503, null));
+    await useQuizPackStore.getState().syncQuizPacks("en", { force: true });
+    await useQuizPackStore.getState().syncQuizPacks("en", { force: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await useQuizPackStore.getState().syncQuizPacks("en"); // automatic
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(useQuizPackStore.getState().status).toBe("error");
+    useSettingsStore.setState({ syncNetworkPolicy: "off" });
+    await useQuizPackStore.getState().syncQuizPacks("en", { force: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test("a forced sync during another language's sync runs afterwards", async () => {
+    const { useQuizPackStore } = await loadStores();
+    serve((url) =>
+      url.includes("/cs/") && url.endsWith("index.json")
+        ? response(200, { ...INDEX, lang: "cs" })
+        : defaultHandler(url)
+    );
+    const english = useQuizPackStore.getState().syncQuizPacks("en");
+    await useQuizPackStore.getState().syncQuizPacks("cs", { force: true });
+    await english;
+    expect(useQuizPackStore.getState().lang).toBe("cs");
+    expect(useQuizPackStore.getState().packs).toHaveLength(2);
   });
 
   test("after the cooldown: conditional request, 304 keeps the packs", async () => {

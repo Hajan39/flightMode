@@ -9,6 +9,7 @@ import {
   keyboardRowWidth,
   keyMetrics,
   mergeKeyboard,
+  pickWord,
   WORD_POOL,
   type WordGuessLanguage,
 } from "@/games/word-guess/logic";
@@ -194,5 +195,26 @@ describe("keyboard layout", () => {
     // Slop meets in the middle of the gap between keys and between rows.
     expect(m.hitSlop.left + m.hitSlop.right).toBeLessThanOrEqual(KEY_GAP);
     expect(m.hitSlop.top + m.hitSlop.bottom).toBeLessThanOrEqual(KEY_GAP);
+  });
+});
+
+describe("word-guess pickWord", () => {
+  const pool = ["ALPHA", "BRAVO", "DELTA", "HOTEL"];
+  const now = new Date(2026, 5, 10, 12, 0, 0);
+  const daily = pool[getDayOfYear(now) % pool.length];
+
+  it("gives the day's word for the first game of the day", () => {
+    expect(pickWord(pool, undefined, now, () => 0)).toBe(daily);
+    const yesterday = new Date(2026, 5, 9, 23, 59).getTime();
+    expect(pickWord(pool, yesterday, now, () => 0)).toBe(daily);
+  });
+
+  it("never repeats the day's word once a game was finished today", () => {
+    const earlier = new Date(2026, 5, 10, 8, 0).getTime();
+    for (const r of [0, 0.34, 0.67, 0.999]) {
+      const word = pickWord(pool, earlier, now, () => r);
+      expect(pool).toContain(word);
+      expect(word).not.toBe(daily);
+    }
   });
 });

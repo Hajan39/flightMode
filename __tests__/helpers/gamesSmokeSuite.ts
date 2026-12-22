@@ -311,23 +311,11 @@ const hintSolver =
     await h.advance(1000);
   };
 
-/** Runway Jam: hint → tap the dashed piece → tap its target leading cell. */
+/** Runway Jam: hint → tap the dashed piece → tap the dashed cell. */
 async function playRunwayJam(h: Harness) {
   h.press(LEVEL_ONE);
   await h.advance(500);
   const cells = () => h.findAll(GRID_CELL);
-  const cellAt = (row: number, col: number) =>
-    must(
-      cells().find((c) => {
-        const l = labelOf(c);
-        return param(l, "row") === row + 1 && param(l, "col") === col + 1;
-      }),
-      `cell ${row},${col}`
-    );
-  const c0 = styleOf(cellAt(0, 0));
-  const step = Number(styleOf(cellAt(0, 1)).left) - Number(c0.left);
-  const pad = Number(c0.left);
-  const gap = step - Number(c0.width);
   await untilEnd(h, 80, async () => {
     h.press("hint");
     const piece = must(
@@ -338,23 +326,9 @@ async function playRunwayJam(h: Harness) {
       cells().find((n) => styleOf(n).borderStyle === "dashed"),
       "hinted cell"
     );
-    const ps = styleOf(piece);
-    const row = Math.round((Number(ps.top) - pad) / step);
-    const col = Math.round((Number(ps.left) - pad) / step);
-    const horiz = Number(ps.width) > Number(ps.height);
-    const len = Math.round(
-      ((horiz ? Number(ps.width) : Number(ps.height)) + gap) / step
-    );
-    const hl = labelOf(hintCell);
-    const toRow = param(hl, "row") - 1;
-    const toCol = param(hl, "col") - 1;
     h.pressNode(piece);
-    // Tap the cell the piece's leading edge must reach.
-    if (horiz) {
-      h.pressNode(cellAt(row, toCol > col ? toCol + len - 1 : toCol));
-    } else {
-      h.pressNode(cellAt(toRow > row ? toRow + len - 1 : toRow, col));
-    }
+    // The dashed cell is the one to tap (the piece's leading edge lands on it).
+    h.pressNode(hintCell);
     await h.advance(250);
   });
   await h.advance(1000);

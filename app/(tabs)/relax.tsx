@@ -145,6 +145,9 @@ export default function RelaxScreen() {
       return;
     }
 
+    // Refresh at once: `now` is stale when the timer is set after the screen
+    // sat idle, which showed a too-long time for the first second.
+    setNow(Date.now());
     const tick = setInterval(() => {
       setNow(Date.now());
     }, 1000);
@@ -596,7 +599,10 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     height: 190,
     justifyContent: "center",
-    marginBottom: 32,
+    // The circle grows to 1.4× (38 px past each edge): leave that much room
+    // so it does not cover the pattern text above or the button below.
+    marginBottom: 48,
+    marginTop: 40,
     width: 190,
   },
 

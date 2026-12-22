@@ -28,6 +28,8 @@ const RATES_SYNC_MIN_INTERVAL_MS = 12 * 60 * 60 * 1000;
 /** After a failure, wait before retrying — the bootstrap effect re-runs on every status change. */
 const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
 let lastFailureAt = 0;
+/** The running sync, so a manual refresh can wait for it instead of doubling it. */
+let inFlight: Promise<void> | null = null;
 
 type RatesSyncStatus = "idle" | "syncing" | "success" | "error" | "skipped";
 
@@ -39,7 +41,10 @@ interface RatesState {
   rates: Record<string, number> | null;
   ratesAsOf: string | null;
   status: RatesSyncStatus;
-  /** `force` ignores the cooldown (manual refresh button). */
+  /**
+   * `force` (manual refresh) ignores the cooldown and the failure backoff —
+   * never the Online Sync policy — and waits for a sync already running.
+   */
   syncRates: (opts?: { force?: boolean }) => Promise<void>;
 }
 
@@ -67,6 +72,12 @@ export const useRatesStore = create<RatesState>()(
           return;
         }
         const state = get();
+        if (state.status === "syncing") {
+          if (opts?.force) {
+            await inFlight;
+          }
+          return;
+        }
         const networkState = useNetworkStore.getState();
         const policy = useSettingsStore.getState().syncNetworkPolicy;
 
@@ -79,10 +90,11 @@ export const useRatesStore = create<RatesState>()(
           state.lastSyncAt &&
           Date.now() - state.lastSyncAt < RATES_SYNC_MIN_INTERVAL_MS
         ) {
-          set({ lastError: null, status: "skipped" });
-          return;
-        }
-        if (state.status === "syncing") {
+          // A failed manual refresh stays visible: the bootstrap calls this
+          // right after every status change.
+          if (state.status !== "error") {
+            set({ lastError: null, status: "skipped" });
+          }
           return;
         }
         if (
@@ -93,29 +105,8 @@ export const useRatesStore = create<RatesState>()(
         }
 
         set({ lastError: null, status: "syncing" });
-        try {
-          const snapshot = await fetchLatestRates();
-          set({
-            lastError: null,
-            lastSyncAt: Date.now(),
-            rates: snapshot.rates,
-            ratesAsOf: snapshot.asOf,
-            status: "success",
-          });
-          captureAnalyticsEvent("rates_sync_success", {
-            currency_count: Object.keys(snapshot.rates).length,
-            rates_as_of: snapshot.asOf,
-          });
-        } catch (error) {
-          const message =
-            error instanceof Error ? error.message : "rates sync failed";
-          lastFailureAt = Date.now();
-          set({ lastError: message, status: "error" });
-          captureAnalyticsEvent("rates_sync_failed", {
-            error_name: error instanceof Error ? error.name : "unknown",
-            reason: sanitizeErrorText(message),
-          });
-        }
+        inFlight = runRatesSync(set);
+        await inFlight;
       },
     }),
     safePersistOptions(() => AsyncStorage, {
@@ -129,6 +120,33 @@ export const useRatesStore = create<RatesState>()(
   )
 );
 enablePersistRecovery(useRatesStore);
+
+/** One rates request; never rejects — the outcome ends up in `status`. */
+async function runRatesSync(set: (patch: Partial<RatesState>) => void) {
+  try {
+    const snapshot = await fetchLatestRates();
+    set({
+      lastError: null,
+      lastSyncAt: Date.now(),
+      rates: snapshot.rates,
+      ratesAsOf: snapshot.asOf,
+      status: "success",
+    });
+    captureAnalyticsEvent("rates_sync_success", {
+      currency_count: Object.keys(snapshot.rates).length,
+      rates_as_of: snapshot.asOf,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "rates sync failed";
+    lastFailureAt = Date.now();
+    set({ lastError: message, status: "error" });
+    captureAnalyticsEvent("rates_sync_failed", {
+      error_name: error instanceof Error ? error.name : "unknown",
+      reason: sanitizeErrorText(message),
+    });
+  }
+}
 
 /**
  * Bundled currency table with live `perUsd` values applied where available,

@@ -836,7 +836,6 @@ export const cs = {
   passPhoneTo: "Na řadě je {{player}}",
   passPhoneReady: "Jdu na to",
   passPhoneDontLook: "Nekukej!",
-  hmPassToGuesserHint: "Ten, kdo vybírá slovo, se nesmí dívat na obrazovku",
   ldDiceRolledHint: "Ujisti se, že na obrazovku vidíš jen ty",
   ldPeek: "Ukázat moje kostky",
 
@@ -884,6 +883,11 @@ export const cs = {
   msRevealHint: "Klepni pro odkrytí · Podrž pro vlajku",
   msBeginner: "Začátečník",
   msExpert: "Expert",
+  msA11yCovered: "Zakryté",
+  msA11yFlagged: "Označeno vlajkou",
+  msA11yMine: "Mina",
+  msA11yNearby: "Min v okolí: {{count}}",
+  msA11yFlagAction: "Položit nebo odebrat vlajku",
   gameSolitaireName: "Pasiáns",
   gameSolitaireDescription:
     "Klasický Klondike – poskládej všechny čtyři barvy od esa po krále",
@@ -1740,6 +1744,20 @@ export const cs = {
   settingsMailUnavailableMessage: "Napiš nám na {{email}}",
   preflightRefreshFailed: "Obnovení se nepovedlo – klepni a zkus to znovu",
   preflightRefreshBlocked: "Neobnoveno – synchronizace je omezená v Nastavení",
+  preflightDownloadTitle: "Volitelné stahování",
+  preflightDownloadArticles: "Nejnovější články",
+  preflightDownloadQuiz: "Další kvízové otázky",
+  preflightDownloadRates: "Aktuální kurzy měn",
+  preflightDownloadImages: "Obrázky k článkům",
+  preflightDownloadArticlesSynced: "Aktualizováno {{date}}",
+  preflightDownloadBundledOnly: "Jen verze přibalená v aplikaci",
+  preflightDownloadQuizCount:
+    "{{bundled}} v aplikaci + {{downloaded}} stažených",
+  preflightDownloadImagesCount: "Uloženo {{cached}} z {{total}}",
+  preflightDownloadDownloading: "Stahuji…",
+  preflightDownloadMissing: "Zatím nestaženo",
+  preflightDownloadOffline: "Ke stažení se připoj k internetu",
+  preflightDownloadAllStored: "Na let máš staženo všechno",
   plusPendingPayment:
     "Platba čeká na potvrzení – Plus se odemkne automaticky, jakmile ji Google Play potvrdí.",
   plusOfflineHint:

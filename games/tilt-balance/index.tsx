@@ -475,7 +475,7 @@ export default function TiltBalanceGame() {
           <GameResult
             best={progress?.best}
             isNewBest={progress?.isNewBest}
-            last={progress?.previousBest}
+            last={progress?.previousLast}
             onPlayAgain={() => startMatch(players)}
             score={scores[0]}
             streak={progress?.currentStreak}

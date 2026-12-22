@@ -136,7 +136,9 @@ export default function GameRules({ titleKey, rulesKey, inline }: Props) {
               onPress={() => setVisible(false)}
               style={[styles.closeBtn, { backgroundColor: theme.tint }]}
             >
-              <Text style={styles.closeBtnText}>OK</Text>
+              <Text style={[styles.closeBtnText, { color: theme.onTint }]}>
+                OK
+              </Text>
             </Pressable>
           </Pressable>
         </Pressable>

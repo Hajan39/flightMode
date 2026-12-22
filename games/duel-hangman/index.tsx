@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Pressable,
   View as RNView,
@@ -34,11 +34,10 @@ import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 import { getSoleWinnerIndex, recordMatch } from "@/utils/multiplayerScoring";
 import { countWrong, isRevealed, isSolved, wordHasLetter } from "./logic";
-import { type Difficulty, pickWord } from "./words";
+import { type Difficulty, hangmanRounds, pickWord } from "./words";
 
 const GAME_ID = "duel-hangman";
 const MAX_WRONG = 6;
-const TOTAL_ROUNDS = 8;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const KEY_ROWS = [
   ALPHABET.slice(0, 9),
@@ -175,6 +174,14 @@ export default function DuelHangmanGame() {
   const [progress, setProgress] = useState<GameProgressUpdate | undefined>();
 
   const solo = players.length === 1;
+  const totalRounds = hangmanRounds(players.length);
+  // Words already played in this match (never repeated within a match).
+  const usedWordsRef = useRef<Set<string>>(new Set());
+  const nextWord = (diff: Difficulty) => {
+    const picked = pickWord(language, diff, usedWordsRef.current);
+    usedWordsRef.current.add(picked);
+    return picked;
+  };
   const wrongCount = word ? countWrong(word, guessed) : 0;
   const isWon = isSolved(word, guessed);
   const isLost = wrongCount >= MAX_WRONG;
@@ -194,6 +201,7 @@ export default function DuelHangmanGame() {
   const startMatch = (matchPlayers: MatchPlayer[]) => {
     setPlayers(matchPlayers);
     setScores(new Array(matchPlayers.length).fill(0));
+    usedWordsRef.current = new Set();
     setRound(1);
     setGuesser(0);
     setGuessed(new Set());
@@ -202,7 +210,7 @@ export default function DuelHangmanGame() {
     // Solo: nothing to hide, skip the hand-off.
     if (matchPlayers.length === 1) {
       const diff = getRoundDifficulty(difficulty, 1);
-      setWord(pickWord(language, diff));
+      setWord(nextWord(diff));
       setPhase("playing");
     } else {
       setPhase("handoff");
@@ -211,7 +219,7 @@ export default function DuelHangmanGame() {
 
   const startRound = () => {
     const diff = getRoundDifficulty(difficulty, round);
-    setWord(pickWord(language, diff));
+    setWord(nextWord(diff));
     setGuessed(new Set());
     setPhase("playing");
   };
@@ -243,7 +251,7 @@ export default function DuelHangmanGame() {
 
   const nextRound = () => {
     haptic.tap();
-    if (round >= TOTAL_ROUNDS) {
+    if (round >= totalRounds) {
       if (solo) {
         setProgress(updateProgress(GAME_ID, scores[0], { won: scores[0] > 0 }));
       } else {
@@ -262,7 +270,7 @@ export default function DuelHangmanGame() {
     setGuesser((g) => (g + 1) % players.length);
     setGuessed(new Set());
     if (solo) {
-      setWord(pickWord(language, getRoundDifficulty(difficulty, nextRoundNo)));
+      setWord(nextWord(getRoundDifficulty(difficulty, nextRoundNo)));
       setPhase("playing");
     } else {
       setPhase("handoff");
@@ -314,7 +322,7 @@ export default function DuelHangmanGame() {
                 player={current}
                 right={
                   <Text style={[styles.roundChip, { color: theme.mutedText }]}>
-                    {t("mpRoundOf", { round, total: TOTAL_ROUNDS })}
+                    {t("mpRoundOf", { round, total: totalRounds })}
                   </Text>
                 }
               />
@@ -403,14 +411,14 @@ export default function DuelHangmanGame() {
               </Text>
               <Pressable
                 accessibilityLabel={
-                  round >= TOTAL_ROUNDS ? t("hmSeeResult") : t("hmNextRound")
+                  round >= totalRounds ? t("hmSeeResult") : t("hmNextRound")
                 }
                 accessibilityRole="button"
                 onPress={nextRound}
                 style={[styles.btn, { backgroundColor: theme.tint }]}
               >
                 <Text style={[styles.btnText, { color: theme.onTint }]}>
-                  {round >= TOTAL_ROUNDS ? t("hmSeeResult") : t("hmNextRound")}
+                  {round >= totalRounds ? t("hmSeeResult") : t("hmNextRound")}
                 </Text>
               </Pressable>
             </RNView>
@@ -460,7 +468,6 @@ export default function DuelHangmanGame() {
         </A11yOverlayContent>
         {current ? (
           <PassDeviceOverlay
-            hint={t("hmPassToGuesserHint")}
             onReady={startRound}
             secret
             toPlayer={current}
@@ -472,7 +479,7 @@ export default function DuelHangmanGame() {
           <GameResult
             best={progress?.best}
             isNewBest={progress?.isNewBest}
-            last={progress?.previousBest}
+            last={progress?.previousLast}
             onPlayAgain={() => startMatch(players)}
             score={scores[0]}
             streak={progress?.currentStreak}

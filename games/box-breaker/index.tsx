@@ -728,7 +728,7 @@ export default function BoxBreakerGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.previousBest}
+            last={result.previousLast}
             onPlayAgain={() => setPhase("menu")}
             score={game.score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

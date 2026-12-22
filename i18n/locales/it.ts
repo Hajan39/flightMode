@@ -772,7 +772,6 @@
   passPhoneTo: "Passa il telefono a {{player}}",
   passPhoneReady: "Ci sono",
   passPhoneDontLook: "Non guardare!",
-  hmPassToGuesserHint: "Chi sceglie la parola non deve guardare lo schermo",
   ldDiceRolledHint: "Assicurati che solo tu possa vedere lo schermo",
   ldPeek: "Mostra i miei dadi",
 
@@ -821,6 +820,11 @@
   msRevealHint: "Tocca per rivelare · Tieni per contrassegnare",
   msBeginner: "Principiante",
   msExpert: "Esperto",
+  msA11yCovered: "Coperta",
+  msA11yFlagged: "Contrassegnata",
+  msA11yMine: "Mina",
+  msA11yNearby: "Mine vicine: {{count}}",
+  msA11yFlagAction: "Metti o togli la bandiera",
   gameSolitaireName: "Solitario",
   gameSolitaireDescription:
     "Il classico Klondike — completa i quattro semi dall'asso al re",
@@ -1765,6 +1769,19 @@
   preflightRefreshFailed: "Aggiornamento non riuscito — tocca per riprovare",
   preflightRefreshBlocked:
     "Non aggiornato — la sincronizzazione è limitata nelle Impostazioni",
+  preflightDownloadTitle: "Download facoltativi",
+  preflightDownloadArticles: "Articoli più recenti",
+  preflightDownloadQuiz: "Altre domande del quiz",
+  preflightDownloadRates: "Tassi di cambio aggiornati",
+  preflightDownloadImages: "Immagini degli articoli",
+  preflightDownloadArticlesSynced: "Aggiornato: {{date}}",
+  preflightDownloadBundledOnly: "Solo la versione inclusa nell'app",
+  preflightDownloadQuizCount: "{{bundled}} incluse + {{downloaded}} scaricate",
+  preflightDownloadImagesCount: "{{cached}} di {{total}} salvate",
+  preflightDownloadDownloading: "Download in corso…",
+  preflightDownloadMissing: "Non ancora scaricato",
+  preflightDownloadOffline: "Connettiti a internet per scaricare",
+  preflightDownloadAllStored: "Tutto è scaricato per il tuo volo",
   plusPendingPayment:
     "Pagamento in sospeso — Plus si sblocca automaticamente appena Google Play lo conferma.",
   plusOfflineHint:

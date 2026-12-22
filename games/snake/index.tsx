@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import {
   A11yOverlayContent,
@@ -32,6 +33,17 @@ import {
 } from "./logic";
 
 // ---------------------------------------------------------------------------
+// Layout constants
+// ---------------------------------------------------------------------------
+
+const DPAD_BTN_SIZE = 52;
+const GRID_BORDER = 1;
+const MIN_CELL = 8;
+// Stack header (64) + HUD row (68) + bottom margin.
+const HUD_RESERVED_HEIGHT = 64 + 68 + Spacing.sm;
+const DPAD_HEIGHT = DPAD_BTN_SIZE * 3 + Spacing.xs * 2 + Spacing.md;
+
+// ---------------------------------------------------------------------------
 // Types (grid/movement logic lives in ./logic, unit-tested)
 // ---------------------------------------------------------------------------
 
@@ -46,7 +58,9 @@ export default function SnakeGame() {
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const haptic = useHaptic();
-  const { width: screenWidth } = useGameDimensions();
+  const { height: screenHeight, width: screenWidth } = useGameDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetsHeight = (insets?.top ?? 0) + (insets?.bottom ?? 0);
 
   const storedBest = useGameStore((s) => s.progress.snake?.highScore ?? 0);
   const updateProgress = useGameStore((s) => s.updateProgress);
@@ -75,8 +89,18 @@ export default function SnakeGame() {
   // ---------------------------------------------------------------------------
   // Grid layout
   // ---------------------------------------------------------------------------
-  const gridSize = screenWidth - Spacing.lg * 2;
-  const cellSize = Math.floor(gridSize / GRID_COLS);
+  // Fit the width, but always leave room for the HUD and the whole D-pad.
+  const maxGridWidth = screenWidth - Spacing.lg * 2;
+  const maxGridHeight =
+    screenHeight -
+    insetsHeight -
+    HUD_RESERVED_HEIGHT -
+    DPAD_HEIGHT -
+    GRID_BORDER * 2;
+  const cellSize = Math.max(
+    MIN_CELL,
+    Math.floor(Math.min(maxGridWidth / GRID_COLS, maxGridHeight / GRID_ROWS))
+  );
   const actualGridSize = cellSize * GRID_COLS;
 
   // ---------------------------------------------------------------------------
@@ -470,7 +494,7 @@ export default function SnakeGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={startGame}
             score={score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}
@@ -485,9 +509,6 @@ export default function SnakeGame() {
 // ---------------------------------------------------------------------------
 // Styles
 // ---------------------------------------------------------------------------
-
-const DPAD_BTN_SIZE = 52;
-const GRID_BORDER = 1;
 
 const styles = StyleSheet.create({
   cell: { position: "absolute" },

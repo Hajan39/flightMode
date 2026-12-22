@@ -65,8 +65,8 @@ const TAG_COLORS = [
 ];
 
 const BOARD_PAD = 6;
-/** Vertical room reserved for the header, stats bar, popup row and tray. */
-const RESERVED_HEIGHT = 380;
+/** Vertical room for the header, stats bar, popup row and paddings. */
+const CHROME_HEIGHT = 290;
 const TRAY_SCALE = 0.5;
 const FLASH_MS = 420;
 const POP_MS = 950;
@@ -209,7 +209,9 @@ export default function CargoBlocksGame() {
   // Sizing: fit the board to the column width and to the height left over.
   const boardSize = Math.max(
     200,
-    Math.min(width - Spacing.lg * 2, height - RESERVED_HEIGHT)
+    // The tray under the board grows with it (about a third of its size),
+    // so the board gets three quarters of the height left after the chrome.
+    Math.min(width - Spacing.lg * 2, (height - CHROME_HEIGHT) * 0.75)
   );
   const cell = (boardSize - BOARD_PAD * 2) / BOARD_SIZE;
   const slotWidth = boardSize / 3;
@@ -266,11 +268,24 @@ export default function CargoBlocksGame() {
     return () => clearTimeout(timer);
   }, [pop]);
 
+  // The game is endless, so a run the player abandons (restart, back) still
+  // has a real score: bank it, or a new best shown live would be lost.
+  const scoreRef = useRef(0);
+  scoreRef.current = game.score;
+  const bankRef = useRef<() => void>(() => undefined);
+  bankRef.current = () => {
+    if (!endedRef.current && scoreRef.current > 0) {
+      endedRef.current = true;
+      updateProgress(GAME_ID, scoreRef.current);
+    }
+  };
+
   useEffect(
     () => () => {
       if (overTimer.current) {
         clearTimeout(overTimer.current);
       }
+      bankRef.current();
     },
     []
   );
@@ -280,6 +295,7 @@ export default function CargoBlocksGame() {
       clearTimeout(overTimer.current);
       overTimer.current = null;
     }
+    bankRef.current();
     endedRef.current = false;
     hoverRef.current = null;
     setGame(newGame(Math.random));
@@ -697,7 +713,7 @@ export default function CargoBlocksGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === game.score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={restart}
             score={game.score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

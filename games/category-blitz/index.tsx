@@ -170,7 +170,7 @@ export default function CategoryBlitzGame() {
   if (timeLeft <= 5) {
     timerColor = theme.danger;
   } else if (timeLeft <= 10) {
-    timerColor = theme.warning;
+    timerColor = theme.warningText;
   }
 
   return (

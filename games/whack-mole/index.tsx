@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -20,6 +21,10 @@ import type { GameProgressUpdate } from "@/types/game";
 
 const GAME_DURATION_MS = 30_000;
 const GRID_SIZE = 9;
+const CELL_GAP = 10;
+const MIN_CELL = 44;
+// Stack header, controls, time bar, stats, gaps and padding around the grid.
+const GRID_RESERVED_HEIGHT = 261;
 
 // Mole display duration: starts at 1400ms, linearly drops to 700ms at end
 function getMoleDurationMs(elapsedMs: number): number {
@@ -55,10 +60,18 @@ export default function WhackMoleGame() {
   );
   const { t } = useTranslation();
   const haptic = useHaptic();
-  const { width: screenWidth } = useGameDimensions();
+  const { height: screenHeight, width: screenWidth } = useGameDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetsHeight = (insets?.top ?? 0) + (insets?.bottom ?? 0);
   // 3 columns, 10px gap, 20px screen padding either side — fixed size so
-  // cells don't collapse/jump when a mole's text content mounts.
-  const cellSize = Math.floor((screenWidth - 40 - 20) / 3);
+  // cells don't collapse/jump when a mole's text content mounts. Capped by the
+  // height left under the stats so the bottom row stays on short screens.
+  const gridWidth = screenWidth - 40;
+  const gridHeight = screenHeight - insetsHeight - GRID_RESERVED_HEIGHT;
+  const cellSize = Math.max(
+    MIN_CELL,
+    Math.floor((Math.min(gridWidth, gridHeight) - CELL_GAP * 2) / 3)
+  );
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [secondsLeft, setSecondsLeft] = useState(30);
@@ -443,7 +456,13 @@ export default function WhackMoleGame() {
               </Text>
             </Pressable>
           ) : (
-            <RNView style={styles.grid}>
+            <RNView
+              style={[
+                styles.grid,
+                // Exactly 3 columns, even when the height limits the cells.
+                { width: cellSize * 3 + CELL_GAP * 2 },
+              ]}
+            >
               {Array.from({ length: GRID_SIZE }, (_, i) => {
                 const isActive = activeMoleSet.has(i);
                 const mole = moleByCell.get(i);
@@ -498,7 +517,7 @@ export default function WhackMoleGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={startGame}
             score={score}
             streak={progressInfo?.currentStreak}
@@ -535,10 +554,11 @@ const styles = StyleSheet.create({
   // Grid
   grid: {
     alignContent: "center",
+    alignSelf: "center",
     flex: 1,
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
+    gap: CELL_GAP,
     justifyContent: "center",
   },
   headerRow: {

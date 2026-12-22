@@ -307,8 +307,30 @@ export function getKeyboardRows(language: WordGuessLanguage): string[][] {
   return KEYBOARDS[language];
 }
 
-export function getDayOfYear(): number {
-  const now = new Date();
+/**
+ * The word for a new game. The first game of the day gets the day's word;
+ * once a game was finished today (`lastPlayed`), replays get a different
+ * random word — the answer is shown after a loss, so replaying the same word
+ * would be a free win.
+ */
+export function pickWord(
+  pool: readonly string[],
+  lastPlayed: number | undefined,
+  now: Date,
+  rng: () => number
+): string {
+  const daily = pool[getDayOfYear(now) % pool.length];
+  const playedToday =
+    lastPlayed !== undefined &&
+    new Date(lastPlayed).toDateString() === now.toDateString();
+  if (!playedToday || pool.length < 2) {
+    return daily;
+  }
+  const others = pool.filter((w) => w !== daily);
+  return others[Math.floor(rng() * others.length)];
+}
+
+export function getDayOfYear(now = new Date()): number {
   const start = new Date(now.getFullYear(), 0, 0);
   const diff = now.getTime() - start.getTime();
   return Math.floor(diff / (1000 * 60 * 60 * 24));

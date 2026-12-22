@@ -182,6 +182,10 @@ export default function WordScrambleGame() {
     (seconds: number) => {
       stopTimer();
       timerDeadline.current = Date.now() + seconds * 1000;
+      // Show the full time at once. Without this the previous round's 0 is
+      // still in state when the phase turns "playing", so one time-out
+      // would instantly time out every following round.
+      setTimeRemaining(seconds);
       timerInterval.current = setInterval(() => {
         const remaining = Math.max(
           0,
@@ -545,7 +549,7 @@ export default function WordScrambleGame() {
         <GameResult
           best={progressInfo?.best ?? storedBest}
           isNewBest={progressInfo?.isNewBest ?? false}
-          last={progressInfo?.previousBest}
+          last={progressInfo?.previousLast}
           onPlayAgain={handleRestart}
           score={score}
           streak={progressInfo?.currentStreak}
