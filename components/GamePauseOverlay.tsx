@@ -80,8 +80,10 @@ export default function GamePauseOverlay({
             onPress={handleResume}
             style={[styles.btnPrimary, { backgroundColor: theme.tint }]}
           >
-            <Ionicons color="#fff" name="play" size={20} />
-            <Text style={styles.btnPrimaryText}>{t("gameResume")}</Text>
+            <Ionicons color={theme.onTint} name="play" size={20} />
+            <Text style={[styles.btnPrimaryText, { color: theme.onTint }]}>
+              {t("gameResume")}
+            </Text>
           </Pressable>
           {onRestart ? (
             <Pressable

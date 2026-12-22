@@ -338,7 +338,7 @@ export default function HigherLowerGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={startGame}
             score={score}
             streak={progressInfo?.currentStreak}

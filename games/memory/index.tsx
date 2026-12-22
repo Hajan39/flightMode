@@ -348,7 +348,7 @@ export default function MemoryGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={resetGame}
             score={finalScore}
             streak={progressInfo?.currentStreak}

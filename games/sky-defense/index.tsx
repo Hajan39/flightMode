@@ -965,7 +965,15 @@ export default function SkyDefenseGame() {
       return;
     }
     const { col, row } = cellFromEvent(e);
-    if (col < 0 || col >= COLS || row < 0 || row >= ROWS) {
+    // A screen-reader activation carries no coordinates (NaN): ignore it
+    // instead of spending gold on a tower placed nowhere.
+    if (
+      !(Number.isInteger(col) && Number.isInteger(row)) ||
+      col < 0 ||
+      col >= COLS ||
+      row < 0 ||
+      row >= ROWS
+    ) {
       return;
     }
 
@@ -1138,7 +1146,7 @@ export default function SkyDefenseGame() {
         <GameResult
           best={progressInfo?.best ?? storedBest}
           isNewBest={progressInfo?.isNewBest}
-          last={progressInfo?.previousBest}
+          last={progressInfo?.previousLast}
           onPlayAgain={restart}
           score={score}
           streak={progressInfo?.currentStreak}

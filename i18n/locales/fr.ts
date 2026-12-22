@@ -785,8 +785,6 @@
   passPhoneTo: "Passe le téléphone à {{player}}",
   passPhoneReady: "C'est parti",
   passPhoneDontLook: "Ne regarde pas !",
-  hmPassToGuesserHint:
-    "La personne qui choisit le mot ne doit pas regarder l'écran",
   ldDiceRolledHint: "Assure-toi que personne d'autre ne voit l'écran",
   ldPeek: "Montrer mes dés",
 
@@ -835,6 +833,11 @@
   msRevealHint: "Appuie pour révéler · Maintenir pour marquer",
   msBeginner: "Débutant",
   msExpert: "Expert",
+  msA11yCovered: "Masquée",
+  msA11yFlagged: "Marquée",
+  msA11yMine: "Mine",
+  msA11yNearby: "Mines à proximité : {{count}}",
+  msA11yFlagAction: "Poser ou retirer le drapeau",
   gameSolitaireName: "Solitaire",
   gameSolitaireDescription:
     "Le Klondike classique — monte les quatre couleurs de l'as au roi",

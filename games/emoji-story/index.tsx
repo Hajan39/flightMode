@@ -100,6 +100,11 @@ export default function EmojiStoryGame() {
     const frameKey =
       storyFrameKeys[Math.floor(Math.random() * storyFrameKeys.length)];
     setPlayers(matchPlayers);
+    // With two players each can only vote for the other, so voting always
+    // ends 3:3 — play it as a shared story instead.
+    if (matchPlayers.length < 3) {
+      setStoryOnly("story");
+    }
     setFrame(t(frameKey, { emoji }));
     setSequence(turnSequence(matchPlayers.length));
     setTurn(0);

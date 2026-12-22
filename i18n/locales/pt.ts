@@ -770,7 +770,6 @@
   passPhoneTo: "Passe o telefone para {{player}}",
   passPhoneReady: "Vamos lá",
   passPhoneDontLook: "Não olhe!",
-  hmPassToGuesserHint: "Quem escolhe a palavra não deve olhar a tela",
   ldDiceRolledHint: "Certifique-se de que só você vê a tela",
   ldPeek: "Mostrar meus dados",
 
@@ -818,6 +817,11 @@
   msRevealHint: "Toque para revelar · Segure para marcar",
   msBeginner: "Iniciante",
   msExpert: "Especialista",
+  msA11yCovered: "Coberta",
+  msA11yFlagged: "Marcada",
+  msA11yMine: "Mina",
+  msA11yNearby: "Minas por perto: {{count}}",
+  msA11yFlagAction: "Colocar ou remover bandeira",
   gameSolitaireName: "Paciência",
   gameSolitaireDescription:
     "O clássico Klondike — monte os quatro naipes do ás ao rei",

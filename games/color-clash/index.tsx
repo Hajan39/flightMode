@@ -560,9 +560,7 @@ export default function ColorClashGame() {
             best={progressInfo?.best ?? storedBestScore}
             formatScore={(v) => `${v}/${TOTAL_ROUNDS}`}
             isNewBest={progressInfo?.isNewBest}
-            last={
-              progressInfo?.last === undefined ? undefined : progressInfo.last
-            }
+            last={progressInfo?.previousLast}
             onPlayAgain={restart}
             score={finalScore}
             streak={progressInfo?.currentStreak}

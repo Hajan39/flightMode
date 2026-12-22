@@ -754,7 +754,6 @@
   passPhoneTo: "{{player}}에게 폰을 넘겨주세요",
   passPhoneReady: "준비됐어요",
   passPhoneDontLook: "보지 마세요!",
-  hmPassToGuesserHint: "단어를 고르는 사람은 화면을 보면 안 됩니다",
   ldDiceRolledHint: "자신만 화면을 볼 수 있도록 하세요",
   ldPeek: "내 주사위 보기",
 
@@ -801,6 +800,11 @@
   msRevealHint: "탭으로 열기 · 길게 눌러 깃발",
   msBeginner: "초급",
   msExpert: "고급",
+  msA11yCovered: "가려짐",
+  msA11yFlagged: "깃발 표시됨",
+  msA11yMine: "지뢰",
+  msA11yNearby: "주변 지뢰: {{count}}",
+  msA11yFlagAction: "깃발 꽂기 또는 제거",
   gameSolitaireName: "솔리테어",
   gameSolitaireDescription:
     "클래식 클론다이크 — 네 무늬를 A부터 K까지 쌓으세요",

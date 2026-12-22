@@ -836,7 +836,6 @@ export const cs = {
   passPhoneTo: "Na řadě je {{player}}",
   passPhoneReady: "Jdu na to",
   passPhoneDontLook: "Nekukej!",
-  hmPassToGuesserHint: "Ten, kdo vybírá slovo, se nesmí dívat na obrazovku",
   ldDiceRolledHint: "Ujisti se, že na obrazovku vidíš jen ty",
   ldPeek: "Ukázat moje kostky",
 
@@ -884,6 +883,11 @@ export const cs = {
   msRevealHint: "Klepni pro odkrytí · Podrž pro vlajku",
   msBeginner: "Začátečník",
   msExpert: "Expert",
+  msA11yCovered: "Zakryté",
+  msA11yFlagged: "Označeno vlajkou",
+  msA11yMine: "Mina",
+  msA11yNearby: "Min v okolí: {{count}}",
+  msA11yFlagAction: "Položit nebo odebrat vlajku",
   gameSolitaireName: "Pasiáns",
   gameSolitaireDescription:
     "Klasický Klondike – poskládej všechny čtyři barvy od esa po krále",

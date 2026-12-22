@@ -697,7 +697,7 @@ export default function CargoBlocksGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === game.score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={restart}
             score={game.score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

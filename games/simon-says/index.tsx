@@ -368,9 +368,7 @@ export default function SimonSaysGame() {
           <GameResult
             best={progressInfo?.best ?? storedBestScore}
             isNewBest={progressInfo?.isNewBest}
-            last={
-              progressInfo?.last === undefined ? undefined : progressInfo.last
-            }
+            last={progressInfo?.previousLast}
             onPlayAgain={startGame}
             score={finalScore}
             streak={progressInfo?.currentStreak}

@@ -452,7 +452,7 @@ export default function TwentyFortyEightGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={startGame}
             score={score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

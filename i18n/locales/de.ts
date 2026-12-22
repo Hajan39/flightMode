@@ -792,8 +792,6 @@
   passPhoneTo: "Gib das Handy an {{player}}",
   passPhoneReady: "Ich bin bereit",
   passPhoneDontLook: "Nicht gucken!",
-  hmPassToGuesserHint:
-    "Wer das Wort wählt, darf nicht auf den Bildschirm schauen",
   ldDiceRolledHint: "Stell sicher, dass nur du den Bildschirm siehst",
   ldPeek: "Meine Würfel zeigen",
 
@@ -841,6 +839,11 @@
   msRevealHint: "Tippen zum Aufdecken · Halten zum Markieren",
   msBeginner: "Anfänger",
   msExpert: "Experte",
+  msA11yCovered: "Verdeckt",
+  msA11yFlagged: "Markiert",
+  msA11yMine: "Mine",
+  msA11yNearby: "Minen in der Nähe: {{count}}",
+  msA11yFlagAction: "Flagge setzen oder entfernen",
   gameSolitaireName: "Solitär",
   gameSolitaireDescription:
     "Klassisches Klondike — baue die vier Farben vom Ass bis zum König auf",

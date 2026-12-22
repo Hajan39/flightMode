@@ -241,8 +241,14 @@ export default function PreflightScreen() {
               },
             ]}
           >
-            <Ionicons color="#fff" name="cloud-download-outline" size={18} />
-            <Text style={styles.refreshText}>{refreshLabel}</Text>
+            <Ionicons
+              color={theme.onTint}
+              name="cloud-download-outline"
+              size={18}
+            />
+            <Text style={[styles.refreshText, { color: theme.onTint }]}>
+              {refreshLabel}
+            </Text>
           </AnimatedPressable>
         )}
       </ScrollView>

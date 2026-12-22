@@ -649,7 +649,7 @@ export default function QuizGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={backToSetup}
             score={score}
             streak={progressInfo?.currentStreak}

@@ -247,7 +247,11 @@ export default function SettingsScreen() {
                       name={option.icon}
                       size={20}
                     />
-                    <View darkColor="transparent" lightColor="transparent">
+                    <View
+                      darkColor="transparent"
+                      lightColor="transparent"
+                      style={styles.optionRowText}
+                    >
                       <Text style={styles.optionRowTitle}>
                         {t(option.labelKey)}
                       </Text>
@@ -294,7 +298,11 @@ export default function SettingsScreen() {
                   name="bar-chart-outline"
                   size={20}
                 />
-                <View darkColor="transparent" lightColor="transparent">
+                <View
+                  darkColor="transparent"
+                  lightColor="transparent"
+                  style={styles.optionRowText}
+                >
                   <Text style={styles.optionRowTitle}>
                     {t("settingsAnalyticsLabel")}
                   </Text>
@@ -713,6 +721,9 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingRight: 12,
   },
+  // Takes the space left by the icon and the check / switch, so long hints
+  // wrap instead of running under them.
+  optionRowText: { flex: 1 },
   optionRowTitle: {
     fontSize: 14,
     fontWeight: "700",

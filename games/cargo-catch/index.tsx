@@ -585,7 +585,7 @@ export default function CargoCatchGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={startGame}
             score={score}
             streak={

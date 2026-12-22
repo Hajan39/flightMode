@@ -880,6 +880,11 @@ export const en = {
   msRevealHint: "Tap to reveal · Hold to flag",
   msBeginner: "Beginner",
   msExpert: "Expert",
+  msA11yCovered: "Covered",
+  msA11yFlagged: "Flagged",
+  msA11yMine: "Mine",
+  msA11yNearby: "Mines nearby: {{count}}",
+  msA11yFlagAction: "Place or remove flag",
   // Solitaire
   gameSolitaireName: "Solitaire",
   gameSolitaireDescription:
@@ -937,7 +942,6 @@ export const en = {
   passPhoneTo: "Hand the phone to {{player}}",
   passPhoneReady: "I'm ready",
   passPhoneDontLook: "Don't peek!",
-  hmPassToGuesserHint: "The word picker should not look at the screen",
   ldDiceRolledHint: "Make sure only you can see the screen",
   ldPeek: "Show my dice",
   ldLosesDie: "loses a die!",

@@ -570,7 +570,7 @@ export default function WordSearchGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={resetGame}
             score={finalScore}
             streak={progressInfo?.currentStreak}

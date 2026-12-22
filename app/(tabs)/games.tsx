@@ -283,6 +283,7 @@ export default function GamesScreen() {
         <FlatList
           contentContainerStyle={styles.list}
           data={filteredGames}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View

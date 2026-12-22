@@ -744,7 +744,6 @@
   passPhoneTo: "把手机递给{{player}}",
   passPhoneReady: "我准备好了",
   passPhoneDontLook: "不要偷看！",
-  hmPassToGuesserHint: "选词的人不要看屏幕",
   ldDiceRolledHint: "确保只有你能看到屏幕",
   ldPeek: "查看我的骰子",
 
@@ -791,6 +790,11 @@
   msRevealHint: "点击翻开 · 长按标记",
   msBeginner: "初级",
   msExpert: "专家",
+  msA11yCovered: "未翻开",
+  msA11yFlagged: "已插旗",
+  msA11yMine: "地雷",
+  msA11yNearby: "周围地雷：{{count}}",
+  msA11yFlagAction: "插旗或取消",
   gameSolitaireName: "纸牌接龙",
   gameSolitaireDescription: "经典克朗代克——把四种花色从A排到K",
   rulesSolitaire:

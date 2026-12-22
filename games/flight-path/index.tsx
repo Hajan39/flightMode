@@ -886,11 +886,13 @@ export default function FlightPathGame() {
             wa = (Math.random() - 0.5) * 0.4;
           }
           if (ny < -OOB) {
+            // Re-enters from the bottom heading up (screen y grows downwards).
             wy = h + OOB - 10;
-            wa = Math.PI / 2 + (Math.random() - 0.5) * 0.4;
-          } else if (ny > h + OOB) {
-            wy = -OOB + 10;
             wa = -Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+          } else if (ny > h + OOB) {
+            // Re-enters from the top heading down.
+            wy = -OOB + 10;
+            wa = Math.PI / 2 + (Math.random() - 0.5) * 0.4;
           }
           next.push({
             ...p,
@@ -1109,7 +1111,7 @@ export default function FlightPathGame() {
         <GameResult
           best={progressInfo?.best ?? storedBest}
           isNewBest={progressInfo?.isNewBest}
-          last={progressInfo?.previousBest}
+          last={progressInfo?.previousLast}
           onPlayAgain={restart}
           score={score}
           streak={progressInfo?.currentStreak}

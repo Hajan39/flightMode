@@ -786,12 +786,7 @@ export default function SudokuGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={
-              result.last ===
-              Math.max(500, 5000 - elapsedSeconds * 8 - hintsUsed * 200)
-                ? undefined
-                : result.last
-            }
+            last={result.previousLast}
             onPlayAgain={resetToIdle}
             score={Math.max(500, 5000 - elapsedSeconds * 8 - hintsUsed * 200)}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

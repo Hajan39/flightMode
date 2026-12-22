@@ -748,7 +748,6 @@
   passPhoneTo: "फ़ोन {{player}} को दो",
   passPhoneReady: "मैं तैयार हूँ",
   passPhoneDontLook: "मत देखो!",
-  hmPassToGuesserHint: "शब्द चुनने वाला स्क्रीन पर न देखे",
   ldDiceRolledHint: "सुनिश्चित करें कि केवल आप स्क्रीन देख सकते हैं",
   ldPeek: "मेरे पासे दिखाओ",
 
@@ -796,6 +795,11 @@
   msRevealHint: "खोलने के लिए दबाएं · झंडे के लिए रोकें",
   msBeginner: "शुरुआती",
   msExpert: "विशेषज्ञ",
+  msA11yCovered: "ढका हुआ",
+  msA11yFlagged: "झंडा लगा है",
+  msA11yMine: "माइन",
+  msA11yNearby: "आस-पास माइन: {{count}}",
+  msA11yFlagAction: "झंडा लगाएँ या हटाएँ",
   gameSolitaireName: "सॉलिटेयर",
   gameSolitaireDescription: "क्लासिक क्लोंडाइक — चारों सूट इक्के से बादशाह तक जमाएं",
   rulesSolitaire:

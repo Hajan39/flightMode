@@ -364,7 +364,14 @@ export default function CrossLiarsDiceGame() {
                         },
                       ]}
                     >
-                      <Text style={styles.faceBtnText}>{DICE_EMOJI[f]}</Text>
+                      <Text
+                        style={[
+                          styles.faceBtnText,
+                          bidFace === f && { color: OnPlayerColor },
+                        ]}
+                      >
+                        {DICE_EMOJI[f]}
+                      </Text>
                     </Pressable>
                   ))}
                 </RNView>
@@ -447,7 +454,14 @@ export default function CrossLiarsDiceGame() {
                             },
                           ]}
                         >
-                          <Text style={styles.dieTextSmall}>
+                          <Text
+                            style={[
+                              styles.dieTextSmall,
+                              d === currentBid?.face && {
+                                color: theme.onWarning,
+                              },
+                            ]}
+                          >
                             {DICE_EMOJI[d]}
                           </Text>
                         </Animated.View>

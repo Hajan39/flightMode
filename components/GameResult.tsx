@@ -112,8 +112,10 @@ export default function GameResult({
             }
             style={[styles.newBestBadge, { backgroundColor: theme.tint }]}
           >
-            <Ionicons color="#fff" name="sparkles" size={14} />
-            <Text style={styles.newBestText}>{t("gameNewBest")}</Text>
+            <Ionicons color={theme.onTint} name="sparkles" size={14} />
+            <Text style={[styles.newBestText, { color: theme.onTint }]}>
+              {t("gameNewBest")}
+            </Text>
           </Animated.View>
         ) : (
           <Ionicons color={theme.tint} name="trophy-outline" size={32} />
@@ -206,8 +208,10 @@ export default function GameResult({
             onPress={handlePlayAgain}
             style={[styles.btnPrimary, { backgroundColor: theme.tint }]}
           >
-            <Ionicons color="#fff" name="refresh" size={20} />
-            <Text style={styles.btnPrimaryText}>{t("playAgain")}</Text>
+            <Ionicons color={theme.onTint} name="refresh" size={20} />
+            <Text style={[styles.btnPrimaryText, { color: theme.onTint }]}>
+              {t("playAgain")}
+            </Text>
           </Pressable>
         </RNView>
       </Animated.View>

@@ -228,3 +228,33 @@ describe("maze muncher ghosts and lives", () => {
     expect(after.score).toBe(10 + 500);
   });
 });
+
+describe("eaten ghost", () => {
+  it.each([16, 17, 33])(
+    "returns to the house and revives (frame %i ms)",
+    (frame) => {
+      const rng = seeded(7);
+      const base = newGame(1);
+      let s: MazeState = {
+        ...base,
+        ghosts: [
+          {
+            dir: null,
+            mode: "eyes",
+            progress: 0,
+            tx: PLAYER_START.x,
+            ty: PLAYER_START.y - 4,
+          },
+        ],
+        // Keep the player out of the way and alive.
+        lives: 99,
+      };
+      let revived = false;
+      for (let t = 0; t < 15_000 && !revived; t += frame) {
+        s = step(s, frame, rng).state;
+        revived = s.ghosts[0].mode !== "eyes";
+      }
+      expect(revived).toBe(true);
+    }
+  );
+});

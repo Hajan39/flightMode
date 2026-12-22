@@ -564,7 +564,7 @@ export default function MahjongGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === final.score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={() => setPhase("menu")}
             score={final.score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

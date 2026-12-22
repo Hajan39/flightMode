@@ -772,7 +772,6 @@
   passPhoneTo: "Passa il telefono a {{player}}",
   passPhoneReady: "Ci sono",
   passPhoneDontLook: "Non guardare!",
-  hmPassToGuesserHint: "Chi sceglie la parola non deve guardare lo schermo",
   ldDiceRolledHint: "Assicurati che solo tu possa vedere lo schermo",
   ldPeek: "Mostra i miei dadi",
 
@@ -821,6 +820,11 @@
   msRevealHint: "Tocca per rivelare · Tieni per contrassegnare",
   msBeginner: "Principiante",
   msExpert: "Esperto",
+  msA11yCovered: "Coperta",
+  msA11yFlagged: "Contrassegnata",
+  msA11yMine: "Mina",
+  msA11yNearby: "Mine vicine: {{count}}",
+  msA11yFlagAction: "Metti o togli la bandiera",
   gameSolitaireName: "Solitario",
   gameSolitaireDescription:
     "Il classico Klondike — completa i quattro semi dall'asso al re",

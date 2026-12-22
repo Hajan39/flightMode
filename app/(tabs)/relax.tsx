@@ -145,6 +145,9 @@ export default function RelaxScreen() {
       return;
     }
 
+    // Refresh at once: `now` is stale when the timer is set after the screen
+    // sat idle, which showed a too-long time for the first second.
+    setNow(Date.now());
     const tick = setInterval(() => {
       setNow(Date.now());
     }, 1000);

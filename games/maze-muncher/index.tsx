@@ -51,6 +51,9 @@ type Phase = "menu" | "playing" | "over";
 type Control = "swipe" | "tilt";
 
 const WALL = "#3B82F6";
+// Dots sit on the fixed dark board, so they cannot follow the theme text
+// colour (near-black in the light theme).
+const DOT = "#E2E8F0";
 const PLAYER = "#FACC15";
 const GHOST_COLORS = ["#EF4444", "#F472B6", "#22D3EE", "#FB923C"];
 const FRIGHTENED = "#1D4ED8";
@@ -560,7 +563,7 @@ export default function MazeMuncherGame() {
                 <Walls cell={cell} />
                 <Dots
                   cell={cell}
-                  color={theme.text}
+                  color={DOT}
                   dots={game.dots}
                   powers={game.powers}
                 />
@@ -643,7 +646,7 @@ export default function MazeMuncherGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.previousBest}
+            last={result.previousLast}
             onPlayAgain={() => setPhase("menu")}
             score={game.score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

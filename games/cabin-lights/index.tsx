@@ -321,7 +321,7 @@ export default function CabinLightsGame() {
           <GameResult
             best={progressInfo?.best ?? storedBest}
             isNewBest={progressInfo?.isNewBest}
-            last={progressInfo?.previousBest}
+            last={progressInfo?.previousLast}
             onPlayAgain={restart}
             score={finalScore}
             streak={progressInfo?.currentStreak}

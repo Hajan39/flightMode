@@ -760,7 +760,6 @@
   passPhoneTo: "{{player}}にスマホを渡して",
   passPhoneReady: "準備OK",
   passPhoneDontLook: "見ないで！",
-  hmPassToGuesserHint: "単語を選ぶ人は画面を見ないでください",
   ldDiceRolledHint: "自分だけが画面を見ていることを確認して",
   ldPeek: "サイコロを見る",
 
@@ -807,6 +806,11 @@
   msRevealHint: "タップで開く · 長押しでフラグ",
   msBeginner: "初級",
   msExpert: "上級",
+  msA11yCovered: "未開封",
+  msA11yFlagged: "旗あり",
+  msA11yMine: "地雷",
+  msA11yNearby: "周囲の地雷: {{count}}",
+  msA11yFlagAction: "旗を立てる・外す",
   gameSolitaireName: "ソリティア",
   gameSolitaireDescription:
     "定番のクロンダイク — 4つのスートをAからKまで揃えよう",

@@ -33,6 +33,8 @@ const GAME_ID = "duel-emoji-find";
 const GRID_COLS = 5;
 const GRID_ROWS = 6;
 const TOTAL_CELLS = GRID_COLS * GRID_ROWS;
+// Banner + score strip + target row + gaps and padding above/below the grid.
+const GRID_RESERVED_HEIGHT = 250;
 const CELL_GAP = 6;
 const BASE_ROUND_TIME = 30;
 const ROUNDS = 5;
@@ -123,11 +125,16 @@ export default function DuelEmojiFindGame() {
   const theme = Colors[colorScheme];
   const { t, tn } = useTranslation();
   const haptic = useHaptic();
-  const { width } = useGameDimensions();
-  const cellSize = Math.floor(
+  const { height, width } = useGameDimensions();
+  // Fit the grid to the width, but never let its last row fall off a short
+  // screen (small phones, landscape tablets): cap the cell by the height left
+  // under the banner, score strip, target and timer.
+  const byWidth =
     (Math.min(width, 520) - Spacing.lg * 2 - CELL_GAP * (GRID_COLS - 1)) /
-      GRID_COLS
-  );
+    GRID_COLS;
+  const byHeight =
+    (height - GRID_RESERVED_HEIGHT - CELL_GAP * (GRID_ROWS - 1)) / GRID_ROWS;
+  const cellSize = Math.floor(Math.max(32, Math.min(byWidth, byHeight)));
 
   const [players, setPlayers] = useState<MatchPlayer[]>([]);
   const [phase, setPhase] = useState<Phase>("setup");
@@ -327,7 +334,7 @@ export default function DuelEmojiFindGame() {
   if (timeLeft <= 5) {
     timerColor = theme.danger;
   } else if (timeLeft <= 10) {
-    timerColor = theme.warning;
+    timerColor = theme.warningText;
   }
 
   return (

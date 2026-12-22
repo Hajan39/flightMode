@@ -767,7 +767,6 @@
   passPhoneTo: "Podaj telefon graczowi {{player}}",
   passPhoneReady: "Zaczynam",
   passPhoneDontLook: "Nie podglądaj!",
-  hmPassToGuesserHint: "Osoba wybierająca słowo nie powinna patrzeć na ekran",
   ldDiceRolledHint: "Upewnij się, że tylko ty widzisz ekran",
   ldPeek: "Pokaż moje kości",
 
@@ -815,6 +814,11 @@
   msRevealHint: "Stuknij, aby odkryć · Przytrzymaj, aby flagować",
   msBeginner: "Początkujący",
   msExpert: "Ekspert",
+  msA11yCovered: "Zakryte",
+  msA11yFlagged: "Oznaczone flagą",
+  msA11yMine: "Mina",
+  msA11yNearby: "Miny w pobliżu: {{count}}",
+  msA11yFlagAction: "Postaw lub usuń flagę",
   gameSolitaireName: "Pasjans",
   gameSolitaireDescription:
     "Klasyczny Klondike — ułóż cztery kolory od asa do króla",

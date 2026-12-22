@@ -265,9 +265,13 @@ export default function CrossCodeBreakerGame() {
     );
   }
 
-  const myHistory = histories[currentPlayer] ?? [];
+  // Only while playing: during the hand-off the next player's guesses must
+  // not show under the overlay while it animates in.
+  const myHistory = phase === "playing" ? (histories[currentPlayer] ?? []) : [];
 
-  let bannerLabel = `${current.name} · ${myHistory.length}/${MAX_GUESSES}`;
+  const guessesUsed = histories[currentPlayer]?.length ?? 0;
+
+  let bannerLabel = `${current.name} · ${guessesUsed}/${MAX_GUESSES}`;
   if (phase === "roundEnd") {
     bannerLabel =
       roundWinner === null
@@ -479,7 +483,7 @@ export default function CrossCodeBreakerGame() {
           )}
         </A11yOverlayContent>
         <PassDeviceOverlay
-          hint={`${t("cbHandoffHint")} · ${t("cbGuessesUsed")}: ${myHistory.length}/${MAX_GUESSES}`}
+          hint={`${t("cbHandoffHint")} · ${t("cbGuessesUsed")}: ${guessesUsed}/${MAX_GUESSES}`}
           onReady={() => {
             setPhase("playing");
             setGuessInput([]);

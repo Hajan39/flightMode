@@ -18,8 +18,11 @@ export interface GameProgressUpdate {
   bestStreak: number;
   currentStreak: number;
   isNewBest: boolean;
+  /** Score of this game. */
   last: number;
   previousBest: number;
+  /** Score of the game before this one; undefined on the first play. */
+  previousLast: number | undefined;
   timesPlayed: number;
 }
 

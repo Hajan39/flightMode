@@ -398,7 +398,7 @@ export default function SlidingPuzzleGame() {
           <GameResult
             best={result.best}
             isNewBest={result.isNewBest}
-            last={result.last === score ? undefined : result.last}
+            last={result.previousLast}
             onPlayAgain={prepareBoard}
             score={score}
             streak={result.currentStreak > 0 ? result.currentStreak : undefined}

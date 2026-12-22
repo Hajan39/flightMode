@@ -545,7 +545,7 @@ export default function WordScrambleGame() {
         <GameResult
           best={progressInfo?.best ?? storedBest}
           isNewBest={progressInfo?.isNewBest ?? false}
-          last={progressInfo?.previousBest}
+          last={progressInfo?.previousLast}
           onPlayAgain={handleRestart}
           score={score}
           streak={progressInfo?.currentStreak}
