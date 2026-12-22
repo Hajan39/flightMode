@@ -34,7 +34,7 @@ const GRID_COLS = 5;
 const GRID_ROWS = 6;
 const TOTAL_CELLS = GRID_COLS * GRID_ROWS;
 // Banner + score strip + target row + gaps and padding above/below the grid.
-const GRID_RESERVED_HEIGHT = 250;
+const GRID_RESERVED_HEIGHT = 300;
 const CELL_GAP = 6;
 const BASE_ROUND_TIME = 30;
 const ROUNDS = 5;

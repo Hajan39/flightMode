@@ -24,7 +24,13 @@ export function useThemeColor(
     keyof typeof Colors.crazy
 ) {
   const theme = useColorScheme();
-  const colorFromProps = props[baseScheme(theme)];
+  let colorFromProps = props[baseScheme(theme)];
+  // The same colour for light and dark (typically "transparent") means "not
+  // themed": use it in the crazy theme too, instead of painting the theme
+  // background behind text inside cards.
+  if (!colorFromProps && props.light && props.light === props.dark) {
+    colorFromProps = props.light;
+  }
 
   if (colorFromProps) {
     return colorFromProps;

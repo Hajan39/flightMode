@@ -599,7 +599,10 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     height: 190,
     justifyContent: "center",
-    marginBottom: 32,
+    // The circle grows to 1.4× (38 px past each edge): leave that much room
+    // so it does not cover the pattern text above or the button below.
+    marginBottom: 48,
+    marginTop: 40,
     width: 190,
   },
 
