@@ -133,6 +133,12 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 4. Changelog
 
+## 2026-12-22
+
+- **audit cele aplikace** (paralelni auditori nad vsemi 47 hrami, detskym rezimem, obrazovkami a stahovanim; kazdy nalez overen v kodu, testem nebo v prohlizeci pred opravou). Opraveno: Maze Muncher (duchove se po snezeni uz neozivili; tecky ve svetlem motivu), Flight Path (letadla mizela za hornim/dolnim okrajem), Word Scramble (jeden timeout ukoncil vsechna kola), Sun & Moon (chyba se pocitala pri pruchodu pres slunce), Sky Pixels (napoveda po spatnem krizku vedla k falesne vyhre), Split Duel (soucasne doteky obou hracu — vlastni zpracovani dotyku misto Pressable), Hangman (nerovny pocet tahu, opakovana slova), Emoji Story pro 2, Runway Jam napoveda, Mahjong zamichani bez efektu, Word Guess (stejne slovo po prohre), Cargo Blocks (skore pri restartu), vysledkova obrazovka („Posledni" = predchozi hra; `previousLast` v `GameProgressUpdate`), rozmery her na 360x640 a tabletu na sirku (Sky Defense se skaluje, simulace zustava ve 40 jednotkach), editor letu, Nastaveni
+- **stahovani pred letem**: `app/preflight.tsx` ma sekci „Volitelna stahovani" (clanky, kviz, kurzy, obrazky) s pravdivym stavem a jednim tlacitkem; `syncContent/syncQuizPacks/syncRates({ force })` preskakuji jen cooldown a backoff, nikdy sync policy; `syncArticleImages()` v `utils/imageSync.ts` (stahovani do `.part` + validace); neuspesna aktualizace kvizu nemaze funkcni balicky; opakovani pri navratu aplikace do popredi (`useForegroundRetry`)
+- neovereno na fyzickem zarizeni (Split Duel ve dvou, skalovani Sky Defense, presun souboru obrazku, TalkBack)
+
 ## 2026-12-21
 
 - upgrade na **Expo SDK 58** (nativni build **1.9.0**): RN 0.88.2, React 19.3, reanimated 4.7.1, worklets 0.13.3; bez zmen funkci; upravy typu (ref na ScrollView/View, `StyleProp`, barva ikon v tab baru); `npm audit` 0 high; `overrides` pro expo-router odebrano; `react-test-renderer` jako prima dev zavislost. Overeno: tsc, Biome, Jest, Playwright E2E na webovem exportu, `expo prebuild` pro Android. Neovereno: release build na zarizeni

@@ -731,7 +731,10 @@ const styles = StyleSheet.create({
   preferenceControl: {
     flex: 1,
   },
+  // flexShrink lets a long label ("Appearance", "Erscheinungsbild") wrap
+  // inside its column instead of running under the dropdown.
   preferenceLabel: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -739,7 +742,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: 7,
-    width: 92,
+    width: 116,
   },
   preferenceRow: {
     alignItems: "center",

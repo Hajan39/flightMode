@@ -141,7 +141,7 @@ Each game is a self-contained module at `games/<id>/index.tsx`. All games must c
 **Play modes:** `bestOf` · `passAndPlay` · `sharedScreen` · `crossDevice`
 
 Shared game UX components (use these, don't reinvent):
-- `components/GameResult.tsx` — result overlay with Best/Last/Streak + "New Best!" badge
+- `components/GameResult.tsx` — result overlay with Best/Last/Streak + "New Best!" badge (`last` = the previous game: pass `previousLast` from the `updateProgress` result)
 - `components/GameControls.tsx` — floating pause + reset button row
 - `components/GamePauseOverlay.tsx` — Resume / Restart / Quit modal
 - `components/GameCountdown.tsx` — 3-2-1-GO overlay with haptic ticks
@@ -151,6 +151,8 @@ Multiplayer (pass-and-play / shared-screen) components in `components/multiplaye
 - `PlayerSetup` — player count (2–6 or `fixedCount`), optional per-seat names (persisted in `store/usePlayersStore.ts`), game options via `children` (`OptionChips`)
 - `TurnBanner`, `PlayerScoreStrip`, `PassDeviceOverlay` (opaque hand-off; `secret` adds "Don't peek"), `MatchResult` (leaderboard: Rematch / Change players / Quit)
 - `hooks/useMatchPlayers.ts` → `MatchPlayer { index, name, color, isHost }`; seat colors are `PlayerColors` in `constants/Colors.ts`
+
+**Simultaneous touches:** React Native has one touch responder, so two `Pressable`s cannot be pressed at once. `split-duel` therefore handles raw `onTouch*` events on one root view (`games/split-duel/DuelTouchArea.tsx`, hit-testing in `logic.ts`); reuse that for any game where two people touch the screen at the same time.
 
 **Multiplayer scoring convention:** call `recordMatch(gameId, standings)` from `utils/multiplayerScoring.ts` **once per match**. It records the host's (seat 0 = device owner) score and `won = host is the sole winner` (draw = not won), so `highScore`/streaks stay meaningful. Cooperative games (`seat-neighbor`) call `updateProgress` directly with the shared score.
 
@@ -188,6 +190,8 @@ Parent feature for ages 3–6 (Settings → Kids mode). The app stays a general-
 Remote articles come from **`content/feed.json`** (`{ version, items: ContentItem[] }`) fetched from raw.githubusercontent.com on `main` (override via `EXPO_PUBLIC_CONTENT_FEED_URL`). Publishing = commit to that file and bump `version`; `release-main.yml` ignores `content/**`, and `__tests__/content.test.ts` validates the feed in CI. App is fully offline without it. Sync respects `syncNetworkPolicy` (wifi_only / wifi_and_mobile / off) and has a 30-minute cooldown between syncs.
 
 `utils/contentSync.ts` fetches and validates the feed (`parseContentFeed`); invalid items are dropped, remote items override bundled ones by id. Optional item fields: `image`, `plus` (boolean — an item is Plus only when it is exactly `true`, so feed articles stay free by default) and `sources` (`{ title, url }[]`, listed under the article when readable). The 6 Plus guides (`plus-*` ids) are en/cs/de only and exempt from the 8-language Travel Tips/Health rule. Destination articles use the id `destination-<destinationId>` and are linked from the destination card.
+
+**Download before the flight:** `app/preflight.tsx` lists the four optional downloads (article feed, quiz packs for the app language, live rates, article images) with what is actually stored and one button that runs them all. `syncContent` / `syncQuizPacks` / `syncRates` take `{ force }` (manual refresh: skips cooldown and failure backoff, **never** the Online Sync policy); images go through `syncArticleImages()` in `utils/imageSync.ts` (download to `.part`, validate, move). A failed update never deletes content that already works offline. The sync bootstraps retry when the app returns to the foreground (`useForegroundRetry`, no timers, off in kids mode).
 
 ## Quiz pool (world quiz)
 

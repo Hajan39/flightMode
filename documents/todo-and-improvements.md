@@ -76,8 +76,6 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
 - navazat na novou retention event vrstvu (`app_open_count`, `second_session_started`, `first_session_completed`, `flight_setup_completed`) a postavit nad ni tydne vyhodnocovane D1/D7 dashboardy
 - po nasazeni support CTA vyhodnotit funnel `support_opened -> support_clicked -> support_completed` a upravit copy/umisteni podle konverzi
 - theme sweep napric hrami (nalez z game auditu 2026-07-05): ~15 her pouziva hardcoded barvy mimo theme paletu (typicky #ef5350/#cc4b5a cervene, #fff texty na tint pozadi, kvalita/difficulty barvy v runway-landing, sudoku, snake, word-guess, 2048, flight-path, ATC, sky-defense, minesweeper adjacency, higher-lower, odd-one-out, whack-mole, cabin-call, duel-emoji-find, cross-air-radar) — funkcni, ale nekonzistentni v dark/crazy tematech; zvazit pridani `error`/`errorSurface` tokenu do Colors.ts a jednorazovy sweep
-- word-guess: klavesy ~36px sirky pod 44px minimem — sirku nelze zvetsit bez redesignu radku, zvazit hitSlop nebo vyssi klavesy
-- color-clash: round timer je jednorazovy setTimeout(ROUND_MS) bez wall-clock deadline korekce — hranicni vuci timer rule, nizka priorita
 - rozsireni local reminders z aktualni foundation (3h po flight setupu) na realny pre-flight ritual, az flight setup bude mit bud explicitni departure datetime, nebo offset pred odletem
 - publikovat prvni Strapi article data podle potvrzeneho contractu: `title`, `category`, `body`, `readTime` nebo `read_time`
 - otestovat article sync na realnych Strapi datech; public `find/findOne` uz vraci `200`, ale `/api/articles` je zatim prazdne
@@ -86,6 +84,13 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
 - overit UX sync nastaveni na Androidu: Wi-Fi only, Wi-Fi + mobile data, off
 - rozsirit local cache strategii pro vetsi article assety, pokud clanky zacnou pouzivat remote media
 - pripravit analytics QA/debug mode pro lokalni overeni eventu bez produkcniho sumu
+
+- **otevrene nalezy z auditu 2026-12-22** (z kodu, neopravene — vyzaduji rozhodnuti nebo zarizeni):
+  - rozhodnuti vlastnika: `expo-insights` posila pri startu `APP_LAUNCH` na i.expo.dev bez ohledu na detsky rezim / Online Sync a neni v zasadach soukromi (odebrani = nativni build); PostHog pri startu nacita remote config i pri sync „Vyp."; OTA kontrola pres mobilni data; barva status baru nenasleduje motiv aplikace; kviz pri 404 indexu maze stazene balicky; smi explicitni tap stahovat pres mobilni data pri „jen Wi-Fi"?; Word Guess nevaliduje tipy proti slovniku (cs/de slovniky jsou GPL)
+  - overit na zarizeni: Split Duel ve dvou (Android + iOS), Sky Defense zmensena plocha (bunky 30 dp na 360x640), hra Stiny na iOS (`filter: brightness(0)` pravdepodobne kresli cerny obdelnik), klavesnice prekryvajici obsah v checklistu / prevodniku (edge-to-edge)
+  - hry: Sky Defense — karta „Spustit vlnu" prekryva spodni radky plochy ve fazi stavby; Flight Path — kolize pri spawnu ve stejnem rohu; cross-air-radar — tazeni pouziva `locationX/Y`; MatchResult „Tvuj rekord" v jine skale (duel-dice, air-radar, liars-dice); barvy hracu jako text ve svetlem motivu; stack-sort a memory kontrast; sky-match hvezda + specialni dlazdice; solitaire/mahjong — odchod sipkou zpet se nepocita jako prohra (serie vyher); Simon Says a Category Blitz bez auto-pauzy; „?" pravidla nepozastavi hru; texty pravidel (sky-defense radar, flight-path barvy, cabin-call, ATC); anglicke retezce ve sky-defense / flight-path / stack-sort a11y
+  - obrazovky: editace pristaleho letu prepise puvodni zaznam v pasu; start s detskym rezimem muze kratce ukazat Home pred hydrataci nastaveni; `zen-master` se pocita pri Startu; denni vyzva se po navratu z pozadi neobnovi; OTA dialog po zmene jazyka; Relax — pauza z notifikace; a11y role u LanguageDropdown / ThemeDropdown; fallback UTC offsety Marrakes / Vancouver
+  - pristupnost: Sudoku bunky, herni plochy tictactoe / connect4 / air-radar pro ctecku
 
 ### Next Implementation Slice: Game Quality
 
