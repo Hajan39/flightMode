@@ -4,23 +4,29 @@ jest.mock("expo-file-system/legacy", () => ({
   documentDirectory: "file:///docs/",
   getInfoAsync: jest.fn(async () => ({ exists: false })),
   makeDirectoryAsync: jest.fn(async () => undefined),
+  moveAsync: jest.fn(async () => undefined),
+  readDirectoryAsync: jest.fn(async () => []),
 }));
+jest.mock("@/utils/analytics", () => ({ captureAnalyticsEvent: jest.fn() }));
 
 import {
   createDownloadResumable,
   deleteAsync,
   getInfoAsync,
+  moveAsync,
 } from "expo-file-system/legacy";
 
 import {
   downloadImage,
   hashUrl,
+  IMAGE_STALL_TIMEOUT_MS,
   imageFilenameForUrl,
   isAllowedImageUrl,
   MAX_IMAGE_BYTES,
 } from "@/utils/imageSync";
 
 const HASH_RE = /^[0-9a-f]{16}$/;
+const PART_RE = /\.part$/;
 const HASH_PNG_RE = /^[0-9a-f]{16}\.png$/;
 
 describe("image URL filter", () => {
@@ -138,6 +144,7 @@ describe("downloadImage", () => {
 
   beforeEach(() => {
     (deleteAsync as jest.Mock).mockClear();
+    (moveAsync as jest.Mock).mockClear();
     (createDownloadResumable as jest.Mock).mockReset();
   });
 
@@ -147,6 +154,50 @@ describe("downloadImage", () => {
       `file:///docs/article_images/${imageFilenameForUrl(URL)}`
     );
     expect(deleteAsync).not.toHaveBeenCalled();
+  });
+
+  test("downloads to .part and gets the final name only when complete", async () => {
+    setup({ headers: { "Content-Length": "1000" } });
+    const final = `file:///docs/article_images/${imageFilenameForUrl(URL)}`;
+    await downloadImage(URL);
+    expect((createDownloadResumable as jest.Mock).mock.calls[0][1]).toBe(
+      `${final}.part`
+    );
+    expect(moveAsync).toHaveBeenCalledWith({
+      from: `${final}.part`,
+      to: final,
+    });
+  });
+
+  test.each([
+    ["empty", { savedSize: 0 }],
+    [
+      "shorter than Content-Length",
+      { headers: { "Content-Length": "2000" }, savedSize: 1000 },
+    ],
+  ])("an %s file never gets the final name", async (_name, opts) => {
+    setup(opts);
+    await expect(downloadImage(URL)).resolves.toBeNull();
+    expect(moveAsync).not.toHaveBeenCalled();
+    expect((deleteAsync as jest.Mock).mock.calls[0][0]).toMatch(PART_RE);
+  });
+
+  test("a transfer that delivers nothing is given up", async () => {
+    jest.useFakeTimers();
+    try {
+      setup({});
+      const cancelAsync = jest.fn(async () => undefined);
+      (createDownloadResumable as jest.Mock).mockReturnValue({
+        cancelAsync,
+        downloadAsync: () => new Promise(() => undefined),
+      });
+      const run = downloadImage(URL);
+      await jest.advanceTimersByTimeAsync(IMAGE_STALL_TIMEOUT_MS);
+      await expect(run).resolves.toBeNull();
+      expect(cancelAsync).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test("a captive-portal HTML page is discarded", async () => {

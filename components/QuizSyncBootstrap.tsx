@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { useForegroundRetry } from "@/components/ContentSyncBootstrap";
 import { useTranslation } from "@/hooks/useTranslation";
 import { canSyncOnNetwork, useNetworkStore } from "@/store/useNetworkStore";
 import { useQuizPackStore } from "@/store/useQuizPackStore";
@@ -23,6 +24,11 @@ export default function QuizSyncBootstrap() {
   // Cooldown / ETag / stored language and the sync policy must be the
   // persisted values, not defaults.
   const ready = usePersistHydrated(useQuizPackStore, useSettingsStore);
+
+  useForegroundRetry(() => {
+    // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
+    void syncQuizPacks(language);
+  });
 
   useEffect(() => {
     if (

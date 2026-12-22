@@ -1,6 +1,13 @@
-import { type ComponentRef, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -12,6 +19,7 @@ import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { useAutoPause } from "@/hooks/useAutoPause";
+import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
@@ -24,11 +32,17 @@ import { applyBulletHit } from "./logic";
    ================================================================ */
 
 const TICK = 33; // ~30 fps
-const CELL = 40; // grid cell size
+// Grid cell size of the simulation. Every range, speed and sprite below is in
+// this 40-unit space on every screen; only the drawn board is scaled to fit.
+const CELL = 40;
 const COLS = 9;
 const ROWS = 14;
 const BOARD_W = COLS * CELL;
 const BOARD_H = ROWS * CELL;
+// Stack header (64) + controls, HUD and palette (134) + vertical padding (16).
+const BOARD_RESERVED_HEIGHT = 214;
+const BOARD_SIDE_MARGIN = 8;
+const MIN_CELL = 20;
 
 interface Pt {
   x: number;
@@ -618,6 +632,20 @@ function RangeRing({
   );
 }
 
+/** Drawn cell size: the full 40 dp where it fits, smaller on short screens. */
+function useBoardSize() {
+  const { height, width } = useGameDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetsHeight = (insets?.top ?? 0) + (insets?.bottom ?? 0);
+  const byWidth = (width - BOARD_SIDE_MARGIN * 2) / COLS;
+  const byHeight = (height - insetsHeight - BOARD_RESERVED_HEIGHT) / ROWS;
+  const cellSize = Math.max(
+    MIN_CELL,
+    Math.floor(Math.min(CELL, byWidth, byHeight))
+  );
+  return { cellSize, height, insetsHeight, width };
+}
+
 /* ================================================================
    MAIN GAME COMPONENT
    ================================================================ */
@@ -627,6 +655,7 @@ export default function SkyDefenseGame() {
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const haptic = useHaptic();
+  const { cellSize, height, insetsHeight, width } = useBoardSize();
   const updateProgress = useGameStore((state) => state.updateProgress);
   const storedBest = useGameStore(
     (state) => state.progress["sky-defense"]?.highScore ?? 0
@@ -731,15 +760,21 @@ export default function SkyDefenseGame() {
       boardOriginRef.current = { x, y };
     });
   };
+  // The board's onLayout does not fire when only its position changes (tablet
+  // rotation), so re-measure whenever the space around it does.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the sizes are triggers, measureBoard only reads refs
+  useEffect(() => {
+    measureBoard();
+  }, [width, height, insetsHeight]);
 
   const cellFromEvent = (e: {
     nativeEvent: { pageX: number; pageY: number };
   }) => {
     const col = Math.floor(
-      (e.nativeEvent.pageX - boardOriginRef.current.x) / CELL
+      (e.nativeEvent.pageX - boardOriginRef.current.x) / cellSize
     );
     const row = Math.floor(
-      (e.nativeEvent.pageY - boardOriginRef.current.y) / CELL
+      (e.nativeEvent.pageY - boardOriginRef.current.y) / cellSize
     );
     return { col, row };
   };
@@ -1267,123 +1302,134 @@ export default function SkyDefenseGame() {
             <RNView
               onLayout={measureBoard}
               onTouchMove={updatePlaceCursor}
-              onTouchStart={updatePlaceCursor}
+              onTouchStart={(e) => {
+                // Fresh origin for the press that follows this touch.
+                measureBoard();
+                updatePlaceCursor(e);
+              }}
               ref={boardViewRef}
               style={[
                 s.board,
                 {
                   backgroundColor: theme.surface,
                   borderColor: theme.border,
-                  height: BOARD_H,
-                  width: BOARD_W,
+                  height: ROWS * cellSize,
+                  width: COLS * cellSize,
                 },
               ]}
             >
-              {/* grid lines */}
-              {Array.from({ length: COLS + 1 }).map((_, i) => (
-                <RNView
-                  key={`vc${i}`}
-                  style={{
-                    backgroundColor: `${theme.text}0A`,
-                    height: BOARD_H,
-                    left: i * CELL,
-                    position: "absolute",
-                    top: 0,
-                    width: 1,
-                  }}
-                />
-              ))}
-              {Array.from({ length: ROWS + 1 }).map((_, i) => (
-                <RNView
-                  key={`hr${i}`}
-                  style={{
-                    backgroundColor: `${theme.text}0A`,
-                    height: 1,
-                    left: 0,
-                    position: "absolute",
-                    top: i * CELL,
-                    width: BOARD_W,
-                  }}
-                />
-              ))}
-
-              {/* path */}
-              <PathOverlay />
-
-              {/* start / end markers */}
               <RNView
-                style={{
-                  alignItems: "center",
-                  backgroundColor: `${theme.success}4D`,
-                  borderColor: `${theme.success}80`,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  height: 20,
-                  justifyContent: "center",
-                  left: PATH_PX[0].x - 10,
-                  position: "absolute",
-                  top: PATH_PX[0].y - 10,
-                  width: 20,
-                }}
+                style={[
+                  s.boardContent,
+                  { transform: [{ scale: cellSize / CELL }] },
+                ]}
               >
-                <Text style={{ fontSize: 10 }}>▶</Text>
+                {/* grid lines */}
+                {Array.from({ length: COLS + 1 }).map((_, i) => (
+                  <RNView
+                    key={`vc${i}`}
+                    style={{
+                      backgroundColor: `${theme.text}0A`,
+                      height: BOARD_H,
+                      left: i * CELL,
+                      position: "absolute",
+                      top: 0,
+                      width: 1,
+                    }}
+                  />
+                ))}
+                {Array.from({ length: ROWS + 1 }).map((_, i) => (
+                  <RNView
+                    key={`hr${i}`}
+                    style={{
+                      backgroundColor: `${theme.text}0A`,
+                      height: 1,
+                      left: 0,
+                      position: "absolute",
+                      top: i * CELL,
+                      width: BOARD_W,
+                    }}
+                  />
+                ))}
+
+                {/* path */}
+                <PathOverlay />
+
+                {/* start / end markers */}
+                <RNView
+                  style={{
+                    alignItems: "center",
+                    backgroundColor: `${theme.success}4D`,
+                    borderColor: `${theme.success}80`,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    height: 20,
+                    justifyContent: "center",
+                    left: PATH_PX[0].x - 10,
+                    position: "absolute",
+                    top: PATH_PX[0].y - 10,
+                    width: 20,
+                  }}
+                >
+                  <Text style={{ fontSize: 10 }}>▶</Text>
+                </RNView>
+                <RNView
+                  style={{
+                    alignItems: "center",
+                    backgroundColor: `${theme.danger}40`,
+                    borderColor: `${theme.danger}80`,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    height: 24,
+                    justifyContent: "center",
+                    left: PATH_END_PX.x - 12,
+                    position: "absolute",
+                    top: PATH_END_PX.y - 12,
+                    width: 24,
+                  }}
+                >
+                  <Text style={{ fontSize: 12 }}>✈️</Text>
+                </RNView>
+
+                {/* range ring for selected placed tower */}
+                {selectedPlaced !== null &&
+                  towers
+                    .filter((tw) => tw.id === selectedPlaced)
+                    .map((tw) => (
+                      <RangeRing
+                        col={tw.col}
+                        color={tdByKey[tw.kind].color}
+                        key={`sel-${tw.id}`}
+                        range={tdByKey[tw.kind].range}
+                        row={tw.row}
+                      />
+                    ))}
+
+                {/* range ring preview for new placement */}
+                {selectedTower && placeCursor ? (
+                  <RangeRing
+                    col={placeCursor.col}
+                    color={tdByKey[selectedTower].color}
+                    range={tdByKey[selectedTower].range}
+                    row={placeCursor.row}
+                  />
+                ) : null}
+
+                {/* towers */}
+                {towers.map((tw) => (
+                  <TowerSprite key={tw.id} tower={tw} />
+                ))}
+
+                {/* enemies */}
+                {enemies.map((e) => (
+                  <EnemySprite enemy={e} key={e.id} />
+                ))}
+
+                {/* bullets */}
+                {bullets.map((b) => (
+                  <BulletSprite bullet={b} key={b.id} />
+                ))}
               </RNView>
-              <RNView
-                style={{
-                  alignItems: "center",
-                  backgroundColor: `${theme.danger}40`,
-                  borderColor: `${theme.danger}80`,
-                  borderRadius: 12,
-                  borderWidth: 1,
-                  height: 24,
-                  justifyContent: "center",
-                  left: PATH_END_PX.x - 12,
-                  position: "absolute",
-                  top: PATH_END_PX.y - 12,
-                  width: 24,
-                }}
-              >
-                <Text style={{ fontSize: 12 }}>✈️</Text>
-              </RNView>
-
-              {/* range ring for selected placed tower */}
-              {selectedPlaced !== null &&
-                towers
-                  .filter((tw) => tw.id === selectedPlaced)
-                  .map((tw) => (
-                    <RangeRing
-                      col={tw.col}
-                      color={tdByKey[tw.kind].color}
-                      key={`sel-${tw.id}`}
-                      range={tdByKey[tw.kind].range}
-                      row={tw.row}
-                    />
-                  ))}
-
-              {/* range ring preview for new placement */}
-              {selectedTower && placeCursor ? (
-                <RangeRing
-                  col={placeCursor.col}
-                  color={tdByKey[selectedTower].color}
-                  range={tdByKey[selectedTower].range}
-                  row={placeCursor.row}
-                />
-              ) : null}
-
-              {/* towers */}
-              {towers.map((tw) => (
-                <TowerSprite key={tw.id} tower={tw} />
-              ))}
-
-              {/* enemies */}
-              {enemies.map((e) => (
-                <EnemySprite enemy={e} key={e.id} />
-              ))}
-
-              {/* bullets */}
-              {bullets.map((b) => (
-                <BulletSprite bullet={b} key={b.id} />
-              ))}
             </RNView>
           </Pressable>
 
@@ -1496,6 +1542,15 @@ const s = StyleSheet.create({
     borderWidth: 1,
     overflow: "hidden",
   },
+  // Drawn in simulation units, scaled down to the board's on-screen size.
+  boardContent: {
+    height: BOARD_H,
+    left: 0,
+    position: "absolute",
+    top: 0,
+    transformOrigin: "left top",
+    width: BOARD_W,
+  },
   confirmActions: {
     flexDirection: "row",
     gap: 10,
@@ -1554,7 +1609,8 @@ const s = StyleSheet.create({
     borderWidth: 1.5,
     gap: 2,
     paddingVertical: 10,
-    width: 78,
+    // All four fit one row on a 360 dp phone.
+    width: 76,
   },
   diffBtnDesc: { fontSize: 9 },
   diffBtnLabel: { fontSize: 12, fontWeight: "800" },
@@ -1616,7 +1672,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     flex: 1,
     justifyContent: "center",
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   screen: { flex: 1 },
   title: { fontSize: 28, fontWeight: "900", marginBottom: 8 },

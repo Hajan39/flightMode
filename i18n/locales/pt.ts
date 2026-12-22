@@ -1761,6 +1761,19 @@
     "Não foi possível atualizar — toque para tentar de novo",
   preflightRefreshBlocked:
     "Não atualizado — a sincronização está limitada nas Configurações",
+  preflightDownloadTitle: "Downloads opcionais",
+  preflightDownloadArticles: "Artigos mais recentes",
+  preflightDownloadQuiz: "Mais perguntas do quiz",
+  preflightDownloadRates: "Taxas de câmbio atuais",
+  preflightDownloadImages: "Imagens dos artigos",
+  preflightDownloadArticlesSynced: "Atualizado em {{date}}",
+  preflightDownloadBundledOnly: "Somente a versão incluída no app",
+  preflightDownloadQuizCount: "{{bundled}} incluídas + {{downloaded}} baixadas",
+  preflightDownloadImagesCount: "{{cached}} de {{total}} salvas",
+  preflightDownloadDownloading: "Baixando…",
+  preflightDownloadMissing: "Ainda não baixado",
+  preflightDownloadOffline: "Conecte-se à internet para baixar",
+  preflightDownloadAllStored: "Tudo foi baixado para o seu voo",
   plusPendingPayment:
     "Pagamento pendente — o Plus é desbloqueado automaticamente quando o Google Play confirmar.",
   plusOfflineHint:

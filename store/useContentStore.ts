@@ -21,6 +21,8 @@ const CONTENT_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
 /** After a failure, wait before retrying — the bootstrap effect re-runs on every status change. */
 const RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000;
 let lastFailureAt = 0;
+/** The running sync, so a manual refresh can wait for it instead of doubling it. */
+let inFlight: Promise<void> | null = null;
 
 type ContentSyncStatus = "idle" | "syncing" | "success" | "error" | "skipped";
 
@@ -34,7 +36,11 @@ interface ContentState {
   lastModified: string | null;
   lastSyncAt: number | null;
   status: ContentSyncStatus;
-  syncContent: () => Promise<void>;
+  /**
+   * `force` (manual refresh) ignores the cooldown and the failure backoff —
+   * never the Online Sync policy — and waits for a sync already running.
+   */
+  syncContent: (opts?: { force?: boolean }) => Promise<void>;
   version: string | null;
 }
 
@@ -57,7 +63,7 @@ export const useContentStore = create<ContentState>()(
       lastModified: null,
       lastSyncAt: null,
       status: "idle",
-      syncContent: async () => {
+      syncContent: async (opts) => {
         // Before hydration lastSyncAt / version / ETag are still null and the
         // sync policy is the default: syncing now would ignore the cooldown,
         // re-download the whole feed and could break a user's "off" choice.
@@ -66,6 +72,12 @@ export const useContentStore = create<ContentState>()(
           return;
         }
         const state = get();
+        if (state.status === "syncing") {
+          if (opts?.force) {
+            await inFlight;
+          }
+          return;
+        }
         const networkState = useNetworkStore.getState();
         const { syncNetworkPolicy } = useSettingsStore.getState();
 
@@ -74,13 +86,16 @@ export const useContentStore = create<ContentState>()(
           return;
         }
 
-        if (isCoolingDown(state.lastSyncAt)) {
-          set({ lastError: null, status: "skipped" });
-          return;
-        }
-
-        if (Date.now() - lastFailureAt < RETRY_AFTER_FAILURE_MS) {
-          return;
+        if (!opts?.force) {
+          const cooling = isCoolingDown(state.lastSyncAt);
+          // A failed manual refresh stays visible: the bootstrap calls this
+          // right after every status change.
+          if (cooling && state.status !== "error") {
+            set({ lastError: null, status: "skipped" });
+          }
+          if (cooling || Date.now() - lastFailureAt < RETRY_AFTER_FAILURE_MS) {
+            return;
+          }
         }
 
         set({ lastError: null, status: "syncing" });
@@ -89,59 +104,8 @@ export const useContentStore = create<ContentState>()(
           sync_network_policy: syncNetworkPolicy,
         });
 
-        try {
-          // Validators only while a synced feed is cached: a 304 means "keep
-          // what you have", which needs something to keep.
-          const outcome = await fetchContentFeed(
-            state.version,
-            state.version === null
-              ? null
-              : { etag: state.etag, lastModified: state.lastModified }
-          );
-          const { result, validators } = outcome;
-
-          if (!result) {
-            set({
-              etag: validators.etag,
-              lastError: null,
-              lastModified: validators.lastModified,
-              lastSyncAt: Date.now(),
-              status: "success",
-            });
-            captureAnalyticsEvent("content_sync_success", {
-              changed: false,
-              content_version: state.version,
-              not_modified: outcome.notModified,
-            });
-            return;
-          }
-
-          set({
-            etag: validators.etag,
-            items: result.items,
-            lastError: null,
-            lastModified: validators.lastModified,
-            lastSyncAt: Date.now(),
-            status: "success",
-            version: result.version,
-          });
-          captureAnalyticsEvent("content_sync_success", {
-            changed: true,
-            content_version: result.version,
-            item_count: result.items.length,
-          });
-        } catch (error) {
-          const message =
-            error instanceof Error
-              ? error.message
-              : "Unknown content sync error";
-          lastFailureAt = Date.now();
-          set({ lastError: message, status: "error" });
-          captureAnalyticsEvent("content_sync_failed", {
-            error_name: error instanceof Error ? error.name : "unknown",
-            reason: sanitizeErrorText(message),
-          });
-        }
+        inFlight = runContentSync(state, set);
+        await inFlight;
       },
       version: null,
     }),
@@ -171,6 +135,64 @@ export const useContentStore = create<ContentState>()(
   )
 );
 enablePersistRecovery(useContentStore);
+
+/** One feed request; never rejects — the outcome ends up in `status`. */
+async function runContentSync(
+  state: ContentState,
+  set: (patch: Partial<ContentState>) => void
+) {
+  try {
+    // Validators only while a synced feed is cached: a 304 means "keep
+    // what you have", which needs something to keep.
+    const outcome = await fetchContentFeed(
+      state.version,
+      state.version === null
+        ? null
+        : { etag: state.etag, lastModified: state.lastModified }
+    );
+    const { result, validators } = outcome;
+
+    if (!result) {
+      set({
+        etag: validators.etag,
+        lastError: null,
+        lastModified: validators.lastModified,
+        lastSyncAt: Date.now(),
+        status: "success",
+      });
+      captureAnalyticsEvent("content_sync_success", {
+        changed: false,
+        content_version: state.version,
+        not_modified: outcome.notModified,
+      });
+      return;
+    }
+
+    set({
+      etag: validators.etag,
+      items: result.items,
+      lastError: null,
+      lastModified: validators.lastModified,
+      lastSyncAt: Date.now(),
+      status: "success",
+      version: result.version,
+    });
+    captureAnalyticsEvent("content_sync_success", {
+      changed: true,
+      content_version: result.version,
+      item_count: result.items.length,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown content sync error";
+    lastFailureAt = Date.now();
+    set({ lastError: message, status: "error" });
+    captureAnalyticsEvent("content_sync_failed", {
+      error_name: error instanceof Error ? error.name : "unknown",
+      reason: sanitizeErrorText(message),
+    });
+  }
+}
 
 function sanitizeItems(items: unknown): ContentItem[] | null {
   return Array.isArray(items) ? items.filter(isContentItem) : null;

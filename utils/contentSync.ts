@@ -251,3 +251,39 @@ function isLocalizedText(text: unknown, maxChars: number): boolean {
     )
   );
 }
+
+/** What the preflight screen says about one optional download. */
+export type DownloadState =
+  | "stored"
+  | "downloading"
+  | "failed"
+  | "blocked"
+  | "offline"
+  | "missing";
+
+/**
+ * `stored` = the full download is on the device. A failed refresh is reported
+ * even then (the older version stays usable); being offline or blocked by the
+ * Online Sync setting only matters while something is still missing.
+ */
+export function decideDownloadState(input: {
+  allowed: boolean;
+  failed: boolean;
+  online: boolean;
+  stored: boolean;
+  syncing: boolean;
+}): DownloadState {
+  if (input.syncing) {
+    return "downloading";
+  }
+  if (input.failed && input.allowed) {
+    return "failed";
+  }
+  if (input.stored) {
+    return "stored";
+  }
+  if (!input.online) {
+    return "offline";
+  }
+  return input.allowed ? "missing" : "blocked";
+}

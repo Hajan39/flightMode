@@ -1744,6 +1744,20 @@ export const cs = {
   settingsMailUnavailableMessage: "Napiš nám na {{email}}",
   preflightRefreshFailed: "Obnovení se nepovedlo – klepni a zkus to znovu",
   preflightRefreshBlocked: "Neobnoveno – synchronizace je omezená v Nastavení",
+  preflightDownloadTitle: "Volitelné stahování",
+  preflightDownloadArticles: "Nejnovější články",
+  preflightDownloadQuiz: "Další kvízové otázky",
+  preflightDownloadRates: "Aktuální kurzy měn",
+  preflightDownloadImages: "Obrázky k článkům",
+  preflightDownloadArticlesSynced: "Aktualizováno {{date}}",
+  preflightDownloadBundledOnly: "Jen verze přibalená v aplikaci",
+  preflightDownloadQuizCount:
+    "{{bundled}} v aplikaci + {{downloaded}} stažených",
+  preflightDownloadImagesCount: "Uloženo {{cached}} z {{total}}",
+  preflightDownloadDownloading: "Stahuji…",
+  preflightDownloadMissing: "Zatím nestaženo",
+  preflightDownloadOffline: "Ke stažení se připoj k internetu",
+  preflightDownloadAllStored: "Na let máš staženo všechno",
   plusPendingPayment:
     "Platba čeká na potvrzení – Plus se odemkne automaticky, jakmile ji Google Play potvrdí.",
   plusOfflineHint:

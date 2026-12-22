@@ -1788,6 +1788,20 @@
     "Aktualisierung fehlgeschlagen – tippe für neuen Versuch",
   preflightRefreshBlocked:
     "Nicht aktualisiert – Synchronisierung in den Einstellungen eingeschränkt",
+  preflightDownloadTitle: "Optionale Downloads",
+  preflightDownloadArticles: "Neueste Artikel",
+  preflightDownloadQuiz: "Weitere Quizfragen",
+  preflightDownloadRates: "Aktuelle Wechselkurse",
+  preflightDownloadImages: "Artikelbilder",
+  preflightDownloadArticlesSynced: "Aktualisiert am {{date}}",
+  preflightDownloadBundledOnly: "Nur die mitgelieferte Version",
+  preflightDownloadQuizCount:
+    "{{bundled}} mitgeliefert + {{downloaded}} geladen",
+  preflightDownloadImagesCount: "{{cached}} von {{total}} gespeichert",
+  preflightDownloadDownloading: "Wird heruntergeladen…",
+  preflightDownloadMissing: "Noch nicht heruntergeladen",
+  preflightDownloadOffline: "Zum Herunterladen online gehen",
+  preflightDownloadAllStored: "Für deinen Flug ist alles heruntergeladen",
   plusPendingPayment:
     "Zahlung ausstehend – Plus wird automatisch freigeschaltet, sobald Google Play sie bestätigt.",
   plusOfflineHint:

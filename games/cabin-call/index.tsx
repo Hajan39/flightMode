@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import Animated, {
   FadeInDown,
@@ -8,6 +8,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -20,6 +21,7 @@ import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { useAutoPause } from "@/hooks/useAutoPause";
+import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/i18n/translations";
@@ -28,6 +30,10 @@ import type { GameProgressUpdate } from "@/types/game";
 import { shuffle } from "@/utils/shuffle";
 
 const ROUND_SECONDS = 40;
+// The regular layout with 5 choices takes ~676 dp under the 64 dp header (plus
+// a line for a wrapped command). Shorter screens use the tighter spacing for
+// the whole round, so nothing jumps when the 4th and 5th choice appear.
+const COMPACT_BELOW_HEIGHT = 764;
 
 interface Command {
   icon: string;
@@ -104,6 +110,10 @@ export default function CabinCallGame() {
   );
   const { t } = useTranslation();
   const haptic = useHaptic();
+  const { height } = useGameDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetsHeight = (insets?.top ?? 0) + (insets?.bottom ?? 0);
+  const compact = height - insetsHeight < COMPACT_BELOW_HEIGHT;
 
   const [phase, setPhase] = useState<Phase>("countdown");
   const [secondsLeft, setSecondsLeft] = useState(ROUND_SECONDS);
@@ -250,7 +260,9 @@ export default function CabinCallGame() {
   return (
     <A11yOverlayScope>
       <View style={styles.screen}>
-        <A11yOverlayContent style={styles.root}>
+        <A11yOverlayContent
+          style={[styles.root, compact && styles.rootCompact]}
+        >
           <RNView style={styles.headerRow}>
             <RNView style={[styles.bestPill, { backgroundColor: theme.card }]}>
               <Text style={[styles.bestLabel, { color: theme.mutedText }]}>
@@ -275,6 +287,7 @@ export default function CabinCallGame() {
               <Text
                 style={[
                   styles.statValue,
+                  compact && styles.statValueCompact,
                   { color: secondsLeft <= 5 ? theme.danger : theme.text },
                 ]}
               >
@@ -282,13 +295,23 @@ export default function CabinCallGame() {
               </Text>
             </RNView>
             <RNView
-              style={[styles.statDivider, { backgroundColor: theme.border }]}
+              style={[
+                styles.statDivider,
+                compact && styles.statDividerCompact,
+                { backgroundColor: theme.border },
+              ]}
             />
             <RNView style={styles.statBlock}>
               <Text style={[styles.statLabel, { color: theme.mutedText }]}>
                 {t("ccScore")}
               </Text>
-              <Text style={[styles.statValue, { color: theme.tint }]}>
+              <Text
+                style={[
+                  styles.statValue,
+                  compact && styles.statValueCompact,
+                  { color: theme.tint },
+                ]}
+              >
                 {score}
               </Text>
             </RNView>
@@ -297,6 +320,7 @@ export default function CabinCallGame() {
           <Animated.View
             style={[
               styles.targetCard,
+              compact && styles.targetCardCompact,
               { backgroundColor: theme.card, borderColor: theme.border },
               cardFeedbackStyle,
             ]}
@@ -307,18 +331,27 @@ export default function CabinCallGame() {
             <Animated.View
               entering={FadeInDown.duration(180)}
               key={target.id}
-              style={styles.targetContent}
+              style={[
+                styles.targetContent,
+                compact && styles.targetContentCompact,
+              ]}
             >
               <Ionicons
                 color={theme.tint}
                 name={target.icon as never}
                 size={40}
               />
-              <Text style={styles.targetText}>{t(target.labelKey)}</Text>
+              <Text
+                style={[styles.targetText, compact && styles.targetTextCompact]}
+              >
+                {t(target.labelKey)}
+              </Text>
             </Animated.View>
           </Animated.View>
 
-          <RNView style={styles.choiceList}>
+          <RNView
+            style={[styles.choiceList, compact && styles.choiceListCompact]}
+          >
             {choices.map((choice) => (
               <Pressable
                 accessibilityLabel={t(choice.labelKey)}
@@ -327,6 +360,7 @@ export default function CabinCallGame() {
                 onPress={() => handleChoice(choice)}
                 style={[
                   styles.choice,
+                  compact && styles.choiceCompact,
                   {
                     backgroundColor: theme.elevated,
                     borderColor: theme.border,
@@ -397,7 +431,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
+  // 45 dp tall: still a full tap target.
+  choiceCompact: { paddingVertical: 10 },
   choiceList: { gap: 10 },
+  choiceListCompact: { gap: 8 },
   choiceText: { fontSize: 15, fontWeight: "700" },
   headerRow: {
     alignItems: "center",
@@ -405,9 +442,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   root: { flex: 1, gap: 16, justifyContent: "center", padding: 20 },
+  rootCompact: { gap: 6, padding: 12 },
   screen: { flex: 1 },
   statBlock: { alignItems: "center", flex: 1, gap: 2, paddingVertical: 4 },
   statDivider: { height: 56, width: 1 },
+  statDividerCompact: { height: 40 },
   statLabel: {
     fontSize: 11,
     fontWeight: "800",
@@ -420,6 +459,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   statValue: { fontSize: 40, fontWeight: "900", letterSpacing: -1 },
+  statValueCompact: { fontSize: 28 },
   streakText: { fontSize: 13, fontWeight: "600", textAlign: "center" },
   targetCard: {
     alignItems: "center",
@@ -428,7 +468,9 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 20,
   },
+  targetCardCompact: { gap: 4, paddingVertical: 10 },
   targetContent: { alignItems: "center", gap: 8 },
+  targetContentCompact: { flexDirection: "row", paddingHorizontal: 12 },
   targetHint: { fontSize: 13, fontWeight: "600" },
   targetText: {
     fontSize: 20,
@@ -436,4 +478,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     textAlign: "center",
   },
+  targetTextCompact: { flexShrink: 1, paddingHorizontal: 0 },
 });

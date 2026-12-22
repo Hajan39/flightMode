@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -31,6 +32,10 @@ const LANES = 5;
 const START_LIVES = 3;
 const TICK_MS = 55; // game loop tick — smooth-ish fall without heavy work
 const BOARD_MAX_WIDTH = 380;
+const BOARD_MIN_WIDTH = 140;
+const BOARD_ASPECT = 1.3; // height / width
+// Stack header, controls, time bar, stats, move buttons, gaps and padding.
+const BOARD_RESERVED_HEIGHT = 326;
 const HAZARD_CHANCE = 0.28;
 
 const GOOD_EMOJI = ["📦", "🧳", "🎒"];
@@ -74,7 +79,9 @@ export default function CargoCatchGame() {
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const haptic = useHaptic();
-  const { width: screenWidth } = useGameDimensions();
+  const { height: screenHeight, width: screenWidth } = useGameDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetsHeight = (insets?.top ?? 0) + (insets?.bottom ?? 0);
 
   const storedBest = useGameStore(
     (s) => s.progress["cargo-catch"]?.highScore ?? 0
@@ -104,11 +111,22 @@ export default function CargoCatchGame() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ---- Board layout ----
-  const boardWidth = Math.min(screenWidth - Spacing.lg * 2, BOARD_MAX_WIDTH);
+  // Cap the height by what is left between the stats and the move buttons and
+  // derive the width from it, so short screens get a smaller board instead of
+  // one hidden under the buttons. Falling speed is a fraction of the board.
+  const maxBoardHeight = screenHeight - insetsHeight - BOARD_RESERVED_HEIGHT;
+  const boardWidth = Math.max(
+    BOARD_MIN_WIDTH,
+    Math.min(
+      screenWidth - Spacing.lg * 2,
+      BOARD_MAX_WIDTH,
+      Math.floor(maxBoardHeight / BOARD_ASPECT)
+    )
+  );
   const laneWidth = boardWidth / LANES;
   const itemSize = Math.floor(laneWidth * 0.74);
   const cartHeight = Math.floor(laneWidth * 0.6);
-  const boardHeight = Math.round(boardWidth * 1.3);
+  const boardHeight = Math.round(boardWidth * BOARD_ASPECT);
   // Vertical travel distance for a falling item (top edge) before it hits the cart row.
   const travel = boardHeight - cartHeight - itemSize;
 

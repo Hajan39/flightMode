@@ -1748,6 +1748,20 @@ export const en = {
   settingsMailUnavailableMessage: "Write to us at {{email}}",
   preflightRefreshFailed: "Couldn't refresh — tap to retry",
   preflightRefreshBlocked: "Not refreshed — sync is limited in Settings",
+  preflightDownloadTitle: "Optional downloads",
+  preflightDownloadArticles: "Latest articles",
+  preflightDownloadQuiz: "Extra quiz questions",
+  preflightDownloadRates: "Live exchange rates",
+  preflightDownloadImages: "Article images",
+  preflightDownloadArticlesSynced: "Updated {{date}}",
+  preflightDownloadBundledOnly: "Built-in version only",
+  preflightDownloadQuizCount:
+    "{{bundled}} built in + {{downloaded}} downloaded",
+  preflightDownloadImagesCount: "{{cached}} of {{total}} stored",
+  preflightDownloadDownloading: "Downloading…",
+  preflightDownloadMissing: "Not downloaded yet",
+  preflightDownloadOffline: "Go online to download",
+  preflightDownloadAllStored: "Everything is downloaded for your flight",
   plusPendingPayment:
     "Payment pending — Plus unlocks automatically once Google Play confirms it.",
   plusOfflineHint:

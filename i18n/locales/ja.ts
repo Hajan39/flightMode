@@ -1712,6 +1712,21 @@
   settingsMailUnavailableMessage: "{{email}} までご連絡ください",
   preflightRefreshFailed: "更新できませんでした — タップして再試行",
   preflightRefreshBlocked: "未更新 — 設定で同期が制限されています",
+  preflightDownloadTitle: "任意のダウンロード",
+  preflightDownloadArticles: "最新の記事",
+  preflightDownloadQuiz: "追加のクイズ問題",
+  preflightDownloadRates: "最新の為替レート",
+  preflightDownloadImages: "記事の画像",
+  preflightDownloadArticlesSynced: "{{date}}に更新",
+  preflightDownloadBundledOnly: "アプリ内蔵版のみ",
+  preflightDownloadQuizCount:
+    "内蔵{{bundled}}問 + ダウンロード済み{{downloaded}}問",
+  preflightDownloadImagesCount: "{{total}}枚中{{cached}}枚を保存済み",
+  preflightDownloadDownloading: "ダウンロード中…",
+  preflightDownloadMissing: "未ダウンロード",
+  preflightDownloadOffline:
+    "ダウンロードするにはインターネットに接続してください",
+  preflightDownloadAllStored: "フライト用にすべてダウンロード済みです",
   plusPendingPayment:
     "支払い保留中 — Google Play で確認されると Plus が自動的に有効になります。",
   plusOfflineHint:

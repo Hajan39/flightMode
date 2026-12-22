@@ -1745,6 +1745,20 @@
   preflightRefreshFailed: "Nie udało się odświeżyć — dotknij, aby ponowić",
   preflightRefreshBlocked:
     "Nie odświeżono — synchronizacja ograniczona w Ustawieniach",
+  preflightDownloadTitle: "Opcjonalne pobieranie",
+  preflightDownloadArticles: "Najnowsze artykuły",
+  preflightDownloadQuiz: "Dodatkowe pytania do quizu",
+  preflightDownloadRates: "Aktualne kursy walut",
+  preflightDownloadImages: "Obrazy do artykułów",
+  preflightDownloadArticlesSynced: "Zaktualizowano {{date}}",
+  preflightDownloadBundledOnly: "Tylko wersja wbudowana w aplikację",
+  preflightDownloadQuizCount:
+    "Wbudowane: {{bundled}} + pobrane: {{downloaded}}",
+  preflightDownloadImagesCount: "Zapisano {{cached}} z {{total}}",
+  preflightDownloadDownloading: "Pobieranie…",
+  preflightDownloadMissing: "Jeszcze nie pobrano",
+  preflightDownloadOffline: "Połącz się z internetem, aby pobrać",
+  preflightDownloadAllStored: "Wszystko pobrane na Twój lot",
   plusPendingPayment:
     "Płatność oczekuje — Plus odblokuje się automatycznie, gdy Google Play ją potwierdzi.",
   plusOfflineHint:

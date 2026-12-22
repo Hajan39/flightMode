@@ -20,7 +20,7 @@ import { getCurrency } from "@/data/currencies";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAchievementStore } from "@/store/useAchievementStore";
-import { useNetworkStore } from "@/store/useNetworkStore";
+import { canSyncOnNetwork, useNetworkStore } from "@/store/useNetworkStore";
 import {
   getEffectiveCurrencies,
   getRatesProvenance,
@@ -56,6 +56,30 @@ const KIND_LABEL_KEYS = {
   temperature: "converterTemperature",
   weight: "converterWeight",
 } as const;
+
+/** Why "Update rates now" changed nothing (same wording as preflight). */
+function RatesNotice() {
+  const theme = Colors[useColorScheme()];
+  const { t } = useTranslation();
+  const status = useRatesStore((s) => s.status);
+  const isInternetReachable = useNetworkStore((s) => s.isInternetReachable);
+  const type = useNetworkStore((s) => s.type);
+  const policy = useSettingsStore((s) => s.syncNetworkPolicy);
+  const allowed = canSyncOnNetwork({ isInternetReachable, type }, policy);
+  const blocked = status === "skipped" && !allowed;
+  // Offline the button is hidden and the date above says it all.
+  if (isInternetReachable !== true || !(blocked || status === "error")) {
+    return null;
+  }
+  return (
+    <Text
+      accessibilityLiveRegion="polite"
+      style={[styles.footerText, { color: theme.text }]}
+    >
+      {t(blocked ? "preflightRefreshBlocked" : "preflightRefreshFailed")}
+    </Text>
+  );
+}
 
 export default function ConverterScreen() {
   const colorScheme = useColorScheme();
@@ -383,6 +407,7 @@ export default function ConverterScreen() {
                 </Text>
               </Pressable>
             ) : null}
+            <RatesNotice />
           </View>
         ) : null}
       </ScrollView>

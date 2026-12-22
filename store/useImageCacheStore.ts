@@ -11,6 +11,8 @@ import {
 const IMAGE_DIR_NAME = "article_images/";
 const QUERY_OR_HASH_RE = /[?#].*$/;
 
+type ImageSyncStatus = "idle" | "syncing" | "success" | "error";
+
 interface ImageCacheState {
   /**
    * remoteUrl → file name inside `<documentDirectory>article_images/`. Only
@@ -21,6 +23,9 @@ interface ImageCacheState {
   clearCache: () => Promise<void>;
   /** Accepts a full local URI or a bare file name; stores the file name. */
   setCached: (url: string, localUriOrName: string) => void;
+  setStatus: (status: ImageSyncStatus) => void;
+  /** Last / running article-image download (not persisted). */
+  status: ImageSyncStatus;
 }
 
 /** Last path segment: `file:///…/article_images/ab12.png` → `ab12.png`. */
@@ -62,17 +67,20 @@ export const useImageCacheStore = create<ImageCacheState>()(
       clearCache: async () => {
         const dir = `${documentDirectory}${IMAGE_DIR_NAME}`;
         await deleteAsync(dir, { idempotent: true });
-        set({ cache: {} });
+        set({ cache: {}, status: "idle" });
       },
       setCached: (url, localUriOrName) =>
         set((state) => ({
           cache: { ...state.cache, [url]: imageFileName(localUriOrName) },
         })),
+      setStatus: (status) => set({ status }),
+      status: "idle",
     }),
     safePersistOptions(() => AsyncStorage, {
       migrate: (persisted, version) =>
         migrateImageCache(persisted, version) as unknown as ImageCacheState,
       name: "image_cache",
+      partialize: (state) => ({ cache: state.cache }),
       version: 1,
     })
   )

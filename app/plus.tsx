@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { Product } from "expo-iap";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -132,6 +132,12 @@ function TipButton({
   );
 }
 
+interface StoreRequest {
+  asked: boolean;
+  /** The store answered with products. */
+  loaded: boolean;
+}
+
 /** FlightMode Plus (one-time) + tip jar. Everything else in the app stays free. */
 export default function PlusScreen() {
   const colorScheme = useColorScheme();
@@ -174,17 +180,25 @@ export default function PlusScreen() {
       placement: "plus",
       provider: "play_billing",
     });
-    let alive = true;
+  }, []);
+
+  // Ask the store on opening, and again when the device comes online while
+  // the list is still empty (opened offline).
+  const store = useRef<StoreRequest>({ asked: false, loaded: false });
+  useEffect(() => {
+    if (store.current.loaded || (store.current.asked && !online)) {
+      return;
+    }
+    store.current.asked = true;
     // biome-ignore lint/complexity/noVoid: intentional fire-and-forget
     void fetchSupporterProducts().then((list) => {
-      if (alive) {
+      // A slow empty answer must not hide products a later request brought.
+      if (list.length > 0 || !store.current.loaded) {
+        store.current.loaded = list.length > 0;
         setProducts(list);
       }
     });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  }, [online]);
 
   const price = (sku: string) =>
     products?.find((p) => p.id === sku)?.displayPrice;
@@ -198,11 +212,7 @@ export default function PlusScreen() {
   };
 
   let purchaseBlock: ReactNode;
-  if (products === null) {
-    purchaseBlock = (
-      <ActivityIndicator color={theme.tint} style={styles.loader} />
-    );
-  } else if (plus) {
+  if (plus) {
     purchaseBlock = (
       <View
         style={[
@@ -220,6 +230,10 @@ export default function PlusScreen() {
         />
         <Text style={styles.ownedText}>{t("plusOwned")}</Text>
       </View>
+    );
+  } else if (products === null) {
+    purchaseBlock = (
+      <ActivityIndicator color={theme.tint} style={styles.loader} />
     );
   } else {
     purchaseBlock = (

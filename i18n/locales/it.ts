@@ -1769,6 +1769,19 @@
   preflightRefreshFailed: "Aggiornamento non riuscito — tocca per riprovare",
   preflightRefreshBlocked:
     "Non aggiornato — la sincronizzazione è limitata nelle Impostazioni",
+  preflightDownloadTitle: "Download facoltativi",
+  preflightDownloadArticles: "Articoli più recenti",
+  preflightDownloadQuiz: "Altre domande del quiz",
+  preflightDownloadRates: "Tassi di cambio aggiornati",
+  preflightDownloadImages: "Immagini degli articoli",
+  preflightDownloadArticlesSynced: "Aggiornato: {{date}}",
+  preflightDownloadBundledOnly: "Solo la versione inclusa nell'app",
+  preflightDownloadQuizCount: "{{bundled}} incluse + {{downloaded}} scaricate",
+  preflightDownloadImagesCount: "{{cached}} di {{total}} salvate",
+  preflightDownloadDownloading: "Download in corso…",
+  preflightDownloadMissing: "Non ancora scaricato",
+  preflightDownloadOffline: "Connettiti a internet per scaricare",
+  preflightDownloadAllStored: "Tutto è scaricato per il tuo volo",
   plusPendingPayment:
     "Pagamento in sospeso — Plus si sblocca automaticamente appena Google Play lo conferma.",
   plusOfflineHint:
