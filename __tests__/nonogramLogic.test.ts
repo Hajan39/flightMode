@@ -6,6 +6,7 @@ import {
   EMPTY,
   FILLED,
   findForcedCell,
+  findWrongMark,
   isLineSatisfied,
   runsOf,
   solveByLineLogic,
@@ -260,4 +261,44 @@ describe("nonogram findForcedCell", () => {
     );
     expect(findForcedCell(clues, grid)).toBeNull();
   });
+});
+
+describe("nonogram hints after a wrong X", () => {
+  /** Plays hints only, the way the game does, from a grid with one wrong X. */
+  function hintsToEnd(solution: string[], wrongR: number, wrongC: number) {
+    const clues = deriveClues(solution);
+    const grid = solution.map((row) =>
+      [...row].map(() => UNKNOWN as CellState)
+    );
+    grid[wrongR][wrongC] = EMPTY;
+    for (let i = 0; i < 400; i += 1) {
+      const cell = findWrongMark(solution, grid) ?? findForcedCell(clues, grid);
+      if (!cell) {
+        break;
+      }
+      grid[cell.r][cell.c] = cell.state;
+    }
+    return grid;
+  }
+
+  it.each(NONOGRAM_LEVELS.map((l) => [l.id, l] as const))(
+    "level %i never fills a cell outside the picture",
+    (_id, level) => {
+      // Wrong X on the first picture cell of every row in turn.
+      for (let r = 0; r < level.solution.length; r += 1) {
+        const c = level.solution[r].indexOf("#");
+        if (c < 0) {
+          continue;
+        }
+        const grid = hintsToEnd(level.solution, r, c);
+        for (let y = 0; y < grid.length; y += 1) {
+          for (let x = 0; x < grid.length; x += 1) {
+            if (grid[y][x] === FILLED) {
+              expect(level.solution[y][x]).toBe("#");
+            }
+          }
+        }
+      }
+    }
+  );
 });

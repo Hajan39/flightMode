@@ -218,3 +218,29 @@ export function countSolutions(
   solve(0);
   return found;
 }
+
+/**
+ * Whether the symbol a player left in `index` is a mistake: the cell is
+ * filled and the grid has a conflict that was not there before the player
+ * started on that cell (`baseline`).
+ *
+ * Judged when the player moves on, not on every tap: a cell cycles
+ * blank → sun → moon, so placing a moon always passes through a sun, and
+ * that passing sun must not count against the player.
+ */
+export function leftMistake(
+  cells: readonly SunMoonCell[],
+  size: number,
+  index: number,
+  baseline: ReadonlySet<number>
+): boolean {
+  if (cells[index] === ".") {
+    return false;
+  }
+  for (const c of findConflicts(cells as SunMoonCell[], size)) {
+    if (!baseline.has(c)) {
+      return true;
+    }
+  }
+  return false;
+}

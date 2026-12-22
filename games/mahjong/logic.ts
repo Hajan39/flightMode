@@ -380,6 +380,24 @@ export function shuffleBoard(board: Board, rng: Rng): Board {
   return next;
 }
 
+/**
+ * Whether a shuffle can produce a move. A shuffle only re-deals faces; which
+ * tiles are free depends on positions alone, so with fewer than two free
+ * tiles (e.g. the last two stacked on each other) no shuffle ever helps.
+ */
+export function canShuffleHelp(board: Board): boolean {
+  let free = 0;
+  for (const t of board) {
+    if (isFree(board, t)) {
+      free += 1;
+      if (free >= 2) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /* ------------------------------------------------------------ scoring */
 
 export const HINT_COST = 50;

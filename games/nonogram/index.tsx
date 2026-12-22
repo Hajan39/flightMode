@@ -40,6 +40,7 @@ import {
   EMPTY,
   FILLED,
   findForcedCell,
+  findWrongMark,
   isLineSatisfied,
   UNKNOWN,
 } from "./logic";
@@ -222,7 +223,11 @@ export default function NonogramGame() {
     if (phase !== "playing") {
       return;
     }
-    const forced = findForcedCell(clues, grid);
+    // A wrong X (on a cell that belongs to the picture) comes first: the
+    // line solver trusts the player's marks, so with one in place it could
+    // "force" a cell that is not in the picture and end in a false win.
+    const forced =
+      findWrongMark(level.solution, grid) ?? findForcedCell(clues, grid);
     if (!forced) {
       return;
     }

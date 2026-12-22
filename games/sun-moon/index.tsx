@@ -29,6 +29,7 @@ import {
   findConflicts,
   getHintCell,
   isSolvedGrid,
+  leftMistake,
   parseRows,
   type SunMoonCell,
 } from "./logic";
@@ -110,6 +111,9 @@ export default function SunMoonGame() {
   const [hintsUsed, setHintsUsed] = useState(0);
   const [hintIdx, setHintIdx] = useState<number | null>(null);
   const hintTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The cell the player is working on and the conflicts that existed before
+  // they touched it (see `leftMistake`).
+  const pending = useRef<{ baseline: Set<number>; index: number } | null>(null);
 
   useEffect(
     () => () => {
@@ -145,23 +149,37 @@ export default function SunMoonGame() {
     setWonStars(0);
     setHintsUsed(0);
     setHintIdx(null);
+    pending.current = null;
     setPhase("playing");
+  };
+
+  /** Judges the cell the player just left; counts one mistake if it is wrong. */
+  const settlePending = () => {
+    const left = pending.current;
+    pending.current = null;
+    if (left && leftMistake(cells, size, left.index, left.baseline)) {
+      setMistakes((m) => m + 1);
+      haptic.error();
+      return true;
+    }
+    return false;
   };
 
   /* --- shared win flow (tap + hint paths) --- */
   const finishIfSolved = (
     nextCells: SunMoonCell[],
-    usedHint: boolean
+    usedHint: boolean,
+    /** A mistake counted in this same tap (state not updated yet). */
+    extraMistakes = 0
   ): boolean => {
     if (!isSolvedGrid(nextCells, size)) {
       return false;
     }
     // A solved grid has zero conflicts by definition, so the winning
-    // placement can never have been a mistake — `mistakes` is final here.
+    // placement itself can never be a mistake.
+    const total = mistakes + extraMistakes;
     const withHints = usedHint || hintsUsed > 0;
-    const stars = withHints
-      ? Math.min(getStars(mistakes), 2)
-      : getStars(mistakes);
+    const stars = withHints ? Math.min(getStars(total), 2) : getStars(total);
     setWonStars(stars);
     haptic.success();
     updateProgress("sun-moon", stars, {
@@ -182,6 +200,13 @@ export default function SunMoonGame() {
       return;
     }
 
+    let hintMistake = false;
+    if (pending.current?.index === hint.index) {
+      // The hint overwrites the cell in progress: nothing left to judge.
+      pending.current = null;
+    } else {
+      hintMistake = settlePending();
+    }
     const nextCells = [...cells];
     nextCells[hint.index] = hint.value;
     setCells(nextCells);
@@ -194,7 +219,7 @@ export default function SunMoonGame() {
     }
     hintTimeout.current = setTimeout(() => setHintIdx(null), 900);
 
-    finishIfSolved(nextCells, true);
+    finishIfSolved(nextCells, true, hintMistake ? 1 : 0);
   };
 
   /* --- tap handler: cycle blank → ☀️ → 🌙 → blank --- */
@@ -206,32 +231,22 @@ export default function SunMoonGame() {
       return;
     }
 
-    const nextValue = NEXT_CELL[cells[idx]];
-    const nextCells = [...cells];
-    nextCells[idx] = nextValue;
-    const nextConflicts = findConflicts(nextCells, size);
-
-    // A placement (not a clear) that yields any NEW conflict counts once.
-    if (nextValue === ".") {
+    // Moving to another cell settles the previous one. A mistake is only
+    // counted then, because placing a moon always passes through a sun.
+    let wasMistake = false;
+    if (pending.current?.index !== idx) {
+      wasMistake = settlePending();
+      pending.current = { baseline: new Set(conflicts), index: idx };
+    }
+    if (!wasMistake) {
       haptic.tap();
-    } else {
-      let createdConflict = false;
-      for (const c of nextConflicts) {
-        if (!conflicts.has(c)) {
-          createdConflict = true;
-          break;
-        }
-      }
-      if (createdConflict) {
-        setMistakes((m) => m + 1);
-        haptic.error();
-      } else {
-        haptic.tap();
-      }
     }
 
+    const nextCells = [...cells];
+    nextCells[idx] = NEXT_CELL[cells[idx]];
+
     setCells(nextCells);
-    finishIfSolved(nextCells, false);
+    finishIfSolved(nextCells, false, wasMistake ? 1 : 0);
   };
 
   /* ================================================================

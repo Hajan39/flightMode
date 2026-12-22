@@ -266,11 +266,24 @@ export default function CargoBlocksGame() {
     return () => clearTimeout(timer);
   }, [pop]);
 
+  // The game is endless, so a run the player abandons (restart, back) still
+  // has a real score: bank it, or a new best shown live would be lost.
+  const scoreRef = useRef(0);
+  scoreRef.current = game.score;
+  const bankRef = useRef<() => void>(() => undefined);
+  bankRef.current = () => {
+    if (!endedRef.current && scoreRef.current > 0) {
+      endedRef.current = true;
+      updateProgress(GAME_ID, scoreRef.current);
+    }
+  };
+
   useEffect(
     () => () => {
       if (overTimer.current) {
         clearTimeout(overTimer.current);
       }
+      bankRef.current();
     },
     []
   );
@@ -280,6 +293,7 @@ export default function CargoBlocksGame() {
       clearTimeout(overTimer.current);
       overTimer.current = null;
     }
+    bankRef.current();
     endedRef.current = false;
     hoverRef.current = null;
     setGame(newGame(Math.random));
