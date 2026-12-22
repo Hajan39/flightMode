@@ -22,6 +22,7 @@ import {
   type ChecklistSection as SectionDef,
 } from "@/data/checklist";
 import { getDestinationById, getDestinationCity } from "@/data/destinations";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   destinationItemId,
@@ -33,6 +34,7 @@ import { captureAnalyticsEvent } from "@/utils/analytics";
 import { getCurrentFlight } from "@/utils/flightPhase";
 
 export default function ChecklistScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -137,7 +139,7 @@ export default function ChecklistScreen() {
           style={styles.screen}
         >
           <ScrollView
-            contentContainerStyle={styles.container}
+            contentContainerStyle={[styles.container, capStyle]}
             keyboardShouldPersistTaps="handled"
             style={styles.screen}
           >

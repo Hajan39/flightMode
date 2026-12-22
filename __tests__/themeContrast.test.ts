@@ -39,11 +39,18 @@ const AA_LARGE = 3;
 
 const schemes = Object.keys(Colors) as ResolvedScheme[];
 const SURFACES = ["background", "card", "surface", "elevated"] as const;
-const TEXT_TOKENS = ["success", "danger", "info", "warningText"] as const;
+const TEXT_TOKENS = [
+  "success",
+  "danger",
+  "info",
+  "warningText",
+  "tint",
+] as const;
 const FILL_PAIRS = [
   ["success", "onSuccess"],
   ["danger", "onDanger"],
   ["warning", "onWarning"],
+  ["tint", "onTint"],
 ] as const;
 
 describe("contrast helper", () => {

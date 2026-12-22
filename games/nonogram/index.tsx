@@ -762,7 +762,7 @@ const s = StyleSheet.create({
   modeBtn: {
     borderRadius: Radius.button,
     borderWidth: 1.5,
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm + 2,
   },
   modeBtnText: {
@@ -773,7 +773,9 @@ const s = StyleSheet.create({
 
   modeRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.sm,
+    justifyContent: "center",
     marginTop: Spacing.lg,
   },
   packLabel: {

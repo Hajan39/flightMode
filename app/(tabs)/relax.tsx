@@ -721,7 +721,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 16,
     borderWidth: 2,
+    flexGrow: 1,
     gap: 10,
+    justifyContent: "center",
     padding: 20,
     position: "relative",
     width: "100%",
@@ -737,6 +739,7 @@ const styles = StyleSheet.create({
   soundLabel: {
     fontSize: 14,
     fontWeight: "600",
+    textAlign: "center",
   },
 
   // Soundscapes

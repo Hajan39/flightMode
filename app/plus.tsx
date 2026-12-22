@@ -14,6 +14,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/i18n/translations";
 import { useNetworkStore } from "@/store/useNetworkStore";
@@ -140,6 +141,7 @@ interface StoreRequest {
 
 /** FlightMode Plus (one-time) + tip jar. Everything else in the app stays free. */
 export default function PlusScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
@@ -265,7 +267,7 @@ export default function PlusScreen() {
       edges={["bottom"]}
       style={[styles.safe, { backgroundColor: theme.background }]}
     >
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, capStyle]}>
         <View
           style={[
             styles.hero,
@@ -382,9 +384,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: Radius.card,
     marginTop: Spacing.lg,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md + 2,
   },
-  buyText: { fontSize: FontSize.base, fontWeight: FontWeight.bold },
+  buyText: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+    textAlign: "center",
+  },
   content: { padding: Spacing.lg, paddingBottom: Spacing["3xl"] },
   hero: {
     alignItems: "center",

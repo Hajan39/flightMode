@@ -12,12 +12,14 @@ import Colors from "@/constants/Colors";
 import { achievements } from "@/data/achievements";
 import { getGameById } from "@/data/games";
 import { useProfileStats } from "@/hooks/useProfileStats";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAchievementStore } from "@/store/useAchievementStore";
 import { useSupporterStore } from "@/store/useSupporterStore";
 import { captureAnalyticsEvent } from "@/utils/analytics";
 
 export default function ProfileScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
@@ -44,7 +46,7 @@ export default function ProfileScreen() {
       style={[styles.safeArea, { backgroundColor: theme.background }]}
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, capStyle]}
         style={styles.container}
       >
         {/* ── Stats Cards ── */}

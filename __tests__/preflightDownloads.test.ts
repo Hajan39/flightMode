@@ -262,7 +262,8 @@ describe("preflight", () => {
   test("blocked by the sync setting: says so, fetches nothing, opens Settings", async () => {
     useNetworkStore.setState({ type: "CELLULAR" });
     await open(PreflightScreen);
-    expect(count("preflightRefreshBlocked")).toBe(5); // 4 rows + button
+    expect(count("preflightRefreshBlocked")).toBe(4); // one per row
+    expect(count("a11yOpenSettings")).toBeGreaterThan(0); // the button
     await press("preflightDownloadRates");
     expect(mockPush).toHaveBeenCalledWith("/settings");
     expect(requests).toEqual([]);

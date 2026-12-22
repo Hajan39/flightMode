@@ -95,7 +95,9 @@ function FlipCard({
           animStyle,
         ]}
       >
-        <Text style={styles.cardText}>{isShowing ? item.emoji : "?"}</Text>
+        <Text style={[styles.cardText, { color: theme.onTint }]}>
+          {isShowing ? item.emoji : "?"}
+        </Text>
       </Animated.View>
     </Pressable>
   );

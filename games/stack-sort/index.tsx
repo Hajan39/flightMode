@@ -180,10 +180,10 @@ function Tile({
   width: number;
   height: number;
 }) {
+  const theme = Colors[useColorScheme()];
   const scale = useRef(new Animated.Value(1)).current;
   const bg = isGoal ? "rgba(255,215,0,0.18)" : `${tileColor(value)}22`;
   const border = isGoal ? "#ffd700" : tileColor(value);
-  const textColor = isGoal ? "#ffd700" : tileColor(value);
 
   useEffect(() => {
     if (selected) {
@@ -207,7 +207,7 @@ function Tile({
       style={{
         alignItems: "center",
         backgroundColor: bg,
-        borderColor: selected ? "#fff" : border,
+        borderColor: selected ? theme.text : border,
         borderRadius: 7,
         borderWidth: selected ? 2 : 1.5,
         height,
@@ -219,7 +219,7 @@ function Tile({
     >
       <Text
         style={{
-          color: textColor,
+          color: theme.text,
           fontSize: Math.round(height * 0.47),
           fontWeight: "800",
         }}
@@ -259,7 +259,7 @@ function ColumnView({
   const theme = Colors[colorScheme];
 
   let bgColor = "transparent";
-  let borderColor = `${theme.border}50`;
+  let borderColor = theme.border;
   if (isGoal) {
     bgColor = "rgba(255,215,0,0.06)";
     borderColor = "#ffd70060";
@@ -280,6 +280,7 @@ function ColumnView({
           justifyContent: "flex-end",
           minHeight: 50,
           padding: 3,
+          paddingTop: isGoal ? 3 : 14,
           width: colWidth,
         }}
       >
@@ -292,8 +293,8 @@ function ColumnView({
         {label && !isGoal && (
           <Text
             style={{
-              color: `${theme.mutedText}80`,
-              fontSize: 7,
+              color: theme.mutedText,
+              fontSize: 9,
               fontWeight: "700",
               position: "absolute",
               top: 2,
@@ -306,7 +307,7 @@ function ColumnView({
         {items.length === 0 && (
           <RNView
             style={{
-              borderColor: "rgba(255,255,255,0.06)",
+              borderColor: theme.border,
               borderRadius: 7,
               borderStyle: "dashed",
               borderWidth: 1,
@@ -663,7 +664,7 @@ export default function StackSortGame() {
         <Text style={[s.hudText, { color: theme.text }]}>
           {t("stackSortHudMoves", { moves })}
         </Text>
-        <Text style={[s.hudText, { color: "#ffd700" }]}>
+        <Text style={[s.hudText, { color: theme.warningText }]}>
           {goal.length}/{numCount}
         </Text>
         <Pressable
@@ -675,7 +676,7 @@ export default function StackSortGame() {
         >
           <Text
             style={{
-              color: history.length > 0 ? theme.tint : `${theme.mutedText}40`,
+              color: history.length > 0 ? theme.tint : `${theme.mutedText}99`,
               fontSize: 13,
               fontWeight: "700",
             }}
@@ -725,7 +726,7 @@ export default function StackSortGame() {
             { width: `${(goal.length / numCount) * 100}%` as never },
           ]}
         />
-        <Text style={s.progressText}>
+        <Text style={[s.progressText, { color: theme.warningText }]}>
           {goal.length} / {numCount}
         </Text>
       </RNView>
@@ -860,7 +861,6 @@ const s = StyleSheet.create({
     top: 0,
   },
   progressText: {
-    color: "#ffd700",
     fontSize: 10,
     fontWeight: "800",
   },

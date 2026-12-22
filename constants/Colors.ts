@@ -1,6 +1,6 @@
-const tintColorLight = "#2f95dc";
+const tintColorLight = "#1d72b0";
 const tintColorDark = "#7cc7ff";
-const tintColorCrazy = "#d1007f";
+const tintColorCrazy = "#ff5cc0";
 
 /**
  * Theme palettes. Semantic status tokens (every palette defines all of them;
@@ -10,7 +10,8 @@ const tintColorCrazy = "#d1007f";
  * - `success` / `danger` / `warning` also work as fills; put text on them with
  *   `onSuccess` / `onDanger` / `onWarning` (AA). `warning` itself is a fill /
  *   icon color — use `warningText` for amber text.
- * - `onTint` — text on a `tint` fill.
+ * - `tint` — accent fill and accent text / icons (AA as text on every surface);
+ *   text on a `tint` fill uses `onTint` (AA).
  * - `kidsBackground` / `kidsTile1…6` / `kidsOnTile` — the kids-mode area
  *   (calm, friendly tile fills; `kidsOnTile` reads on every tile, AA).
  */
@@ -38,7 +39,7 @@ export default {
     mutedText: "#c9a0ff",
     onDanger: "#1a0010",
     onSuccess: "#001a0a",
-    onTint: "#ffffff",
+    onTint: "#1a0033",
     onWarning: "#1a1200",
     progressTrack: "#4a1a7a",
     success: "#39ff7f",

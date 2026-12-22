@@ -70,6 +70,7 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 **Styling:** React Native `StyleSheet` + inline styles. Design tokens:
 - `constants/Colors.ts` — theme palettes: `light`, `dark`, `crazy` (text, background, tint, card, surface, elevated, border, mutedText, etc.)
 - `constants/Spacing.ts` — `Spacing` (xs–4xl) and `Radius` and `Shadow` presets
+- `tint` is used both as fill and as text, so every palette keeps it AA on all surfaces; text on it is always `onTint` (tested). Stacked screens spread `useTabletLayout().capStyle` on the scroll content (640 dp column on tablets).
 - `constants/Typography.ts` — `FontSize`, `FontWeight`, `TextStyle` presets (statLabel, cardTitle, buttonPrimary, etc.)
 
 Theme modes: `system / light / dark / crazy` (free) + `midnight / sunset` (Plus). No NativeWind.

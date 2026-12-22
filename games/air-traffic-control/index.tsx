@@ -189,12 +189,7 @@ function FlightCard({
                   { backgroundColor: RUNWAY_COLORS[item.runway] },
                 ]}
               />
-              <Text
-                style={[
-                  styles.targetRunway,
-                  { color: RUNWAY_COLORS[item.runway] },
-                ]}
-              >
+              <Text style={[styles.targetRunway, { color: theme.text }]}>
                 {t("atcTargetRunway", { rwy: item.runway })}
               </Text>
             </View>
@@ -225,12 +220,7 @@ function FlightCard({
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.runwayChipText,
-                      { color: RUNWAY_COLORS[runway] },
-                    ]}
-                  >
+                  <Text style={[styles.runwayChipText, { color: theme.text }]}>
                     {t("atcRwy", { rwy: runway })}
                   </Text>
                 </AnimatedPressable>

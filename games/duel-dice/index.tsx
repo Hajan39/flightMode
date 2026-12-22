@@ -408,6 +408,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     justifyContent: "center",
     marginBottom: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xl,
     width: "100%",
   },
@@ -415,6 +416,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.lg,
     fontWeight: FontWeight.extrabold,
     letterSpacing: 1.2,
+    textAlign: "center",
     textTransform: "uppercase",
   },
   root: {

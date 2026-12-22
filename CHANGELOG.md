@@ -22,6 +22,13 @@ and this project adheres to Semantic Versioning.
 
 ### Fixed
 
+- **UI check of every screen and game** (four sizes, light / dark / crazy, four languages):
+  - Accent colour is readable as text: the light theme uses a darker blue and the crazy theme a brighter pink with dark button text (WCAG AA on every surface, now enforced by a test).
+  - Nothing runs off narrow screens: the Restart button in pass-and-play games and the Hint button in Sky Pixels stay visible; long turn texts wrap.
+  - **Sky Defense:** "Launch wave" moved to the top row, so it no longer covers the bottom of the board while you place towers.
+  - Readable text in light theme for Sky Defense prices, Stack Sort numbers and column labels, Air Traffic Control runways and player names; readable card backs in Memory and buttons in Higher or Lower in every theme.
+  - Tablets: articles, settings, profile, checklist, converter, destinations, phrasebook, readiness, Plus and the flight form use a centred column instead of the full width.
+  - The city-guide button on destinations has its full height, the readiness button says "Settings" when sync is limited, tab labels are no longer clipped, Home sections and Relax sound tiles are evenly spaced, and locked achievements are easier to read.
 - **Whole-app audit (all 47 games, kids mode, every screen, offline downloads)** — fixes verified one by one:
   - **Maze Muncher:** eaten ghosts return to the house and revive (they used to stay eyes forever); dots are visible in the light theme.
   - **Flight Path:** a plane leaving the top or bottom edge comes back in instead of flying away for good.

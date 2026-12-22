@@ -20,6 +20,7 @@ import Colors from "@/constants/Colors";
 import { Radius } from "@/constants/Spacing";
 import { useArticleImage } from "@/hooks/useArticleImage";
 import { hasLanguage, useContentItems } from "@/hooks/useContentItems";
+import { TABLET_MAX_WIDTH, useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getLocalizedText } from "@/i18n/translations";
 import { useAchievementStore } from "@/store/useAchievementStore";
@@ -37,6 +38,7 @@ const HEADING_RE = /^\*\*(.+)\*\*$/;
 const BOLD_SPLIT_RE = /(\*\*[^*]+\*\*)/;
 
 export default function ContentDetailScreen() {
+  const { capStyle, isTablet } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -46,6 +48,7 @@ export default function ContentDetailScreen() {
   const markArticleRead = useAchievementStore((s) => s.markArticleRead);
   const [hasFinishedArticle, setHasFinishedArticle] = useState(false);
   const { width } = useWindowDimensions();
+  const heroWidth = (isTablet ? TABLET_MAX_WIDTH : width) - 40;
   const insets = useSafeAreaInsets();
   const heroImage = useArticleImage(article?.image);
   const isFallback = article ? !hasLanguage(article, language) : false;
@@ -133,6 +136,7 @@ export default function ContentDetailScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.content,
+          capStyle,
           { paddingBottom: 20 + insets.bottom },
         ]}
         onScroll={handleScroll}
@@ -145,7 +149,7 @@ export default function ContentDetailScreen() {
             source={heroImage}
             style={[
               styles.heroImage,
-              { height: Math.round((width - 40) * 0.5625), width: width - 40 },
+              { height: Math.round(heroWidth * 0.5625), width: heroWidth },
             ]}
           />
         )}
