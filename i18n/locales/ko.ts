@@ -660,13 +660,10 @@
   exploreNoResults: "기사를 찾을 수 없습니다",
   // Onboarding
   onboardingLanguageTitle: "언어 선택",
-  onboardingLanguageSubtitle: "사용할 언어를 선택하세요",
   onboardingTitle1: "환영합니다",
   onboardingSubtitle1: "게임, 휴식 등을 위한 기내 동반자",
   onboardingTitle2: "오프라인 엔터테인먼트",
   onboardingSubtitle2: "게임, 호흡 운동, 글 — 모두 인터넷 없이",
-  onboardingTitle3: "스마트 추천",
-  onboardingSubtitle3: "비행 시간을 설정하고 맞춤형 제안을 받으세요",
   onboardingSkip: "건너뛰기",
   onboardingNext: "다음",
   onboardingGetStarted: "시작하기",
@@ -1470,7 +1467,7 @@
   converterRatesLive: "실시간 환율 · 업데이트 {{date}}",
   converterRatesRefresh: "지금 환율 업데이트",
   converterRatesUpdating: "업데이트 중…",
-  converterAllCurrencies: "모든 통화",
+  selectSearch: "검색…",
   converterSearchCurrency: "코드 또는 이름 검색…",
   notifJetlagSleepTitle: "쉴 시간이에요 😴",
   notifJetlagSleepBody:

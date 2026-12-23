@@ -20,10 +20,16 @@ and this project adheres to Semantic Versioning.
 
 ### Changed
 
+- **Onboarding redesigned:** four steps instead of six — welcome + language, what works offline, what you enjoy (tiles with a check mark), home currency. Progress bar at the top, same layout on every step, scrolls on small phones.
+- **One picker for long lists:** currency (onboarding, Settings, converter), language, phrasebook language and flight destination show the current choice in one field and open a full list, instead of a sideways-scrolling row. Currency and destination lists are searchable without accents; popular currencies come first.
 - **Expo SDK 58 (native build 1.9.0):** Expo 57 → 58.1, React Native 0.86 → 0.88.2, React 19.2 → 19.3, Reanimated 4.7.1, Worklets 0.13.3, react-native-screens 4.31, safe-area-context 5.11, all `expo-*` modules on their SDK 58 versions. No feature changes. Code adjusted to React Native's stricter types (component refs, style props, tab icon colour); behaviour is unchanged. `npm audit`: high advisories 3 → 0 (the `decode-uri-component` one in expo-router is gone), 11 moderate remain (3 in shipped code). The `overrides` entry for expo-router is removed (no longer needed). `react-test-renderer` is now a direct dev dependency (the new `jest-expo` no longer brings it). Web export (used only by the E2E suite): `app/+html.tsx` now renders the scripts and styles Expo Router 58 passes to it — without that the exported pages had no JS bundle; two E2E specs were adjusted because inactive tabs now stay mounted under an `inert` wrapper.
 
 ### Fixed
 
+- **Word Guess:** a correct letter in the right place is green, as the rules say (it used the blue or pink accent colour of the theme).
+- **Runway Landing:** the target zone is green, as the rules say.
+- **Onboarding on web:** swiping between steps updates the progress and the button.
+- **Web version:** the theme chosen in Settings (and the system dark mode) is applied; it was always light.
 - **Web version:** Relax sounds play (they were switched off on web) and the header buttons no longer touch the right edge.
 - **UI check of every screen and game** (four sizes, light / dark / crazy, four languages):
   - Accent colour is readable as text: the light theme uses a darker blue and the crazy theme a brighter pink with dark button text (WCAG AA on every surface, now enforced by a test).

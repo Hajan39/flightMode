@@ -327,7 +327,11 @@ export default function ConverterScreen() {
               <Text style={[styles.label, { color: theme.mutedText }]}>
                 {t("converterFrom")}
               </Text>
-              <CurrencyPicker onSelect={selectFrom} selected={from} />
+              <CurrencyPicker
+                label={t("converterFrom")}
+                onSelect={selectFrom}
+                selected={from}
+              />
             </>
           ) : null}
 
@@ -351,7 +355,11 @@ export default function ConverterScreen() {
               <Text style={[styles.label, { color: theme.mutedText }]}>
                 {t("converterTo")}
               </Text>
-              <CurrencyPicker onSelect={selectTo} selected={to} />
+              <CurrencyPicker
+                label={t("converterTo")}
+                onSelect={selectTo}
+                selected={to}
+              />
             </>
           ) : null}
 

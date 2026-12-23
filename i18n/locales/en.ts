@@ -706,14 +706,11 @@ export const en = {
   exploreToolsHint: "Search, filter, and sort to match your current focus.",
   // Onboarding
   onboardingLanguageTitle: "Choose Your Language",
-  onboardingLanguageSubtitle: "Select the language you'd like to use",
   onboardingTitle1: "Welcome Aboard",
   onboardingSubtitle1: "Your in-flight companion for play, reading, and calm.",
   onboardingTitle2: "Offline, Ready",
   onboardingSubtitle2:
     "Games, breathing, and articles stay available without internet.",
-  onboardingTitle3: "Smart Recommendations",
-  onboardingSubtitle3: "Set flight time to get better next-step suggestions.",
   onboardingSkip: "Skip",
   onboardingNext: "Next",
   onboardingGetStarted: "Get Started",
@@ -1510,7 +1507,7 @@ export const en = {
   converterRatesLive: "Live rates · updated {{date}}",
   converterRatesRefresh: "Update rates now",
   converterRatesUpdating: "Updating…",
-  converterAllCurrencies: "All currencies",
+  selectSearch: "Search…",
   converterSearchCurrency: "Search code or name…",
   notifJetlagSleepTitle: "Time to rest 😴",
   notifJetlagSleepBody:

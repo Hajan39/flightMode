@@ -36,7 +36,7 @@ test.describe("onboarding", () => {
 
     const getStarted = page.getByText("Get Started", { exact: true });
     const next = page.getByText("Next", { exact: true });
-    // Six pages (language, welcome, offline, prefs, currency, recommendations).
+    // Four pages (welcome + language, offline, prefs, currency).
     for (let step = 0; step < 10; step += 1) {
       if (await getStarted.isVisible()) {
         break;
@@ -48,5 +48,23 @@ test.describe("onboarding", () => {
 
     await page.reload();
     await expectHome(page);
+  });
+
+  test("home currency is picked from a searchable list", async ({ page }) => {
+    await page.goto("/");
+    const next = page.getByText("Next", { exact: true });
+    for (let step = 0; step < 3; step += 1) {
+      await next.click();
+    }
+    await page.getByRole("button", { name: /^Home currency: / }).click();
+    await page.getByPlaceholder(/code or name/).fill("koruna");
+    await page.getByRole("button", { name: /CZK/ }).click();
+    await expect(
+      page.getByRole("button", { name: /^Home currency: Czech/ })
+    ).toBeVisible();
+    await page.getByText("Get Started", { exact: true }).click();
+    await expectHome(page);
+    const settings = await readStoreState(page, "settings");
+    expect(settings?.homeCurrency).toBe("CZK");
   });
 });

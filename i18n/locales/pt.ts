@@ -674,14 +674,11 @@
   exploreNoResults: "Nenhum artigo encontrado",
   // Onboarding
   onboardingLanguageTitle: "Escolha o idioma",
-  onboardingLanguageSubtitle: "Selecione o idioma que deseja usar",
   onboardingTitle1: "Boas-vindas a bordo",
   onboardingSubtitle1: "Seu companheiro de voo para jogos, relaxamento e mais",
   onboardingTitle2: "Entretenimento offline",
   onboardingSubtitle2:
     "Jogos, exercícios de respiração, artigos — tudo sem internet",
-  onboardingTitle3: "Recomendações inteligentes",
-  onboardingSubtitle3: "Defina a duração do voo para sugestões personalizadas",
   onboardingSkip: "Pular",
   onboardingNext: "Próximo",
   onboardingGetStarted: "Começar",
@@ -1516,7 +1513,7 @@
   converterRatesLive: "Taxas atualizadas · {{date}}",
   converterRatesRefresh: "Atualizar taxas agora",
   converterRatesUpdating: "Atualizando…",
-  converterAllCurrencies: "Todas as moedas",
+  selectSearch: "Buscar…",
   converterSearchCurrency: "Buscar código ou nome…",
   notifJetlagSleepTitle: "Hora de descansar 😴",
   notifJetlagSleepBody:

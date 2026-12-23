@@ -322,8 +322,8 @@ export default function RunwayLandingGame() {
                 style={[
                   styles.targetZone,
                   {
-                    backgroundColor: theme.accentSoft,
-                    borderColor: theme.tint,
+                    backgroundColor: theme.successSurface,
+                    borderColor: theme.success,
                     left: targetLeft,
                     width: targetWidth,
                   },

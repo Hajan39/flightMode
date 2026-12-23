@@ -670,15 +670,10 @@
   exploreNoResults: "Nie znaleziono artykułów",
   // Onboarding
   onboardingLanguageTitle: "Wybierz język",
-  onboardingLanguageSubtitle:
-    "Wybierz język, w którym chcesz korzystać z aplikacji",
   onboardingTitle1: "Witaj na pokładzie",
   onboardingSubtitle1: "Twój towarzysz lotu — gry, relaks i więcej",
   onboardingTitle2: "Rozrywka offline",
   onboardingSubtitle2: "Gry, ćwiczenia oddechowe, artykuły — bez internetu",
-  onboardingTitle3: "Inteligentne rekomendacje",
-  onboardingSubtitle3:
-    "Ustaw czas lotu, aby otrzymać spersonalizowane sugestie",
   onboardingSkip: "Pomiń",
   onboardingNext: "Dalej",
   onboardingGetStarted: "Zaczynamy",
@@ -1501,7 +1496,7 @@
   converterRatesLive: "Aktualne kursy · zaktualizowano {{date}}",
   converterRatesRefresh: "Zaktualizuj kursy teraz",
   converterRatesUpdating: "Aktualizuję…",
-  converterAllCurrencies: "Wszystkie waluty",
+  selectSearch: "Szukaj…",
   converterSearchCurrency: "Szukaj kodu lub nazwy…",
   notifJetlagSleepTitle: "Czas na odpoczynek 😴",
   notifJetlagSleepBody:

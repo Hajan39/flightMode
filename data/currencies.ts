@@ -110,7 +110,7 @@ export const currenciesByCode: Record<string, Currency> = Object.fromEntries(
   currencies.map((c) => [c.code, c])
 );
 
-/** Codes offered as quick chips before the traveller searches the full list. */
+/** Codes listed first in the currency picker. */
 export const POPULAR_CURRENCIES = [
   "USD",
   "EUR",
