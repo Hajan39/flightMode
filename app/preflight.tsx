@@ -12,6 +12,7 @@ import Colors from "@/constants/Colors";
 import { gameRegistry } from "@/data/games";
 import { getBundledWorldQuestions } from "@/data/worldQuiz";
 import { useContentItems } from "@/hooks/useContentItems";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   getChecklistProgress,
@@ -287,7 +288,7 @@ function OptionalDownloads({
   if (busy) {
     buttonLabel = t("preflightRefreshing");
   } else if (!allowed) {
-    buttonLabel = t("preflightRefreshBlocked");
+    buttonLabel = t("a11yOpenSettings");
   } else if (all.includes("failed")) {
     buttonLabel = t("preflightRefreshFailed");
   }
@@ -396,7 +397,7 @@ function OptionalDownloads({
         >
           <Ionicons
             color={theme.onTint}
-            name="cloud-download-outline"
+            name={allowed ? "cloud-download-outline" : "settings-outline"}
             size={18}
           />
           <Text style={[styles.refreshText, { color: theme.onTint }]}>
@@ -409,6 +410,7 @@ function OptionalDownloads({
 }
 
 export default function PreflightScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -433,7 +435,7 @@ export default function PreflightScreen() {
       style={[styles.screen, { backgroundColor: theme.background }]}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, capStyle]}
         style={styles.screen}
       >
         <View

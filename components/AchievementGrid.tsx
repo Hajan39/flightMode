@@ -92,7 +92,7 @@ function AchievementBadge({
         {
           backgroundColor: unlocked ? theme.card : theme.background,
           borderColor: unlocked ? theme.tint : theme.border,
-          opacity: unlocked ? 1 : 0.4,
+          opacity: unlocked ? 1 : 0.65,
           width,
         },
       ]}
@@ -112,7 +112,7 @@ function AchievementBadge({
         {title}
       </Text>
       <Text
-        numberOfLines={2}
+        numberOfLines={3}
         style={[styles.badgeDesc, { color: theme.mutedText }]}
       >
         {description}

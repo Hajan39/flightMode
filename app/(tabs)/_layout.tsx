@@ -101,7 +101,7 @@ export default function TabLayout() {
                     <Text
                       maxFontSizeMultiplier={1.6}
                       style={{
-                        color: "#fff",
+                        color: theme.onTint,
                         fontSize: 10,
                         fontWeight: "700",
                       }}
@@ -125,6 +125,7 @@ export default function TabLayout() {
         headerShown: true,
         headerStyle: {
           backgroundColor: theme.headerBackground,
+          borderBottomColor: theme.border,
         },
         headerTintColor: theme.text,
         headerTitleStyle: {
@@ -135,6 +136,8 @@ export default function TabLayout() {
         },
         tabBarActiveTintColor: theme.tint,
         tabBarInactiveTintColor: theme.tabIconDefault,
+        // Keep the whole line box: the 49 dp bar otherwise clips g / y / j.
+        tabBarLabelStyle: { flexShrink: 0, lineHeight: 13 },
         tabBarStyle: {
           backgroundColor: theme.headerBackground,
           borderTopColor: theme.border,

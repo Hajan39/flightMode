@@ -59,7 +59,7 @@ export default function PlayerScoreStrip({
                 numberOfLines={1}
                 style={[
                   styles.name,
-                  { color: active ? p.color : theme.mutedText },
+                  { color: active ? theme.text : theme.mutedText },
                 ]}
               >
                 {p.name}

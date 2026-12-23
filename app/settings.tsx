@@ -22,6 +22,7 @@ import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { POPULAR_CURRENCIES } from "@/data/currencies";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAudioStore } from "@/store/useAudioStore";
 import { useRatesStore } from "@/store/useRatesStore";
@@ -68,6 +69,7 @@ const syncOptions: Array<{
 ];
 
 export default function SettingsScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t, language } = useTranslation();
@@ -136,7 +138,10 @@ export default function SettingsScreen() {
       edges={["bottom"]}
       style={[styles.safeArea, { backgroundColor: theme.background }]}
     >
-      <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[styles.content, capStyle]}
+        style={styles.scroll}
+      >
         <SettingsSection theme={theme} title={t("settingsAppPreferences")}>
           <SettingControlRow
             icon="language-outline"

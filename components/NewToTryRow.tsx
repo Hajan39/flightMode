@@ -5,6 +5,7 @@ import AnimatedPressable from "@/components/AnimatedPressable";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { Spacing } from "@/constants/Spacing";
 import { gameRegistry } from "@/data/games";
 import type { TranslationKey } from "@/i18n/translations";
 import { useDiscoveryStore } from "@/store/useDiscoveryStore";
@@ -89,5 +90,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     marginBottom: 10,
+    marginTop: Spacing["3xl"],
   },
 });

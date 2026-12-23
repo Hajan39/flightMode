@@ -1216,6 +1216,26 @@ export default function SkyDefenseGame() {
                 {storedBest}
               </Text>
             </RNView>
+            {/* Up here so it never covers the squares the towers go on. */}
+            {phase === "build" ? (
+              <Pressable
+                accessibilityLabel={t("skyDefenseStartWave", {
+                  wave: waveIdx + 1,
+                })}
+                accessibilityRole="button"
+                hitSlop={6}
+                onPress={launchWave}
+                style={[s.launchBtn, { backgroundColor: theme.tint }]}
+              >
+                <Text
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                  style={[s.launchBtnText, { color: theme.onTint }]}
+                >
+                  {t("skyDefenseStartWave", { wave: waveIdx + 1 })}
+                </Text>
+              </Pressable>
+            ) : null}
             <GameControls
               isPaused={paused}
               onPause={phase === "playing" ? () => setPaused(true) : undefined}
@@ -1289,7 +1309,7 @@ export default function SkyDefenseGame() {
                   ]}
                 >
                   <Text style={{ fontSize: 16 }}>{d.emoji}</Text>
-                  <Text style={[s.paletteCost, { color: d.color }]}>
+                  <Text style={[s.paletteCost, { color: theme.text }]}>
                     💰{d.cost}
                   </Text>
                 </Pressable>
@@ -1433,34 +1453,19 @@ export default function SkyDefenseGame() {
             </RNView>
           </Pressable>
 
-          {phase === "build" && (
-            <RNView pointerEvents="box-none" style={s.waveModalBackdrop}>
-              <RNView
+          {/* First build phase only; taps go through to the board. */}
+          {phase === "build" && waveIdx === 0 && towers.length === 0 ? (
+            <RNView pointerEvents="none" style={s.buildHint}>
+              <Text
                 style={[
-                  s.waveModalCard,
-                  { backgroundColor: theme.card, borderColor: theme.border },
+                  s.buildHintText,
+                  { backgroundColor: theme.card, color: theme.text },
                 ]}
               >
-                <Text style={[s.waveModalTitle, { color: theme.text }]}>
-                  {waveIdx === 0
-                    ? t("skyDefenseBuildHint")
-                    : t("skyDefenseWaveCleared", { wave: waveIdx })}
-                </Text>
-                <Pressable
-                  accessibilityLabel={t("skyDefenseStartWave", {
-                    wave: waveIdx + 1,
-                  })}
-                  accessibilityRole="button"
-                  onPress={launchWave}
-                  style={[s.waveModalBtn, { backgroundColor: theme.tint }]}
-                >
-                  <Text style={[s.mainBtnText, { color: theme.onTint }]}>
-                    {t("skyDefenseStartWave", { wave: waveIdx + 1 })}
-                  </Text>
-                </Pressable>
-              </RNView>
+                {t("skyDefenseBuildHint")}
+              </Text>
             </RNView>
-          )}
+          ) : null}
         </A11yOverlayContent>
 
         <GamePauseOverlay
@@ -1550,6 +1555,23 @@ const s = StyleSheet.create({
     top: 0,
     transformOrigin: "left top",
     width: BOARD_W,
+  },
+
+  buildHint: {
+    alignItems: "center",
+    bottom: 16,
+    left: 24,
+    position: "absolute",
+    right: 24,
+  },
+  buildHintText: {
+    borderRadius: 10,
+    fontSize: 13,
+    fontWeight: "700",
+    overflow: "hidden",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    textAlign: "center",
   },
   confirmActions: {
     flexDirection: "row",
@@ -1644,6 +1666,14 @@ const s = StyleSheet.create({
     paddingVertical: 2,
   },
   hudText: { fontSize: 13, fontWeight: "700" },
+  launchBtn: {
+    borderRadius: 10,
+    flexShrink: 1,
+    marginHorizontal: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  launchBtnText: { fontSize: 14, fontWeight: "800" },
   mainBtn: {
     borderRadius: 12,
     marginTop: 16,
@@ -1687,35 +1717,4 @@ const s = StyleSheet.create({
   towerInfo: { gap: 4, marginBottom: 8 },
   towerInfoRow: { alignItems: "center", flexDirection: "row", gap: 8 },
   towerInfoText: { fontSize: 12 },
-
-  waveModalBackdrop: {
-    alignItems: "center",
-    bottom: 16,
-    justifyContent: "flex-end",
-    left: 0,
-    paddingHorizontal: 24,
-    position: "absolute",
-    right: 0,
-    top: 0,
-  },
-  waveModalBtn: {
-    borderRadius: 10,
-    marginTop: 2,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-  },
-  waveModalCard: {
-    alignItems: "center",
-    borderRadius: 14,
-    borderWidth: 1,
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    width: Math.min(BOARD_W - 24, 320),
-  },
-  waveModalTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    textAlign: "center",
-  },
 });

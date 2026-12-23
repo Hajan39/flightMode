@@ -18,6 +18,7 @@ import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { getCurrency } from "@/data/currencies";
 import { useHaptic } from "@/hooks/useHaptic";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAchievementStore } from "@/store/useAchievementStore";
 import { canSyncOnNetwork, useNetworkStore } from "@/store/useNetworkStore";
@@ -82,6 +83,7 @@ function RatesNotice() {
 }
 
 export default function ConverterScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -230,7 +232,7 @@ export default function ConverterScreen() {
       style={[styles.screen, { backgroundColor: theme.background }]}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, capStyle]}
         keyboardShouldPersistTaps="handled"
         style={styles.screen}
       >
@@ -435,6 +437,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: FontSize["2xl"],
     fontWeight: FontWeight.bold,
+    minWidth: 0,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
   },

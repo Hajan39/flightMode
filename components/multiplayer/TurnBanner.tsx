@@ -40,7 +40,7 @@ export default function TurnBanner({ player, label, right, compact }: Props) {
       <RNView style={[styles.bar, { backgroundColor: player.color }]} />
       <RNView style={[styles.dot, { backgroundColor: player.color }]} />
       <Text
-        numberOfLines={1}
+        numberOfLines={2}
         style={[
           styles.text,
           compact && styles.textCompact,
@@ -61,6 +61,10 @@ const styles = StyleSheet.create({
     borderRadius: Radius.card,
     borderWidth: 1,
     flexDirection: "row",
+    // Always sits in a row next to the controls: take the free space, never
+    // push them off a narrow screen.
+    flexGrow: 1,
+    flexShrink: 1,
     gap: Spacing.sm,
     overflow: "hidden",
     paddingHorizontal: Spacing.md,

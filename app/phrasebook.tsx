@@ -17,11 +17,13 @@ import {
   phraseMeaningKeys,
 } from "@/data/phrases";
 import { useHaptic } from "@/hooks/useHaptic";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAchievementStore } from "@/store/useAchievementStore";
 import { captureAnalyticsEvent, normalizeRouteSource } from "@/utils/analytics";
 
 export default function PhrasebookScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
@@ -75,7 +77,7 @@ export default function PhrasebookScreen() {
         horizontal
         ref={chipScrollRef}
         showsHorizontalScrollIndicator={false}
-        style={styles.chipScroll}
+        style={[styles.chipScroll, capStyle]}
       >
         {phraseLanguageList.map((item) => {
           const isActive = item.code === active;
@@ -121,7 +123,7 @@ export default function PhrasebookScreen() {
       </ScrollView>
 
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, capStyle]}
         showsVerticalScrollIndicator={false}
         style={styles.screen}
       >

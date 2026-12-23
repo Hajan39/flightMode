@@ -26,6 +26,7 @@ import {
   getDestinationCity,
 } from "@/data/destinations";
 import { useFlightLookup } from "@/hooks/useFlightLookup";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAchievementStore } from "@/store/useAchievementStore";
 import { useChecklistStore } from "@/store/useChecklistStore";
@@ -186,6 +187,7 @@ function Stepper({
 
 export default function FlightEditScreen() {
   const router = useRouter();
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -454,7 +456,10 @@ export default function FlightEditScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={Platform.OS === "ios" ? 96 : 24}
       // Edge-to-edge: keep the CTA above the system navigation bar.
-      style={[styles.keyboardContainer, { paddingBottom: insets.bottom }]}
+      style={[
+        styles.keyboardContainer,
+        { backgroundColor: theme.background, paddingBottom: insets.bottom },
+      ]}
     >
       <Stack.Screen
         options={{
@@ -462,7 +467,7 @@ export default function FlightEditScreen() {
         }}
       />
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, capStyle]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.container}>

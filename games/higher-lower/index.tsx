@@ -181,12 +181,22 @@ export default function HigherLowerGame() {
 
   const getButtonColor = (flash: ButtonFlash, activeColor: string): string => {
     if (flash === "correct") {
-      return theme.successBorder;
+      return theme.success;
     }
     if (flash === "wrong") {
       return theme.danger;
     }
     return activeColor;
+  };
+
+  const getButtonInk = (flash: ButtonFlash, activeInk: string): string => {
+    if (flash === "correct") {
+      return theme.onSuccess;
+    }
+    if (flash === "wrong") {
+      return theme.onDanger;
+    }
+    return activeInk;
   };
 
   return (
@@ -273,9 +283,9 @@ export default function HigherLowerGame() {
                 {
                   backgroundColor: getButtonColor(
                     higherFlash,
-                    isPlaying ? theme.successBorder : theme.elevated
+                    isPlaying ? theme.success : theme.elevated
                   ),
-                  borderColor: isPlaying ? theme.successBorder : theme.border,
+                  borderColor: isPlaying ? theme.success : theme.border,
                   opacity: phase === "feedback" ? 0.85 : 1,
                 },
               ]}
@@ -283,7 +293,11 @@ export default function HigherLowerGame() {
               <Text
                 style={[
                   styles.guessButtonText,
-                  { color: isPlaying ? theme.onTint : theme.mutedText },
+                  {
+                    color: isPlaying
+                      ? getButtonInk(higherFlash, theme.onSuccess)
+                      : theme.mutedText,
+                  },
                 ]}
               >
                 {t("hlHigher")}
@@ -310,7 +324,11 @@ export default function HigherLowerGame() {
               <Text
                 style={[
                   styles.guessButtonText,
-                  { color: isPlaying ? theme.onTint : theme.mutedText },
+                  {
+                    color: isPlaying
+                      ? getButtonInk(lowerFlash, theme.onTint)
+                      : theme.mutedText,
+                  },
                 ]}
               >
                 {t("hlLower")}

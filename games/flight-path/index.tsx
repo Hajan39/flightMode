@@ -1376,6 +1376,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 8,
+    marginTop: 4,
     width: "100%",
   },
 

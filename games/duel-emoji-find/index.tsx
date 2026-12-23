@@ -389,7 +389,7 @@ export default function DuelEmojiFindGame() {
                     {phase === "playing" ? target : "❔"}
                   </Text>
                 </RNView>
-                <Text style={[styles.turnScore, { color: current.color }]}>
+                <Text style={[styles.turnScore, { color: theme.text }]}>
                   +{turnScore}
                 </Text>
               </RNView>

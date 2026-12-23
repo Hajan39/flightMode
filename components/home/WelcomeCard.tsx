@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     gap: 8,
     marginBottom: 6,
+    marginTop: Spacing.lg,
     padding: Spacing.xl,
     ...Shadow.card,
   },

@@ -22,9 +22,11 @@ import {
 } from "@/data/destinations";
 import { getPhraseLanguage } from "@/data/phrases";
 import { useContentItems } from "@/hooks/useContentItems";
+import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function DestinationsScreen() {
+  const { capStyle } = useTabletLayout();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { language, t } = useTranslation();
@@ -72,7 +74,7 @@ export default function DestinationsScreen() {
       style={[styles.safe, { backgroundColor: theme.background }]}
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, capStyle]}
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
@@ -340,7 +342,12 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
     fontWeight: FontWeight.semibold,
   },
-  guideBtn: { flex: 0, marginTop: Spacing.md },
+  guideBtn: {
+    flexBasis: "auto",
+    flexGrow: 0,
+    flexShrink: 0,
+    marginTop: Spacing.md,
+  },
   headerText: { flex: 1 },
   safe: { flex: 1 },
   scroll: { flex: 1 },

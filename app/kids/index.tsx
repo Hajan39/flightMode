@@ -110,6 +110,7 @@ export default function KidsHomeScreen() {
                 {game.emoji}
               </Text>
               <Text
+                adjustsFontSizeToFit
                 numberOfLines={1}
                 style={[styles.tileLabel, { color: theme.kidsOnTile }]}
               >
