@@ -6,8 +6,9 @@ import type { TranslationKey } from "@/i18n/translations";
 import { shouldStopForSleepTimer } from "@/utils/sleepTimer";
 
 // 1 s status updates are plenty for the sleep-timer deadline check below.
+// Null only while the web export renders pages in Node (no Audio element there).
 const globalPlayer =
-  Platform.OS === "web"
+  Platform.OS === "web" && typeof window === "undefined"
     ? null
     : createAudioPlayer(null, { updateInterval: 1000 });
 let sleepTimerRef: ReturnType<typeof setTimeout> | null = null;

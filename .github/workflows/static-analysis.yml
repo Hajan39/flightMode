@@ -44,6 +44,7 @@ jobs:
               - node_modules
               - dist-e2e
               - content
+              - docs/app
               - docs/img
 
       - name: Analyze

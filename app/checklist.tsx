@@ -124,6 +124,8 @@ export default function ChecklistScreen() {
               accessibilityRole="button"
               hitSlop={10}
               onPress={confirmReset}
+              // The web header has no padding at its right edge.
+              style={Platform.OS === "web" && { marginRight: 16 }}
             >
               <Ionicons color={theme.tint} name="refresh-outline" size={22} />
             </Pressable>

@@ -61,3 +61,6 @@ playwright-report/
 google-services.json
 GoogleService-Info.plist
 *service-account*.json
+
+# the published web app keeps its icon fonts under assets/node_modules
+!/docs/app/assets/node_modules/

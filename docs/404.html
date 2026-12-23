@@ -6,6 +6,14 @@
     <title>Page not found – FlightMode</title>
     <meta name="robots" content="noindex">
     <!-- GitHub Pages serves this file for any missing path, at any depth, so links here are root-relative to the project page. -->
+    <script>
+    "use strict";
+    // Deep links into the web app have no file of their own until its service
+    // worker is active, so start the app instead of showing this page.
+    if (location.pathname.startsWith("/flightMode/app/")) {
+      location.replace("/flightMode/app/");
+    }
+    </script>
     <link rel="icon" type="image/png" href="/flightMode/favicon.png">
     <link rel="stylesheet" href="/flightMode/style.css">
   </head>

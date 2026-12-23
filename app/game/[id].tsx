@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo } from "react";
-import { StyleSheet, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import GameRules from "@/components/GameRules";
@@ -36,7 +36,18 @@ export default function GameScreen() {
   const headerOptions = game
     ? {
         headerRight: () => (
-          <GameRules inline rulesKey={game.rulesKey} titleKey={game.titleKey} />
+          // The web header has no padding at its right edge.
+          <View
+            darkColor="transparent"
+            lightColor="transparent"
+            style={Platform.OS === "web" && { marginRight: 12 }}
+          >
+            <GameRules
+              inline
+              rulesKey={game.rulesKey}
+              titleKey={game.titleKey}
+            />
+          </View>
         ),
         title: t(game.titleKey),
       }

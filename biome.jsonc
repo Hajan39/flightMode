@@ -5,6 +5,10 @@
     "ultracite/biome/react",
     "ultracite/biome/jest"
   ],
+  "files": {
+    // Generated web app build (scripts/build-web-app.mjs), never hand-edited.
+    "includes": ["!docs/app"]
+  },
   "linter": {
     "rules": {
       "performance": {
