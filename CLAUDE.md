@@ -168,6 +168,10 @@ Multiplayer (pass-and-play / shared-screen) components in `components/multiplaye
 
 **Timer rule:** timed games must derive elapsed time from `Date.now()` wall-clock deadlines, not chained JS `setTimeout` ticks — fast taps can inflate tick-based timers.
 
+## Web app (iPhone without the App Store)
+
+`docs/app/` is an installable, fully offline web build served by GitHub Pages at `https://hajan39.github.io/flightMode/app/` (Safari → Share → Add to Home Screen; `noindex`, no analytics). **Generated — never hand-edit:** run `node scripts/build-web-app.mjs`, commit, merge to `main`. It is not rebuilt automatically, so re-run it when web users should get the newest version. The script sets `experiments.baseUrl` in `app.json` only during the export (a committed `app.json` change would start a native build) and adds `scripts/web-app/` files: `sw.js` (precaches everything, resolves routes, answers Range requests — Safari audio needs them), `pwa.js` (install hint / offline-ready message), manifest and icons. Updates install in the background and apply after the app is closed. No haptics or purchases; `tilt-balance` needs an iOS motion permission the app does not request on web.
+
 ## E2E (Playwright, web export)
 
 `e2e/` drives the Expo **web** build in Chromium (`@playwright/test`, pinned to match the CI/sandbox browsers). `e2e/playwright.config.ts` webServer runs `expo export --platform web --output-dir dist-e2e` and serves it with `e2e/serve.mjs` (file → `.html` → `dir/index.html` → dynamic `[id].html` sibling → SPA fallback). Projects: `phone` 390×844 and `tablet` 820×1180; CI retries 1, trace on first retry. Workflow `.github/workflows/e2e.yml` (PRs + main) uploads `playwright-report/` on failure.

@@ -133,6 +133,10 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 4. Changelog
 
+## 2026-12-23
+
+- **webova aplikace pro iPhone** (bez App Store): `node scripts/build-web-app.mjs` vytvori `docs/app/` (GitHub Pages, `/flightMode/app/`), service worker ulozi celou aplikaci (~20 MB) pro offline; na webu nove hraji zvuky v Relaxu. Overeno v Chromiu s vypnutym serverem (vsechny obrazovky a 47 her, zvuk), neovereno na skutecnem iPhonu. Build se neaktualizuje automaticky.
+
 ## 2026-12-22
 
 - Kontrola UI vsech obrazovek a her (360x640, 390x844, 820x1180, 1280x800; svetly/tmavy/crazy; de/cs/pl/en): akcentni barva `tint` ve svetlem (#1d72b0) a crazy (#ff5cc0, `onTint` tmavy) motivu splnuje AA i jako text (hlida `themeContrast.test.ts`); tlacitka uz nepretekaji mimo obraz (TurnBanner, Nonogram); Sky Defense spousti vlnu tlacitkem v hornim radku; obrazovky ve stacku maji na tabletu sloupec 640 dp (`useTabletLayout`).

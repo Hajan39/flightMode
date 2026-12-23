@@ -90,7 +90,7 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
   - overit na zarizeni: Split Duel ve dvou (Android + iOS), Sky Defense zmensena plocha (bunky 30 dp na 360x640), hra Stiny na iOS (`filter: brightness(0)` pravdepodobne kresli cerny obdelnik), klavesnice prekryvajici obsah v checklistu / prevodniku (edge-to-edge)
   - hry: Sky Defense — karta „Spustit vlnu" prekryva spodni radky plochy ve fazi stavby; Flight Path — kolize pri spawnu ve stejnem rohu; cross-air-radar — tazeni pouziva `locationX/Y`; MatchResult „Tvuj rekord" v jine skale (duel-dice, air-radar, liars-dice); barvy hracu jako text ve svetlem motivu; stack-sort a memory kontrast; sky-match hvezda + specialni dlazdice; solitaire/mahjong — odchod sipkou zpet se nepocita jako prohra (serie vyher); Simon Says a Category Blitz bez auto-pauzy; „?" pravidla nepozastavi hru; texty pravidel (sky-defense radar, flight-path barvy, cabin-call, ATC); anglicke retezce ve sky-defense / flight-path / stack-sort a11y
   - obrazovky: editace pristaleho letu prepise puvodni zaznam v pasu; start s detskym rezimem muze kratce ukazat Home pred hydrataci nastaveni; `zen-master` se pocita pri Startu; denni vyzva se po navratu z pozadi neobnovi; OTA dialog po zmene jazyka; Relax — pauza z notifikace; a11y role u LanguageDropdown / ThemeDropdown; fallback UTC offsety Marrakes / Vancouver
-  - z pruchodu v prohlizeci: toast s uspechem na 360x640 ~3 s prekryva tlacitka vysledku; tlacitko „?" nalepene na pravy okraj hlavicky
+  - z pruchodu v prohlizeci: toast s uspechem na 360x640 ~3 s prekryva tlacitka vysledku
   - pristupnost: Sudoku bunky, herni plochy tictactoe / connect4 / air-radar pro ctecku
 
 ### Next Implementation Slice: Game Quality
@@ -257,3 +257,4 @@ Kazdy navrh hodnotit pres:
 - nove navrhy a napady zapisovat sem jako "Proposed Improvements"
 - po schvaleni presunout do `P0/P1/P2`
 - po dokonceni odstranit z TODO a zaznamenat do `documents/app-status-and-changelog.md`
+- webova aplikace (`docs/app`): overit na skutecnem iPhonu (instalace, offline, zvuk se zamcenym displejem); povoleni pohyboveho senzoru na iOS webu pro hry na naklaneni; automaticky build pri vydani

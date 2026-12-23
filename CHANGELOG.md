@@ -9,6 +9,8 @@ and this project adheres to Semantic Versioning.
 
 ### Added
 
+- **Web app for iPhone:** an installable web version at `https://hajan39.github.io/flightMode/app/`. Added to the Home Screen it opens full screen, downloads itself once (about 20 MB) and then works without internet: all games, articles, travel tools and Relax sounds. No analytics, no haptics, no purchases.
+
 - **Flight readiness — optional downloads:** one button fetches everything optional before the flight (latest articles, extra quiz questions for your language, live exchange rates, article images) and a row for each shows what is really stored. "Everything is downloaded for your flight" appears only when all four are. The Online Sync setting (Wi-Fi only / off) is always respected.
 - **Flight status on Google:** when a saved flight has a valid flight number, the Home flight card shows a "Flight status on Google" button. It opens a Google search for that number in the browser, where Google shows its own live status card (gate, delay, arrival). This needs internet; the app calls no flight API and reads nothing from Google. Analytics records only that the link was opened and the flight phase, never the flight number. Translated into all 12 languages.
 - **FlightMode Plus expert packs:** new levels added after the existing ones in three logic games. Every level that was free stays free. **Runway Jam** gets 12 expert levels (19–30, 28–46 optimal moves). Each is harder than level 18 (27 moves), its optimum is proven by the BFS solver, and stars use the same rule as the other levels. **Sky Pixels** gets 10 travel pictures (16–25, 10×10 → 12×12): anchor, passport, beach umbrella, rolling suitcase, globe, control tower, map pin, Eiffel Tower, compass and train. Each one can be solved by line logic alone, which also proves it has only one solution. **Sun & Moon** gets 10 levels on a 10×10 grid (17–26, 74–83 cells to fill), each with exactly one solution. In the level picker these levels sit under a "Plus expert pack" heading with a small Plus badge. Without Plus, a lock replaces the stars, and tapping the level (or "Next level" after the last free one) opens the Plus screen. With Plus they play like any other level, and stars are saved per level. The Plus screen lists the new perk. New strings are translated into all 12 languages.
@@ -22,6 +24,7 @@ and this project adheres to Semantic Versioning.
 
 ### Fixed
 
+- **Web version:** Relax sounds play (they were switched off on web) and the header buttons no longer touch the right edge.
 - **UI check of every screen and game** (four sizes, light / dark / crazy, four languages):
   - Accent colour is readable as text: the light theme uses a darker blue and the crazy theme a brighter pink with dark button text (WCAG AA on every surface, now enforced by a test).
   - Nothing runs off narrow screens: the Restart button in pass-and-play games and the Hint button in Sky Pixels stay visible; long turn texts wrap.

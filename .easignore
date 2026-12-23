@@ -46,3 +46,6 @@ yarn-error.*
 .agents/
 .claude/
 .vscode/
+
+# web app build served by GitHub Pages
+/docs/app/
