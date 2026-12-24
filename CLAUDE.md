@@ -37,7 +37,7 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 
 **App version:** 1.9.0 (in `app.json`). Bundle IDs: `com.hajan39.flightmode` (iOS + Android).
 
-**Navigation:** Expo Router. Root stack in `app/_layout.tsx`. Main tabs in `app/(tabs)/`. Detail routes: `app/game/[id].tsx`, `app/content/[id].tsx`, `app/flight/edit.tsx`. Profile, settings, `app/preflight.tsx` (offline-readiness), `app/checklist.tsx` (travel checklist) and `app/converter.tsx` (currency/units) are modal stack screens; `app/destinations.tsx` (destination tips) and `app/phrasebook.tsx` are pushed card screens. Onboarding flow at `app/onboarding.tsx`.
+**Navigation:** Expo Router. Root stack in `app/_layout.tsx`. Main tabs in `app/(tabs)/`. Detail routes: `app/game/[id].tsx`, `app/content/[id].tsx`, `app/flight/edit.tsx`. Profile, settings, `app/preflight.tsx` (offline-readiness), `app/checklist.tsx` (travel checklist) and `app/converter.tsx` (currency/units) are modal stack screens; `app/destinations.tsx` (destination tips) and `app/phrasebook.tsx` are pushed card screens. Onboarding flow at `app/onboarding.tsx` (4 steps: welcome + language, offline, preferences, currency).
 
 **Home:** `app/(tabs)/index.tsx` is an orchestrator; every section lives in `components/home/*` (`HomeSection` wrapper + shared `homeStyles`, `FlightCard`, `LandedCard`, `GameCardRow`, `HomeCtaRow`, `DailyChallengeCard`, `WelcomeCard`, `StatsSnapshot`, `DestinationCard`, `TravelToolsRow`, `FeaturedArticles`). Section order depends on `useFlightPhase()` (`utils/flightPhase.ts`): `none | preflight | inflight | landed` — for 48 h after arrival Home leads with the destination, not the flight.
 
@@ -71,6 +71,7 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 - `constants/Colors.ts` — theme palettes: `light`, `dark`, `crazy` (text, background, tint, card, surface, elevated, border, mutedText, etc.)
 - `constants/Spacing.ts` — `Spacing` (xs–4xl) and `Radius` and `Shadow` presets
 - `tint` is used both as fill and as text, so every palette keeps it AA on all surfaces; text on it is always `onTint` (tested). Stacked screens spread `useTabletLayout().capStyle` on the scroll content (640 dp column on tablets).
+- `components/SelectField.tsx` — the picker for any list longer than a few options (field with the current choice + full-screen list, optional search). Do not add sideways-scrolling chip rows for choosing a value.
 - `constants/Typography.ts` — `FontSize`, `FontWeight`, `TextStyle` presets (statLabel, cardTitle, buttonPrimary, etc.)
 
 Theme modes: `system / light / dark / crazy` (free) + `midnight / sunset` (Plus). No NativeWind.

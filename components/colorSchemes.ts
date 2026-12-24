@@ -1,8 +1,4 @@
-/**
- * Platform-neutral scheme helpers, shared by `useColorScheme.ts` (native) and
- * `useColorScheme.web.ts` so both expose the same API — a helper that exists
- * in only one variant crashes the other platform at import time.
- */
+/** Scheme helpers without React or store imports, shared by `useColorScheme` and tests. */
 export type ResolvedScheme = "light" | "dark" | "crazy" | "midnight" | "sunset";
 
 /** Plus themes need the FlightMode Plus entitlement. */

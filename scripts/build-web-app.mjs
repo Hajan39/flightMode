@@ -80,7 +80,7 @@ for (const file of listFiles().filter((name) => name.endsWith(".html"))) {
   const html = readFileSync(path, "utf8");
   const next = html
     .replace("</head>", () => HEAD)
-    .replace("shrink-to-fit=no", "viewport-fit=cover");
+    .replace("shrink-to-fit=no", "maximum-scale=1, viewport-fit=cover");
   if (!(next.includes("pwa.js") && next.includes("viewport-fit=cover"))) {
     throw new Error(`Unexpected page markup in ${file}`);
   }

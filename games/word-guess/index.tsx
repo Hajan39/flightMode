@@ -262,7 +262,7 @@ export default function WordGuessGame() {
     }
     switch (state) {
       case "correct":
-        return theme.tint;
+        return theme.success;
       case "present":
         return theme.warning;
       case "absent":
@@ -278,7 +278,7 @@ export default function WordGuessGame() {
     }
     switch (state) {
       case "correct":
-        return theme.onTint;
+        return theme.onSuccess;
       case "present":
         return theme.onWarning;
       case "absent":
@@ -303,7 +303,7 @@ export default function WordGuessGame() {
     const state = keyboardState[key];
     switch (state) {
       case "correct":
-        return theme.tint;
+        return theme.success;
       case "present":
         return theme.warning;
       case "absent":
@@ -317,7 +317,7 @@ export default function WordGuessGame() {
     const state = keyboardState[key];
     switch (state) {
       case "correct":
-        return theme.onTint;
+        return theme.onSuccess;
       case "present":
         return theme.onWarning;
       case "absent":

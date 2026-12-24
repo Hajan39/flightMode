@@ -650,13 +650,10 @@
   exploreNoResults: "未找到文章",
   // Onboarding
   onboardingLanguageTitle: "选择语言",
-  onboardingLanguageSubtitle: "选择您想使用的语言",
   onboardingTitle1: "欢迎登机",
   onboardingSubtitle1: "您的机上伴侣 — 游戏、放松等",
   onboardingTitle2: "离线娱乐",
   onboardingSubtitle2: "游戏、呼吸练习、文章 — 全部无需网络",
-  onboardingTitle3: "智能推荐",
-  onboardingSubtitle3: "设置航班时长获取个性化建议",
   onboardingSkip: "跳过",
   onboardingNext: "下一步",
   onboardingGetStarted: "开始",
@@ -1440,7 +1437,7 @@
   converterRatesLive: "实时汇率 · 更新于 {{date}}",
   converterRatesRefresh: "立即更新汇率",
   converterRatesUpdating: "更新中…",
-  converterAllCurrencies: "全部货币",
+  selectSearch: "搜索…",
   converterSearchCurrency: "搜索代码或名称…",
   notifJetlagSleepTitle: "该休息了 😴",
   notifJetlagSleepBody:

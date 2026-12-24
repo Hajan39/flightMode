@@ -663,14 +663,10 @@
   exploreNoResults: "記事が見つかりません",
   // Onboarding
   onboardingLanguageTitle: "言語を選択",
-  onboardingLanguageSubtitle: "使用する言語を選択してください",
   onboardingTitle1: "ようこそ",
   onboardingSubtitle1: "ゲーム、リラックスなどの機内のお供",
   onboardingTitle2: "オフラインエンターテイメント",
   onboardingSubtitle2: "ゲーム、呼吸法、記事 — すべてネットなし",
-  onboardingTitle3: "スマートなおすすめ",
-  onboardingSubtitle3:
-    "フライト時間を設定してパーソナライズされた提案を受けよう",
   onboardingSkip: "スキップ",
   onboardingNext: "次へ",
   onboardingGetStarted: "始める",
@@ -1477,7 +1473,7 @@
   converterRatesLive: "最新レート · 更新 {{date}}",
   converterRatesRefresh: "レートを今更新",
   converterRatesUpdating: "更新中…",
-  converterAllCurrencies: "すべての通貨",
+  selectSearch: "検索…",
   converterSearchCurrency: "コードまたは名前で検索…",
   notifJetlagSleepTitle: "休む時間です 😴",
   notifJetlagSleepBody:

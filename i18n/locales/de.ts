@@ -693,14 +693,11 @@
   exploreNoResults: "Keine Artikel gefunden",
   // Onboarding
   onboardingLanguageTitle: "Sprache wählen",
-  onboardingLanguageSubtitle: "Wähle die Sprache, die du verwenden möchtest",
   onboardingTitle1: "Willkommen an Bord",
   onboardingSubtitle1:
     "Dein Begleiter an Bord für Spiele, Entspannung und mehr",
   onboardingTitle2: "Offline-Unterhaltung",
   onboardingSubtitle2: "Spiele, Atemübungen, Artikel — alles ohne Internet",
-  onboardingTitle3: "Smarte Empfehlungen",
-  onboardingSubtitle3: "Flugdauer einstellen für personalisierte Vorschläge",
   onboardingSkip: "Überspringen",
   onboardingNext: "Weiter",
   onboardingGetStarted: "Los geht's",
@@ -1544,7 +1541,7 @@
   converterRatesLive: "Aktuelle Kurse · aktualisiert {{date}}",
   converterRatesRefresh: "Kurse jetzt aktualisieren",
   converterRatesUpdating: "Aktualisiere…",
-  converterAllCurrencies: "Alle Währungen",
+  selectSearch: "Suchen…",
   converterSearchCurrency: "Code oder Name suchen…",
   notifJetlagSleepTitle: "Zeit zum Ausruhen 😴",
   notifJetlagSleepBody:

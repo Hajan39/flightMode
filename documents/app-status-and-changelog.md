@@ -135,6 +135,9 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 2026-12-23
 
+- **novy uvod** (4 kroky misto 6: vitej + jazyk, co funguje offline, co te bavi, domaci mena; prubeh nahore) a **jednotny vyber** `components/SelectField.tsx` (pole s aktualni volbou + cely seznam, hledani bez diakritiky) pro menu, jazyk, jazyk frazniku a destinaci letu misto posuvnych rad; nazvy men v jazyce aplikace jen na webu (`Intl.DisplayNames`, Hermes ho nema → anglicky)
+- Hadej slovo: spravne pismeno na spravnem miste je zelene (`success`), jak rikaji pravidla; drive barva motivu (`tint`).
+- Pristani na draze: cilova zona je zelena; web: motiv z Nastaveni i systemovy tmavy rezim funguji (`useColorScheme.web.ts` odstranen).
 - **webova aplikace pro iPhone** (bez App Store): `node scripts/build-web-app.mjs` vytvori `docs/app/` (GitHub Pages, `/flightMode/app/`), service worker ulozi celou aplikaci (~20 MB) pro offline; na webu nove hraji zvuky v Relaxu. Overeno v Chromiu s vypnutym serverem (vsechny obrazovky a 47 her, zvuk), neovereno na skutecnem iPhonu. Build se neaktualizuje automaticky.
 
 ## 2026-12-22

@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
-import { type ComponentRef, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import SelectField from "@/components/SelectField";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -16,7 +17,6 @@ import {
   phraseLanguageList,
   phraseMeaningKeys,
 } from "@/data/phrases";
-import { useHaptic } from "@/hooks/useHaptic";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAchievementStore } from "@/store/useAchievementStore";
@@ -27,7 +27,6 @@ export default function PhrasebookScreen() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
-  const haptic = useHaptic();
   const params = useLocalSearchParams<{
     lang?: string;
     source?: string;
@@ -41,11 +40,6 @@ export default function PhrasebookScreen() {
   const initial: PhraseLanguageCode = getPhraseLanguage(lang)?.code ?? "es";
   const [active, setActive] = useState<PhraseLanguageCode>(initial);
   const language = getPhraseLanguage(active) ?? phraseLanguageList[0];
-  const chipScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  // The opening language (often deep-linked, e.g. Japanese far down the
-  // list) is scrolled into view once its chip has been laid out.
-  const initialChipScrolledRef = useRef<boolean>(false);
-
   useEffect(() => {
     captureAnalyticsEvent("phrasebook_open", {
       language: initial,
@@ -62,7 +56,6 @@ export default function PhrasebookScreen() {
     if (code === active) {
       return;
     }
-    haptic.tap();
     setActive(code);
     captureAnalyticsEvent("phrasebook_language_changed", { language: code });
   };
@@ -72,55 +65,23 @@ export default function PhrasebookScreen() {
       edges={["bottom"]}
       style={[styles.screen, { backgroundColor: theme.background }]}
     >
-      <ScrollView
-        contentContainerStyle={styles.chipRow}
-        horizontal
-        ref={chipScrollRef}
-        showsHorizontalScrollIndicator={false}
-        style={[styles.chipScroll, capStyle]}
+      <View
+        darkColor="transparent"
+        lightColor="transparent"
+        style={[styles.picker, capStyle]}
       >
-        {phraseLanguageList.map((item) => {
-          const isActive = item.code === active;
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: isActive }}
-              key={item.code}
-              onLayout={
-                item.code === initial
-                  ? (event) => {
-                      if (initialChipScrolledRef.current) {
-                        return;
-                      }
-                      initialChipScrolledRef.current = true;
-                      chipScrollRef.current?.scrollTo({
-                        animated: false,
-                        x: Math.max(0, event.nativeEvent.layout.x - Spacing.lg),
-                      });
-                    }
-                  : undefined
-              }
-              onPress={() => selectLanguage(item.code)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: isActive ? theme.tint : theme.card,
-                  borderColor: isActive ? theme.tint : theme.border,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.chipText,
-                  { color: isActive ? theme.onTint : theme.text },
-                ]}
-              >
-                {item.nativeName}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        <SelectField
+          icon="language-outline"
+          items={phraseLanguageList.map((item) => ({
+            subtitle: item.nameEn,
+            title: item.nativeName,
+            value: item.code,
+          }))}
+          label={t("homePhrasebook")}
+          onSelect={(code) => selectLanguage(code as PhraseLanguageCode)}
+          selected={active}
+        />
+      </View>
 
       <ScrollView
         contentContainerStyle={[styles.container, capStyle]}
@@ -203,21 +164,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: Spacing.lg,
   },
-  chip: {
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-  },
-  chipRow: {
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
-  },
-  chipScroll: { flexGrow: 0 },
-  chipText: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
   container: { paddingBottom: Spacing["4xl"], paddingHorizontal: Spacing.lg },
   header: { gap: 2, marginBottom: Spacing.lg },
   headerSub: { fontSize: FontSize.sm },
@@ -240,6 +186,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
     lineHeight: 28,
   },
+  picker: { padding: Spacing.lg },
   roman: { fontSize: FontSize.sm, fontStyle: "italic" },
   row: { gap: 2, paddingVertical: Spacing.md },
   screen: { flex: 1 },

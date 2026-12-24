@@ -21,7 +21,6 @@ import ThemeDropdown from "@/components/ThemeDropdown";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
-import { POPULAR_CURRENCIES } from "@/data/currencies";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAudioStore } from "@/store/useAudioStore";
@@ -157,28 +156,17 @@ export default function SettingsScreen() {
           >
             <ThemeDropdown />
           </SettingControlRow>
-          <View
-            style={[
-              styles.currencyRow,
-              { backgroundColor: theme.card, borderColor: theme.border },
-            ]}
+          <SettingControlRow
+            icon="cash-outline"
+            label={t("settingsHomeCurrency")}
+            theme={theme}
           >
-            <View
-              darkColor="transparent"
-              lightColor="transparent"
-              style={styles.currencyLabelRow}
-            >
-              <Ionicons color={theme.tint} name="cash-outline" size={18} />
-              <Text style={[styles.currencyLabel, { color: theme.text }]}>
-                {t("settingsHomeCurrency")}
-              </Text>
-            </View>
             <CurrencyPicker
-              chipCodes={POPULAR_CURRENCIES}
+              label={t("settingsHomeCurrency")}
               onSelect={setHomeCurrency}
               selected={resolveHomeCurrency(homeCurrency, liveRates)}
             />
-          </View>
+          </SettingControlRow>
         </SettingsSection>
 
         <SettingsSection theme={theme} title={t("kidsModeTitle")}>
@@ -679,15 +667,6 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 24,
     paddingTop: 12,
-  },
-  currencyLabel: { fontSize: 15, fontWeight: "600" },
-  currencyLabelRow: { alignItems: "center", flexDirection: "row", gap: 10 },
-  currencyRow: {
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 10,
-    marginTop: 10,
-    padding: 14,
   },
   kidsRow: {
     alignItems: "center",

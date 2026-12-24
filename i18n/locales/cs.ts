@@ -692,13 +692,10 @@ export const cs = {
     "Hledej, filtruj a řaď podle toho, na co máš zrovna náladu.",
   // Onboarding
   onboardingLanguageTitle: "Vyber jazyk",
-  onboardingLanguageSubtitle: "Zvol jazyk, ve kterém chceš aplikaci používat",
   onboardingTitle1: "Vítej na palubě",
   onboardingSubtitle1: "Tvůj palubní parťák pro hraní, čtení a klid.",
   onboardingTitle2: "Offline a připraveno",
   onboardingSubtitle2: "Hry, dech i články fungují i bez internetu.",
-  onboardingTitle3: "Chytrá doporučení",
-  onboardingSubtitle3: "Nastav délku letu a získej přesnější doporučení.",
   onboardingSkip: "Přeskočit",
   onboardingNext: "Další",
   onboardingGetStarted: "Začít",
@@ -1503,7 +1500,7 @@ export const cs = {
   converterRatesLive: "Aktuální kurzy · aktualizováno {{date}}",
   converterRatesRefresh: "Aktualizovat kurzy",
   converterRatesUpdating: "Aktualizuji…",
-  converterAllCurrencies: "Všechny měny",
+  selectSearch: "Hledat…",
   converterSearchCurrency: "Hledat kód nebo název…",
   notifJetlagSleepTitle: "Čas na odpočinek 😴",
   notifJetlagSleepBody:

@@ -17,6 +17,7 @@ import {
   FlightLookupButton,
   FlightLookupStatusLine,
 } from "@/components/FlightLookupControls";
+import SelectField from "@/components/SelectField";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -24,6 +25,7 @@ import {
   destinations,
   getDestinationById,
   getDestinationCity,
+  getDestinationCountry,
 } from "@/data/destinations";
 import { useFlightLookup } from "@/hooks/useFlightLookup";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
@@ -57,6 +59,8 @@ function toDateInputValue(timestamp: number) {
   const date = new Date(timestamp);
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
+
+const NO_DESTINATION = "none";
 
 function toTimeInputValue(timestamp: number) {
   const date = new Date(timestamp);
@@ -528,67 +532,26 @@ export default function FlightEditScreen() {
             <Text style={[styles.fieldLabel, { color: theme.mutedText }]}>
               {t("flightDestinationLabel")}
             </Text>
-            <ScrollView
-              contentContainerStyle={styles.destRow}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: !destinationId }}
-                onPress={() => {
-                  markTouched("destination");
-                  setDestinationId(undefined);
-                }}
-                style={[
-                  styles.destChip,
-                  {
-                    backgroundColor: destinationId ? theme.card : theme.tint,
-                    borderColor: destinationId ? theme.border : theme.tint,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    { color: destinationId ? theme.text : theme.onTint },
-                  ]}
-                >
-                  {t("flightDestinationNone")}
-                </Text>
-              </Pressable>
-              {destinations.map((d) => {
-                const active = destinationId === d.id;
-                return (
-                  <Pressable
-                    accessibilityLabel={getDestinationCity(d, language)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    key={d.id}
-                    onPress={() => {
-                      markTouched("destination");
-                      setDestinationId(active ? undefined : d.id);
-                    }}
-                    style={[
-                      styles.destChip,
-                      {
-                        backgroundColor: active ? theme.tint : theme.card,
-                        borderColor: active ? theme.tint : theme.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        { color: active ? theme.onTint : theme.text },
-                      ]}
-                    >
-                      {d.emoji} {getDestinationCity(d, language)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+            <SelectField
+              icon="location-outline"
+              items={[
+                { title: t("flightDestinationNone"), value: NO_DESTINATION },
+                ...destinations.map((d) => ({
+                  keywords: `${d.city} ${d.country}`,
+                  leading: d.emoji,
+                  subtitle: getDestinationCountry(d, language),
+                  title: getDestinationCity(d, language),
+                  value: d.id,
+                })),
+              ]}
+              label={t("flightDestinationLabel")}
+              onSelect={(id) => {
+                markTouched("destination");
+                setDestinationId(id === NO_DESTINATION ? undefined : id);
+              }}
+              searchPlaceholder={t("selectSearch")}
+              selected={destinationId ?? NO_DESTINATION}
+            />
           </View>
 
           {/* Departure Date — quick chips + day stepper */}
@@ -878,15 +841,6 @@ const styles = StyleSheet.create({
     gap: 12,
     justifyContent: "center",
   },
-  destChip: {
-    borderRadius: 10,
-    borderWidth: 1,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  destRow: { gap: 8, paddingRight: 8 },
   // Duration
   durationGroup: { alignItems: "center", gap: 4 },
   durationUnit: {
