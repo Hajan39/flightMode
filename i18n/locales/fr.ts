@@ -1191,7 +1191,7 @@
   gameNonogramDescription:
     "Décode les indices numériques et révèle des images cachées.",
   rulesNonogram:
-    "Les nombres des lignes et colonnes indiquent les blocs consécutifs de cases remplies, dans l'ordre, avec au moins une case vide entre les blocs. Remplis des cases (ou marque les vides) pour révéler l'image cachée. Aucun hasard : chaque grille se résout par pure logique.",
+    "Les nombres des lignes et colonnes indiquent les blocs consécutifs de cases remplies, dans l'ordre, avec au moins une case vide entre les blocs. Remplis des cases (ou marque les vides) pour révéler l'image cachée. Aucun hasard : chaque grille se résout par pure logique. Touche à nouveau pour vider une case. Les nombres deviennent rouges quand la ligne ne peut plus être juste.",
   nonoMistakes: "Erreurs : {{count}}",
   nonoFill: "Remplir",
   nonoMark: "Marquer",

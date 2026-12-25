@@ -1171,7 +1171,7 @@ export const en = {
   gameNonogramName: "Sky Pixels",
   gameNonogramDescription: "Crack the number clues to reveal hidden pictures.",
   rulesNonogram:
-    "The numbers on each row and column describe the runs of filled squares, in order, with at least one gap between runs. Fill squares (or mark the empty ones) to reveal the hidden picture. No guessing needed: every puzzle can be solved by pure logic.",
+    "The numbers on each row and column describe the runs of filled squares, in order, with at least one gap between runs. Fill squares (or mark the empty ones) to reveal the hidden picture. No guessing needed: every puzzle can be solved by pure logic. Tap again to clear a square. Numbers turn red when a line can no longer work out.",
   nonoMistakes: "Mistakes: {{count}}",
   nonoFill: "Fill",
   nonoMark: "Mark",

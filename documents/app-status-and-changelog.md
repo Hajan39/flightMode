@@ -133,6 +133,10 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 4. Changelog
 
+## 2026-12-25
+
+- Sky Pixels (`nonogram`): tuknuti uz neprozrazuje reseni. Policko zustane tak, jak ho hrac vyplnil (druhe tuknuti ho vymaze); cisla radku/sloupce zcervenaji a chyba se pocita, az kdyz uz vyplnena policka nemohou cislum odpovidat (`isLineBroken`). Vyhra = presny obrazek. Napoveda opravi i spatne vyplnene policko. Webova verze v `docs/app` prestavena.
+
 ## 2026-12-23
 
 - **novy uvod** (4 kroky misto 6: vitej + jazyk, co funguje offline, co te bavi, domaci mena; prubeh nahore) a **jednotny vyber** `components/SelectField.tsx` (pole s aktualni volbou + cely seznam, hledani bez diakritiky) pro menu, jazyk, jazyk frazniku a destinaci letu misto posuvnych rad; nazvy men v jazyce aplikace jen na webu (`Intl.DisplayNames`, Hermes ho nema → anglicky)

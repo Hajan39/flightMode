@@ -26,6 +26,7 @@ and this project adheres to Semantic Versioning.
 
 ### Fixed
 
+- **Sky Pixels:** tapping a wrong square no longer turns it into an X, which gave the picture away. The square stays filled until you clear it, and the numbers of a row or column turn red only when they can no longer fit. That is what counts as a mistake now. A hint also takes back a wrong fill. Rules updated in all 12 languages.
 - **Word Guess:** a correct letter in the right place is green, as the rules say (it used the blue or pink accent colour of the theme).
 - **Runway Landing:** the target zone is green, as the rules say.
 - **Onboarding on web:** swiping between steps updates the progress and the button.

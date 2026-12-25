@@ -1165,7 +1165,7 @@ export const cs = {
   gameNonogramName: "Nebeské pixely",
   gameNonogramDescription: "Rozlušti číselné nápovědy a odhal skryté obrázky.",
   rulesNonogram:
-    "Čísla u řádků a sloupců udávají souvislé bloky vyplněných políček v pořadí – mezi bloky je vždy alespoň jedna mezera. Vyplňuj políčka (nebo označuj prázdná) a odhal skrytý obrázek. Bez hádání: každý obrázek jde vyřešit čistou logikou.",
+    "Čísla u řádků a sloupců udávají souvislé bloky vyplněných políček v pořadí – mezi bloky je vždy alespoň jedna mezera. Vyplňuj políčka (nebo označuj prázdná) a odhal skrytý obrázek. Bez hádání: každý obrázek jde vyřešit čistou logikou. Dalším ťuknutím políčko zase vymažeš. Zčervenají-li čísla, řada už takhle vyjít nemůže.",
   nonoMistakes: "Chyby: {{count}}",
   nonoFill: "Vyplnit",
   nonoMark: "Označit",

@@ -317,19 +317,51 @@ export function solveByLineLogic(clues: Clues, size: number): string[] | null {
 }
 
 /**
- * The first cell the player marked X although it belongs to the picture,
- * returned as the fill that corrects it; null when every X is right.
+ * The first cell the player got wrong (an X on the picture, or a fill outside
+ * it), returned as the state that corrects it; null when nothing is wrong.
  */
-export function findWrongMark(
+export function findWrongCell(
   solution: readonly string[],
   grid: CellState[][]
 ): ForcedCell | null {
   for (let r = 0; r < grid.length; r += 1) {
     for (let c = 0; c < grid[r].length; c += 1) {
-      if (grid[r][c] === EMPTY && solution[r][c] === "#") {
-        return { c, r, state: FILLED };
+      const right = solution[r][c] === "#" ? FILLED : EMPTY;
+      if (grid[r][c] !== UNKNOWN && grid[r][c] !== right) {
+        return { c, r, state: right };
       }
     }
   }
   return null;
+}
+
+/**
+ * Tap result: the cell takes the state of the active tool, and a second tap
+ * with the same tool clears it. It never looks at the solution.
+ */
+export function toggleCell(current: CellState, tool: CellState): CellState {
+  return current === tool ? UNKNOWN : tool;
+}
+
+/**
+ * True when the filled cells can no longer fit the clue. X marks are only the
+ * player's notes, so they are ignored.
+ */
+export function isLineBroken(clue: number[], cells: CellState[]): boolean {
+  return (
+    solveLine(
+      clue,
+      cells.map((cell) => (cell === FILLED ? FILLED : UNKNOWN))
+    ) === null
+  );
+}
+
+/** True when exactly the cells of the picture are filled. */
+export function isPictureSolved(
+  solution: readonly string[],
+  grid: CellState[][]
+): boolean {
+  return grid.every((row, r) =>
+    row.every((cell, c) => (cell === FILLED) === (solution[r][c] === "#"))
+  );
 }

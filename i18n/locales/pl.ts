@@ -1162,7 +1162,7 @@
   gameNonogramDescription:
     "Rozszyfruj liczbowe wskazówki i odkryj ukryte obrazki.",
   rulesNonogram:
-    "Liczby przy wierszach i kolumnach opisują kolejne bloki zamalowanych pól — między blokami jest co najmniej jedna przerwa. Zamalowuj pola (lub oznaczaj puste), aby odkryć ukryty obrazek. Bez zgadywania: każdą łamigłówkę da się rozwiązać czystą logiką.",
+    "Liczby przy wierszach i kolumnach opisują kolejne bloki zamalowanych pól — między blokami jest co najmniej jedna przerwa. Zamalowuj pola (lub oznaczaj puste), aby odkryć ukryty obrazek. Bez zgadywania: każdą łamigłówkę da się rozwiązać czystą logiką. Dotknij ponownie, aby wyczyścić pole. Czerwone liczby oznaczają, że linia nie może się już zgadzać.",
   nonoMistakes: "Błędy: {{count}}",
   nonoFill: "Maluj",
   nonoMark: "Oznacz",
