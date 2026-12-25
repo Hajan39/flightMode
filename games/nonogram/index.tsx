@@ -35,13 +35,15 @@ const EMPTY_LEVEL_STARS: Record<string, number> = {};
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import {
   type CellState,
-  countFilledCells,
   deriveClues,
   EMPTY,
   FILLED,
   findForcedCell,
-  findWrongMark,
+  findWrongCell,
+  isLineBroken,
   isLineSatisfied,
+  isPictureSolved,
+  toggleCell,
   UNKNOWN,
 } from "./logic";
 
@@ -171,14 +173,14 @@ export default function NonogramGame() {
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clues = useMemo(() => deriveClues(level.solution), [level]);
-  const totalFilled = useMemo(() => countFilledCells(level.solution), [level]);
 
-  // Guard: disabled when line logic can't force any cell (shouldn't happen
-  // mid-solve — every level is line-solvable — but bad user marks could).
-  const hintAvailable = useMemo(
-    () => phase === "playing" && findForcedCell(clues, grid) !== null,
-    [phase, clues, grid]
+  // The player's wrong cells come first: the line solver trusts the board, so
+  // with one in place it could "force" a cell that is not in the picture.
+  const nextHint = useMemo(
+    () => findWrongCell(level.solution, grid) ?? findForcedCell(clues, grid),
+    [level, clues, grid]
   );
+  const hintAvailable = phase === "playing" && nextHint !== null;
 
   useEffect(
     () => () => {
@@ -205,8 +207,7 @@ export default function NonogramGame() {
 
   /* --- shared win check (tap + hint paths both end here, exactly once) --- */
   const finishIfSolved = (next: CellState[][], hintsNow: number) => {
-    const filledCount = next.flat().filter((cell) => cell === FILLED).length;
-    if (filledCount !== totalFilled) {
+    if (!isPictureSolved(level.solution, next)) {
       return;
     }
     haptic.heavy();
@@ -218,17 +219,10 @@ export default function NonogramGame() {
     });
   };
 
-  /* --- hint: apply one logically forced cell (never a mistake) --- */
+  /* --- hint: correct a wrong cell or apply a forced one --- */
   const handleHint = () => {
-    if (phase !== "playing") {
-      return;
-    }
-    // A wrong X (on a cell that belongs to the picture) comes first: the
-    // line solver trusts the player's marks, so with one in place it could
-    // "force" a cell that is not in the picture and end in a false win.
-    const forced =
-      findWrongMark(level.solution, grid) ?? findForcedCell(clues, grid);
-    if (!forced) {
+    const forced = nextHint;
+    if (phase !== "playing" || !forced) {
       return;
     }
     haptic.tap();
@@ -244,42 +238,30 @@ export default function NonogramGame() {
     finishIfSolved(next, hintsUsed + 1);
   };
 
-  /* --- win check + tap handler --- */
+  /* --- tap handler: the board keeps what the player put there --- */
   const handleCellPress = (r: number, c: number) => {
     if (phase !== "playing") {
       return;
     }
-    const current = grid[r][c];
-
-    if (mode === "mark") {
-      if (current === FILLED) {
-        return;
-      }
-      haptic.tap();
-      const next = grid.map((row) => [...row]);
-      next[r][c] = current === EMPTY ? UNKNOWN : EMPTY;
-      setGrid(next);
-      return;
-    }
-
-    // Fill mode — only unknown cells are actionable.
-    if (current !== UNKNOWN) {
-      return;
-    }
     const next = grid.map((row) => [...row]);
+    next[r][c] = toggleCell(grid[r][c], mode === "fill" ? FILLED : EMPTY);
+    setGrid(next);
 
-    if (level.solution[r][c] !== "#") {
-      // Picross mistake rule: wrong fill counts a mistake and auto-marks X.
+    // A mistake is a fill that makes its row or column impossible. A wrong
+    // guess that still fits the numbers gives nothing away.
+    const column = (from: CellState[][]) => from.map((row) => row[c]);
+    const breaksLine =
+      (isLineBroken(clues.rows[r], next[r]) &&
+        !isLineBroken(clues.rows[r], grid[r])) ||
+      (isLineBroken(clues.cols[c], column(next)) &&
+        !isLineBroken(clues.cols[c], column(grid)));
+    if (breaksLine) {
       haptic.error();
-      next[r][c] = EMPTY;
-      setGrid(next);
       setMistakes((m) => m + 1);
       return;
     }
 
     haptic.tap();
-    next[r][c] = FILLED;
-    setGrid(next);
     finishIfSolved(next, hintsUsed);
   };
 
@@ -449,6 +431,20 @@ export default function NonogramGame() {
     )
   );
 
+  const rowBroken = clues.rows.map((clue, r) => isLineBroken(clue, grid[r]));
+  const colBroken = clues.cols.map((clue, c) =>
+    isLineBroken(
+      clue,
+      grid.map((row) => row[c])
+    )
+  );
+  const clueColor = (satisfied: boolean, broken: boolean) => {
+    if (broken) {
+      return theme.danger;
+    }
+    return satisfied ? `${theme.mutedText}70` : theme.text;
+  };
+
   /* ================================================================
 	   RENDER — PLAYING
 	   ================================================================ */
@@ -506,9 +502,7 @@ export default function NonogramGame() {
                   style={[
                     s.clueText,
                     {
-                      color: colSatisfied[c]
-                        ? `${theme.mutedText}70`
-                        : theme.text,
+                      color: clueColor(colSatisfied[c], colBroken[c]),
                     },
                   ]}
                 >
@@ -546,9 +540,7 @@ export default function NonogramGame() {
                   style={[
                     s.clueText,
                     {
-                      color: rowSatisfied[r]
-                        ? `${theme.mutedText}70`
-                        : theme.text,
+                      color: clueColor(rowSatisfied[r], rowBroken[r]),
                     },
                   ]}
                 >

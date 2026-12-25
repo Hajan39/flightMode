@@ -1182,7 +1182,7 @@
   gameNonogramDescription:
     "Descifra las pistas numéricas y revela dibujos ocultos.",
   rulesNonogram:
-    "Los números de filas y columnas indican los bloques seguidos de casillas rellenas, en orden, con al menos un hueco entre bloques. Rellena casillas (o marca las vacías) para revelar el dibujo oculto. Sin adivinar: cada puzle se resuelve con pura lógica.",
+    "Los números de filas y columnas indican los bloques seguidos de casillas rellenas, en orden, con al menos un hueco entre bloques. Rellena casillas (o marca las vacías) para revelar el dibujo oculto. Sin adivinar: cada puzle se resuelve con pura lógica. Toca otra vez para vaciar una casilla. Los números se ponen rojos cuando la línea ya no puede cuadrar.",
   nonoMistakes: "Errores: {{count}}",
   nonoFill: "Rellenar",
   nonoMark: "Marcar",

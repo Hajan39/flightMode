@@ -6,11 +6,14 @@ import {
   EMPTY,
   FILLED,
   findForcedCell,
-  findWrongMark,
+  findWrongCell,
+  isLineBroken,
   isLineSatisfied,
+  isPictureSolved,
   runsOf,
   solveByLineLogic,
   solveLine,
+  toggleCell,
   UNKNOWN,
 } from "@/games/nonogram/logic";
 
@@ -272,7 +275,7 @@ describe("nonogram hints after a wrong X", () => {
     );
     grid[wrongR][wrongC] = EMPTY;
     for (let i = 0; i < 400; i += 1) {
-      const cell = findWrongMark(solution, grid) ?? findForcedCell(clues, grid);
+      const cell = findWrongCell(solution, grid) ?? findForcedCell(clues, grid);
       if (!cell) {
         break;
       }
@@ -301,4 +304,50 @@ describe("nonogram hints after a wrong X", () => {
       }
     }
   );
+});
+
+describe("nonogram taps never reveal the picture", () => {
+  const solution = ["..#..", "..#..", "#####", "..#..", ".###."];
+  const blank = (): CellState[][] =>
+    solution.map((row) => [...row].map(() => UNKNOWN as CellState));
+
+  it("puts down the chosen tool and clears it on a second tap", () => {
+    expect(toggleCell(UNKNOWN, FILLED)).toBe(FILLED);
+    expect(toggleCell(FILLED, FILLED)).toBe(UNKNOWN);
+    expect(toggleCell(UNKNOWN, EMPTY)).toBe(EMPTY);
+    expect(toggleCell(EMPTY, EMPTY)).toBe(UNKNOWN);
+    expect(toggleCell(FILLED, EMPTY)).toBe(EMPTY);
+    expect(toggleCell(EMPTY, FILLED)).toBe(FILLED);
+  });
+
+  it("reports a line only when the numbers cannot fit, ignoring X marks", () => {
+    const U = UNKNOWN as CellState;
+    // Wrong for the picture, but [1] still fits.
+    expect(isLineBroken([1], [FILLED, U, U, U, U])).toBe(false);
+    expect(isLineBroken([1], [FILLED, U, FILLED, U, U])).toBe(true);
+    expect(isLineBroken([], [U, FILLED])).toBe(true);
+    expect(isLineBroken([5], [EMPTY, EMPTY, U, U, U])).toBe(false);
+  });
+
+  it("is solved only by the exact picture", () => {
+    const grid = blank();
+    solution.forEach((row, r) => {
+      [...row].forEach((ch, c) => {
+        if (ch === "#") {
+          grid[r][c] = FILLED;
+        }
+      });
+    });
+    expect(isPictureSolved(solution, grid)).toBe(true);
+    // Same number of filled cells, one in the wrong place.
+    grid[0][2] = UNKNOWN;
+    grid[0][0] = FILLED;
+    expect(isPictureSolved(solution, grid)).toBe(false);
+  });
+
+  it("a hint takes back a wrong fill", () => {
+    const grid = blank();
+    grid[0][0] = FILLED;
+    expect(findWrongCell(solution, grid)).toEqual({ c: 0, r: 0, state: EMPTY });
+  });
 });

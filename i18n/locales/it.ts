@@ -1180,7 +1180,7 @@
   gameNonogramDescription:
     "Decifra gli indizi numerici e rivela le immagini nascoste.",
   rulesNonogram:
-    "I numeri di righe e colonne indicano i blocchi consecutivi di caselle piene, in ordine, con almeno uno spazio tra i blocchi. Riempi le caselle (o segna quelle vuote) per rivelare l'immagine nascosta. Niente tentativi: ogni schema si risolve con pura logica.",
+    "I numeri di righe e colonne indicano i blocchi consecutivi di caselle piene, in ordine, con almeno uno spazio tra i blocchi. Riempi le caselle (o segna quelle vuote) per rivelare l'immagine nascosta. Niente tentativi: ogni schema si risolve con pura logica. Tocca di nuovo per svuotare una casella. I numeri diventano rossi quando la linea non può più tornare.",
   nonoMistakes: "Errori: {{count}}",
   nonoFill: "Riempi",
   nonoMark: "Segna",

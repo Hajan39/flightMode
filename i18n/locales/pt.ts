@@ -1174,7 +1174,7 @@
   gameNonogramDescription:
     "Decifre as dicas numéricas e revele desenhos escondidos.",
   rulesNonogram:
-    "Os números das linhas e colunas indicam os blocos seguidos de células preenchidas, em ordem, com pelo menos um espaço entre blocos. Preencha células (ou marque as vazias) para revelar o desenho escondido. Sem adivinhar: todo quebra-cabeça se resolve com pura lógica.",
+    "Os números das linhas e colunas indicam os blocos seguidos de células preenchidas, em ordem, com pelo menos um espaço entre blocos. Preencha células (ou marque as vazias) para revelar o desenho escondido. Sem adivinhar: todo quebra-cabeça se resolve com pura lógica. Toque de novo para limpar uma célula. Os números ficam vermelhos quando a linha já não pode dar certo.",
   nonoMistakes: "Erros: {{count}}",
   nonoFill: "Preencher",
   nonoMark: "Marcar",

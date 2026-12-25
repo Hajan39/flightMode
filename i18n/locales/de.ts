@@ -1200,7 +1200,7 @@
   gameNonogramDescription:
     "Knacke die Zahlenhinweise und enthülle versteckte Bilder.",
   rulesNonogram:
-    "Die Zahlen an Reihen und Spalten geben die zusammenhängenden Blöcke gefüllter Felder in ihrer Reihenfolge an — zwischen Blöcken liegt mindestens eine Lücke. Fülle Felder (oder markiere leere) und enthülle das versteckte Bild. Kein Raten nötig: Jedes Rätsel ist mit reiner Logik lösbar.",
+    "Die Zahlen an Reihen und Spalten geben die zusammenhängenden Blöcke gefüllter Felder in ihrer Reihenfolge an — zwischen Blöcken liegt mindestens eine Lücke. Fülle Felder (oder markiere leere) und enthülle das versteckte Bild. Kein Raten nötig: Jedes Rätsel ist mit reiner Logik lösbar. Tippe erneut, um ein Feld zu leeren. Rote Zahlen bedeuten: So kann die Reihe nicht mehr aufgehen.",
   nonoMistakes: "Fehler: {{count}}",
   nonoFill: "Füllen",
   nonoMark: "Markieren",
