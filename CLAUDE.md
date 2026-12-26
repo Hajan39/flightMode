@@ -59,6 +59,7 @@ Jest (`jest-expo`) is configured for fast, pure-logic/data tests in `__tests__/`
 - `store/useAudioStore.ts` — ambient audio player, sleep timer; **not persisted** (has `any` typing debt)
 - `store/useNetworkStore.ts` — online/offline + network type; **not persisted**
 - `store/useContentStore.ts` — optional remote article sync; persists items/version/lastSyncAt only
+- `store/useDailyStore.ts` — result of each daily game (first finished attempt, persisted)
 - `store/useDiscoveryStore.ts` — `seenGameIds` for the Home "New to try" row (persisted)
 - `store/useImageCacheStore.ts` — remote article image cache (url → local uri)
 - `store/useChecklistStore.ts` — travel checklist ticks per flight + custom items (persisted)
@@ -82,7 +83,7 @@ Theme modes: `system / light / dark / crazy` (free) + `midnight / sunset` (Plus)
 
 ## Games
 
-47 games. Single source of truth: **`data/games.ts`** exports `gameRegistry`, `gamesById`, `dailyChallengeGames`, `playTogetherGames`, `getGameById()`.
+50 games. Single source of truth: **`data/games.ts`** exports `gameRegistry`, `gamesById`, `dailyChallengeGames`, `playTogetherGames`, `getGameById()`.
 
 Each game is a self-contained module at `games/<id>/index.tsx`. All games must call `useGameStore().updateProgress()` to record results.
 
@@ -91,11 +92,11 @@ Each game is a self-contained module at `games/<id>/index.tsx`. All games must c
 | ID | Category | Difficulty | Notes |
 |---|---|---|---|
 | `memory` | brain | easy | Card matching |
-| `reaction` | reflex | easy | Reaction timer; daily challenge |
-| `sky-math` | brain | medium | Math quiz; daily challenge |
+| `reaction` | reflex | easy | Reaction timer |
+| `sky-math` | brain | medium | Math quiz |
 | `quiz` | brain | medium | Trivia: Mix / World / Aviation modes (see Quiz pool) |
-| `runway-landing` | reflex | medium | Landing minigame; daily challenge |
-| `cabin-call` | reflex | medium | Crew-command icon matching (visual, not audio); daily challenge |
+| `runway-landing` | reflex | medium | Landing minigame |
+| `cabin-call` | reflex | medium | Crew-command icon matching (visual, not audio) |
 | `air-traffic-control` | strategy | hard | Flight routing |
 | `flight-path` | strategy | hard | Plane-type runway matching |
 | `sky-defense` | strategy | hard | Tower defense |
@@ -115,13 +116,13 @@ Each game is a self-contained module at `games/<id>/index.tsx`. All games must c
 | `tilt-balance` | reflex | medium | Accelerometer (`expo-sensors`): hold the phone flat, keep the ball in a shrinking ring against turbulence gusts; solo or pass-and-play 1–6. Falls back to an explanatory screen when no motion sensor is available |
 | `twenty-forty-eight` | brain | hard | 2048 sliding-tile puzzle; 15 min |
 | `minesweeper` | strategy | medium | Classic mine-sweeping; 10 min |
-| `word-scramble` | brain | medium | Unscramble aviation words; daily challenge |
-| `color-clash` | brain | medium | Stroop test; daily challenge |
-| `simon-says` | brain | medium | Memory sequence; daily challenge |
-| `whack-mole` | reflex | easy | Tap moles; daily challenge |
+| `word-scramble` | brain | medium | Unscramble aviation words |
+| `color-clash` | brain | medium | Stroop test |
+| `simon-says` | brain | medium | Memory sequence |
+| `whack-mole` | reflex | easy | Tap moles |
 | `higher-lower` | reflex | easy | Predict numbers |
-| `odd-one-out` | brain | easy | Find the odd emoji; daily challenge |
-| `word-guess` | brain | medium | Wordle-style; daily challenge; Czech/German/English pools with native keyboards (cs/de QWERTZ + accent rows) |
+| `odd-one-out` | brain | easy | Find the odd emoji |
+| `word-guess` | brain | medium | Wordle-style; Czech/German/English pools with native keyboards (cs/de QWERTZ + accent rows) |
 | `sudoku` | brain | hard | 9×9 logic puzzle; 15 verified bank puzzles, each served as a random symmetry variant (`transformPuzzle`) |
 | `snake` | reflex | medium | Classic snake; D-pad controls |
 | `cabin-lights` | brain | medium | Lights Out puzzle; 5 rounds 3×3→5×5 |
@@ -137,8 +138,11 @@ Each game is a self-contained module at `games/<id>/index.tsx`. All games must c
 | `mahjong` | brain | medium | Mahjong solitaire with travel emoji tiles; 3 layouts (48/84/78 tiles), deals generated solvable (reverse pair placement), hint / shuffle / undo |
 | `box-breaker` | reflex | medium | Breakout: 12 layouts with 1–3-hit boxes, bombs (chain blasts), mystery boxes, steel corridors; paddle english + speed-up; wide / multi / fire / life power-ups; finger or tilt (`expo-sensors`); bot test proves every layout clearable without tunnelling |
 | `maze-muncher` | reflex | medium | Pac-Man-style maze (19×21, mirrored): 4 ghosts with scatter/chase targeting, power dots, tunnel; swipe or tilt |
+| `mini-golf` | reflex | medium | 18 free holes (`holes.ts`), slingshot aiming, fixed-step physics in `logic.ts` (walls, sand, ice, water, wind, tunnels, propellers, sliding gates); `levelStars`; the test replays a within-par solution of every hole; `generateHole` makes the daily hole |
+| `number-guess` | brain | medium | Wordle-style with 4/5/6 digits, 6 tries, plus a higher/lower arrow per guess |
+| `map-pin` | brain | medium | Pin 8 places on a bundled world map (World / Europe; borders + countries can be hidden); 96 places in `data/mapPlaces.ts`, names in `data/mapPlaceNames.ts` + `destinationNames`; images drawn by `scripts/build-world-map.mjs` from Natural Earth (public domain) |
 
-**Daily challenge games:** `sky-math`, `reaction`, `runway-landing`, `cabin-call`, `word-scramble`, `color-clash`, `simon-says`, `whack-mole`, `odd-one-out`, `word-guess` (derived from `isDailyChallenge` in `data/games.ts` — do not hand-maintain)
+**Daily game:** one game with one level a day, the same for everybody, computed offline from the calendar date (`utils/daily.ts`: `dailyNumber`, `dailyGameId`, seeded `dailyRandom`). Rotation = `DAILY_GAMES` (`mini-golf`, `number-guess`, `sudoku`, `map-pin`, `cabin-lights`, `mahjong`, `sliding-puzzle`), which must equal the games with `isDailyChallenge` in `data/games.ts`. Home opens `/game/<id>?daily=1`; the host provides the day through `DailyProvider`, and the game takes its randomness from `useDailyRandom(id)` (`hooks/useDaily.ts`) — `Math.random` in normal play. The first finished game counts and is stored in `store/useDailyStore.ts`; later ones are practice. To add a game: its level must come only from that generator (no locale-dependent data), then add it to `DAILY_GAMES` + the flag. **Changing the rotation or anything a daily level is made from (order of `mapPlaces`, Sudoku bank, `generateHole` …) gives different app versions different levels on the same day** — `__tests__/daily.test.ts` pins them.
 
 **Play modes:** `bestOf` · `passAndPlay` · `sharedScreen` · `crossDevice`
 

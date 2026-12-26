@@ -19,11 +19,7 @@ import NewToTryRow from "@/components/NewToTryRow";
 import { usePushGuard } from "@/components/usePushGuard";
 import { Spacing } from "@/constants/Spacing";
 import { getDestinationById } from "@/data/destinations";
-import {
-  dailyChallengeGames,
-  getGameById,
-  playTogetherGames,
-} from "@/data/games";
+import { gamesById, getGameById, playTogetherGames } from "@/data/games";
 import { hasLanguage, useContentItems } from "@/hooks/useContentItems";
 import { useFlightPhase } from "@/hooks/useFlightPhase";
 import { useProfileStats } from "@/hooks/useProfileStats";
@@ -41,7 +37,7 @@ import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import type { GamePlayMode } from "@/types/game";
 import { captureAnalyticsEvent } from "@/utils/analytics";
-import { getDayOfYear } from "@/utils/dates";
+import { dailyGameId, dailyNumber } from "@/utils/daily";
 import { getCurrentFlight } from "@/utils/flightPhase";
 import { pickFlightGames } from "@/utils/flightRecommendations";
 import {
@@ -243,8 +239,8 @@ export default function HomeScreen() {
       titleText: getLocalizedText(item.title, language),
     }));
 
-  const challengeOfDay =
-    dailyChallengeGames[getDayOfYear(new Date()) % dailyChallengeGames.length];
+  const today = dailyNumber(new Date());
+  const challengeOfDay = gamesById[dailyGameId(today)];
 
   return (
     <ScrollView
@@ -366,8 +362,9 @@ export default function HomeScreen() {
         title={t("dailyChallenge")}
       >
         <DailyChallengeCard
+          day={today}
           game={challengeOfDay}
-          onPress={() => push(`/game/${challengeOfDay.id}` as never)}
+          onPress={() => push(`/game/${challengeOfDay.id}?daily=1` as never)}
         />
       </HomeSection>
 

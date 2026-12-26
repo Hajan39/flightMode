@@ -9,6 +9,10 @@ and this project adheres to Semantic Versioning.
 
 ### Added
 
+- **Daily game, the same for everyone:** every day one game with one level, computed from the date, so everybody gets the same one without internet. Seven games take turns (Mini Golf, Number Guess, Sudoku, Find It on the Map, Cabin Lights, Mahjong, Sliding Puzzle). The first finished game of the day counts, and the result can be shared from Home.
+- **Mini Golf:** 18 holes with bunkers, ice, water, wind, tunnels, propellers and sliding gates. Drag back and let go to shoot; stars by par.
+- **Number Guess:** find a secret number with 4, 5 or 6 digits in 6 tries; coloured digits plus an arrow that says higher or lower.
+- **Find It on the Map:** put a pin as close as you can to 8 places, in the whole world or in Europe. The map is part of the app and works offline; borders and country names can be turned off for a harder game.
 - **Web app for iPhone:** an installable web version at `https://hajan39.github.io/flightMode/app/`. Added to the Home Screen it opens full screen, downloads itself once (about 20 MB) and then works without internet: all games, articles, travel tools and Relax sounds. No analytics, no haptics, no purchases.
 
 - **Flight readiness — optional downloads:** one button fetches everything optional before the flight (latest articles, extra quiz questions for your language, live exchange rates, article images) and a row for each shows what is really stored. "Everything is downloaded for your flight" appears only when all four are. The Online Sync setting (Wi-Fi only / off) is always respected.

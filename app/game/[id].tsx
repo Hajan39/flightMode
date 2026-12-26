@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -8,20 +8,31 @@ import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { getGameById } from "@/data/games";
+import { DailyProvider } from "@/hooks/useDaily";
 import {
   GameViewportProvider,
   gameColumnWidth,
 } from "@/hooks/useGameDimensions";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useDailyStore } from "@/store/useDailyStore";
 import { useDiscoveryStore } from "@/store/useDiscoveryStore";
+import { useGameStore } from "@/store/useGameStore";
 import { captureAnalyticsEvent } from "@/utils/analytics";
+import { dailyGameId, dailyNumber } from "@/utils/daily";
+
+/** Height of the "same for everyone" line above a daily game. */
+const DAILY_BAR_H = 28;
 
 export default function GameScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { daily, id } = useLocalSearchParams<{ daily?: string; id: string }>();
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const game = id ? getGameById(id) : undefined;
+  // Fixed while the screen is open, so midnight can't swap the level mid-game.
+  const [today] = useState(() => dailyNumber(new Date()));
+  const day = daily === "1" && dailyGameId(today) === id ? today : null;
+  const dailyScore = useDailyStore((s) => s.results[String(today)]);
   const markGameSeen = useDiscoveryStore((s) => s.markGameSeen);
   const window = useWindowDimensions();
   const columnWidth = gameColumnWidth(window.width, window.height);
@@ -32,6 +43,21 @@ export default function GameScreen() {
       markGameSeen(id);
     }
   }, [id, markGameSeen]);
+
+  // The first game finished here is the day's result.
+  useEffect(() => {
+    if (day === null) {
+      return;
+    }
+    const gameId = dailyGameId(day);
+    return useGameStore.subscribe((state, previous) => {
+      const now = state.progress[gameId];
+      const before = previous.progress[gameId];
+      if (now && now.timesPlayed === (before?.timesPlayed ?? 0) + 1) {
+        useDailyStore.getState().recordDaily(day, now.lastScore);
+      }
+    });
+  }, [day]);
 
   const headerOptions = game
     ? {
@@ -99,11 +125,28 @@ export default function GameScreen() {
         style={[styles.safeArea, { backgroundColor: theme.background }]}
       >
         <GameViewportProvider
-          value={{ height: window.height, width: columnWidth }}
+          value={{
+            height: window.height - (day === null ? 0 : DAILY_BAR_H),
+            width: columnWidth,
+          }}
         >
-          <View style={[styles.column, { width: columnWidth }]}>
-            <GameComponent />
-          </View>
+          <DailyProvider value={day}>
+            {day === null ? null : (
+              <Text
+                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                style={[styles.dailyBar, { color: theme.tint }]}
+              >
+                {t("dailyBanner", { number: day })}
+                {dailyScore === undefined
+                  ? ""
+                  : `  ·  ${t("dailyDone", { score: dailyScore })}`}
+              </Text>
+            )}
+            <View style={[styles.column, { width: columnWidth }]}>
+              <GameComponent />
+            </View>
+          </DailyProvider>
         </GameViewportProvider>
       </SafeAreaView>
     </>
@@ -114,6 +157,14 @@ const styles = StyleSheet.create({
   // Portrait column centred on wide screens (see useGameDimensions).
   column: { alignSelf: "center", flex: 1 },
   container: { alignItems: "center", flex: 1, justifyContent: "center" },
+  dailyBar: {
+    fontSize: 12,
+    fontWeight: "700",
+    height: DAILY_BAR_H,
+    lineHeight: DAILY_BAR_H,
+    paddingHorizontal: 12,
+    textAlign: "center",
+  },
   notFoundHint: { fontSize: 13, marginTop: 6, textAlign: "center" },
   notFoundTitle: { fontSize: 16, fontWeight: "600", textAlign: "center" },
   safeArea: {

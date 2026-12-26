@@ -26,6 +26,7 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
+import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -208,12 +209,17 @@ export default function SudokuGame() {
   const gridPadding = Spacing.lg * 2;
   const cellSize = Math.floor((screenWidth - gridPadding) / 9);
 
+  const day = useDailyNumber();
+  const newRandom = useDailyRandom("sudoku");
+
   // ── Start puzzle ─────────────────────────────────────────────────────────
   const startDifficulty = useCallback(
     (difficulty: Difficulty) => {
+      const random = newRandom();
       const pool = PUZZLES.filter((p) => p.difficulty === difficulty);
       const puzzle = transformPuzzle(
-        pool[Math.floor(Math.random() * pool.length)]
+        pool[Math.floor(random() * pool.length)],
+        random
       );
 
       setClues([...puzzle.clues]);
@@ -232,7 +238,7 @@ export default function SudokuGame() {
       setPhase("playing");
       haptic.tap();
     },
-    [haptic]
+    [haptic, newRandom]
   );
 
   // ── Reset to idle ────────────────────────────────────────────────────────
@@ -465,7 +471,11 @@ export default function SudokuGame() {
         <Pressable
           onPress={() => {
             haptic.tap();
-            setPhase("selecting");
+            if (day === null) {
+              setPhase("selecting");
+            } else {
+              startDifficulty("medium");
+            }
           }}
           style={[styles.startBtn, { backgroundColor: theme.tint }]}
         >

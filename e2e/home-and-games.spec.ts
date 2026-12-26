@@ -5,7 +5,16 @@ import { expect, pathOf, seedSettings, test } from "./fixtures";
 /** Games tab → search → open the matching card → game screen. */
 async function openGame(page: Page, query: string, card: RegExp, id: string) {
   await page.goto("/games");
-  await page.getByRole("textbox", { name: "Search games" }).fill(query);
+  // Text typed before the static page is hydrated is lost, so type until the
+  // list is really filtered.
+  await expect(async () => {
+    const search = page.getByRole("textbox", { name: "Search games" });
+    await search.fill("");
+    await search.fill(query);
+    await expect(page.getByRole("button", { name: card })).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass();
   await page.getByRole("button", { name: card }).click();
   await expect(page).toHaveURL(new RegExp(`/game/${id}$`));
 }

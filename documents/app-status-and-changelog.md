@@ -23,7 +23,7 @@ Aktualne je nejsilnejsi implementovana vrstva:
 - tabs: Home, Games, Explore, Relax
 - profile + achievements + local stats
 - settings kompaktne seskupene na app preferences, article sync a support
-- 45 offline miniher s centralni registry v `data/games.ts` (nejnovejsi: Mahjong, Palubni trojky / match-3, Nakladani kufru / blokova skladacka, Pasians / Klondike); 11 her pro vice hracu nad sdilenymi komponentami `components/multiplayer/`
+- 50 offline miniher s centralni registry v `data/games.ts` (nejnovejsi: Mahjong, Palubni trojky / match-3, Nakladani kufru / blokova skladacka, Pasians / Klondike); 11 her pro vice hracu nad sdilenymi komponentami `components/multiplayer/`
 - stav letu online: pokud je u letu platne cislo letu (IATA/ICAO), karta letu na Home ukaze tlacitko „Stav letu na Googlu", ktere otevre vyhledavani Google v prohlizeci (`utils/flightStatusLink.ts`); zadne API ani scraping, event `flight_status_opened` jen s `phase`
 - cestovni nastroje offline: checklist per let (`app/checklist.tsx`), lokalni cas v destinaci + jet-lag karta na Home, fraznik 24 jazyku (`app/phrasebook.tsx`), prevodnik men a jednotek (`app/converter.tsx`)
 - 50 clanku v `data/content.json` (44 free + 6 Plus pruvodcu en/cs/de se zdroji v poli `sources`)
@@ -132,6 +132,11 @@ Aktualne je nejsilnejsi implementovana vrstva:
 - advanced personalization
 
 ## 4. Changelog
+
+## 2026-12-26
+
+- 3 nove hry (47 → 50): **Minigolf** (`mini-golf`, 18 jamek, kazda ma v testu overene reseni na par), **Hadej cislo** (`number-guess`, 4/5/6 cislic, sipka vyssi/nizsi), **Najdi na mape** (`map-pin`, 96 mist ve 12 jazycich, mapa z Natural Earth pribalena v aplikaci, svet / Evropa, hranice lze vypnout).
+- **Denni hra stejna pro vsechny**: hra i uroven se pocitaji z kalendarniho data (`utils/daily.ts`), takze bez internetu maji vsichni totez; strida se 7 her, pocita se prvni dohrana hra dne (`store/useDailyStore.ts`), vysledek jde sdilet z Home. Nahrazuje puvodni denni vyzvu, kde byla spolecna jen hra, ne uroven. Test hlida 10 let bez opakovani (minigolf, cislo, mapa, sudoku).
 
 ## 2026-12-25
 
