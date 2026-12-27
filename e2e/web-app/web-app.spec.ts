@@ -60,12 +60,29 @@ const test = base.extend<{ app: string; pages: PagesServer }>({
   },
 });
 
+/**
+ * Waits for the icon font. Leaving a page earlier cancels its download, which
+ * WebKit reports as an uncaught NetworkError of the page.
+ */
+async function iconsLoaded(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.fonts].some(
+          (font) => /ionicons/i.test(font.family) && font.status === "loaded"
+        )
+      )
+    )
+    .toBe(true);
+}
+
 /** Opens the app and waits until everything is stored on the device. */
 async function install(page: Page, app: string) {
   await page.goto(app);
   await expect(
     page.getByText("The app now works without internet")
   ).toBeVisible({ timeout: 60_000 });
+  await iconsLoaded(page);
 }
 
 const cacheNames = (page: Page) => page.evaluate(() => caches.keys());
@@ -87,6 +104,7 @@ test("works without internet after the first start", async ({
   ]) {
     await page.goto(app + path);
     await expect(page.getByText(text).first()).toBeVisible();
+    await iconsLoaded(page);
   }
 });
 
@@ -108,6 +126,7 @@ test("an installed app offers the new version and loads it", async ({
   await expect(page.locator("body[data-build=next]")).toHaveCount(1);
   await expect.poll(() => cacheNames(page)).toEqual(["flightmode-app-next"]);
   expect(first).not.toBe("flightmode-app-next");
+  await iconsLoaded(page);
 
   await pages.stop();
   await page.goto(`${app}game/mini-golf`);
@@ -123,6 +142,7 @@ test("a game opened from the old version still works during an update", async ({
 }) => {
   await install(page, app);
   await page.goto(`${app}games`);
+  await iconsLoaded(page);
   pages.publishNewVersion();
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
