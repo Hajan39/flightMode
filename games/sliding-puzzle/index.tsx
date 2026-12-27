@@ -14,6 +14,7 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
+import { useDailyRandom } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -82,13 +83,13 @@ function neighborIndices(idx: number): number[] {
  * permutation (half of which are unsolvable), and we avoid immediately
  * undoing the previous move for a more thorough shuffle.
  */
-function makeShuffledBoard(): Board {
+function makeShuffledBoard(random: () => number): Board {
   const board = solvedBoard();
   let emptyIdx = TOTAL - 1;
   let prevEmpty = -1;
   for (let step = 0; step < SHUFFLE_MOVES; step += 1) {
     const options = neighborIndices(emptyIdx).filter((n) => n !== prevEmpty);
-    const pick = options[Math.floor(Math.random() * options.length)];
+    const pick = options[Math.floor(random() * options.length)];
     board[emptyIdx] = board[pick];
     board[pick] = EMPTY;
     prevEmpty = emptyIdx;
@@ -96,7 +97,7 @@ function makeShuffledBoard(): Board {
   }
   // Extremely unlikely, but never hand the player an already-solved board.
   if (isSolved(board)) {
-    return makeShuffledBoard();
+    return makeShuffledBoard(random);
   }
   return board;
 }
@@ -163,8 +164,9 @@ export default function SlidingPuzzleGame() {
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
+  const newRandom = useDailyRandom("sliding-puzzle");
   const prepareBoard = useCallback(() => {
-    setBoard(makeShuffledBoard());
+    setBoard(makeShuffledBoard(newRandom()));
     setMoves(0);
     setScore(0);
     setElapsedSeconds(0);
@@ -173,7 +175,7 @@ export default function SlidingPuzzleGame() {
     solvedRef.current = false;
     setPhase("countdown");
     haptic.tap();
-  }, [haptic]);
+  }, [haptic, newRandom]);
 
   const onCountdownComplete = useCallback(() => {
     pausedAccumulatedRef.current = 0;

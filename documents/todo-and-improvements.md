@@ -85,6 +85,7 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
 - rozsirit local cache strategii pro vetsi article assety, pokud clanky zacnou pouzivat remote media
 - pripravit analytics QA/debug mode pro lokalni overeni eventu bez produkcniho sumu
 
+- denni hra: pridat dalsi hry do rotace (uroven musi vznikat jen z `useDailyRandom`; pozor na ruzne verze aplikace ve stejny den), pripadne serie dnu a historie vysledku
 - **otevrene nalezy z auditu 2026-12-22** (z kodu, neopravene — vyzaduji rozhodnuti nebo zarizeni):
   - rozhodnuti vlastnika: `expo-insights` posila pri startu `APP_LAUNCH` na i.expo.dev bez ohledu na detsky rezim / Online Sync a neni v zasadach soukromi (odebrani = nativni build); PostHog pri startu nacita remote config i pri sync „Vyp."; OTA kontrola pres mobilni data; barva status baru nenasleduje motiv aplikace; kviz pri 404 indexu maze stazene balicky; smi explicitni tap stahovat pres mobilni data pri „jen Wi-Fi"?; Word Guess nevaliduje tipy proti slovniku (cs/de slovniky jsou GPL)
   - overit na zarizeni: Split Duel ve dvou (Android + iOS), Sky Defense zmensena plocha (bunky 30 dp na 360x640), hra Stiny na iOS (`filter: brightness(0)` pravdepodobne kresli cerny obdelnik), klavesnice prekryvajici obsah v checklistu / prevodniku (edge-to-edge)

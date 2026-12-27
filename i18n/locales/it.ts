@@ -892,7 +892,8 @@
   gamesFilterHint:
     "Filtra per modalità per trovare la prossima sessione rapida.",
   gamesSearchPlaceholder: "Cerca giochi",
-  homeDailyChallengeHint: "Una run concentrata per mantenere viva la serie.",
+  homeDailyChallengeHint:
+    "Un livello al giorno, uguale per tutti. Funziona offline.",
   homeFlightHint: "Timer di volo opzionale e consigli leggeri.",
   homePlayTogetherHint:
     "Giochi rapidi stile multiplayer su schermo condiviso o a turni.",
@@ -1881,4 +1882,40 @@
     "Questa guida approfondita è un extra di Plus. Un solo acquisto sblocca tutte e sei le guide, offline e per sempre.",
   plusArticleLockedCta: "Scopri cosa include Plus",
   articleSources: "Fonti",
+  dailyBanner: "Gioco del giorno n. {{number}} · uguale per tutti",
+  dailyDone: "Punti di oggi: {{score}}",
+  dailyShare: "Condividi risultato",
+  dailyShareText:
+    "Gioco del giorno FlightMode n. {{number}} – {{game}}: {{score}} punti",
+  gameMiniGolfName: "Minigolf",
+  gameMiniGolfDescription: "18 buche con sabbia, acqua ed eliche",
+  gameNumberGuessName: "Indovina il numero",
+  gameNumberGuessDescription: "Indovina il numero segreto in 6 tentativi",
+  gameMapPinName: "Trovalo sulla mappa",
+  gameMapPinDescription: "Metti lo spillo il più vicino possibile al luogo",
+  mgStrokes: "Colpi: {{count}}",
+  mgPar: "Par {{count}}",
+  mgAim: "Trascina indietro e rilascia",
+  mgWater: "Splash! +1 colpo",
+  mgHoleInOne: "Buca in uno!",
+  ngDigits: "{{count}} cifre",
+  ngArrows: "▲ il numero segreto è più alto · ▼ più basso",
+  ngTypeNumber: "Prima inserisci tutte le cifre",
+  ngCorrectNumber: "Il numero era {{number}}",
+  ngHigher: "Il numero segreto è più alto",
+  ngLower: "Il numero segreto è più basso",
+  mapWorld: "Tutto il mondo",
+  mapEurope: "Europa",
+  mapHelp: "Mostra confini e Paesi",
+  mapTap: "Tocca la mappa per mettere lo spillo",
+  mapConfirm: "Conferma",
+  mapDistance: "A {{km}} km",
+  mapZoomIn: "Ingrandisci",
+  mapZoomOut: "Riduci",
+  rulesMiniGolf:
+    "🎯 Obiettivo\n• Manda la palla in buca con meno colpi possibile.\n\n🎮 Comandi\n• Trascina indietro in un punto qualsiasi del campo, come una fionda, e rilascia. Più trascini, più il colpo è forte.\n• I puntini mostrano l'inizio del percorso.\n\n⛳ Sul campo\n• La sabbia frena, il ghiaccio scivola e le bocchette d'aria spingono la palla.\n• L'acqua costa un colpo in più e riporta indietro la palla.\n• I tunnel viola sono collegati. Eliche e barriere rosse si muovono.\n• Una palla troppo veloce passa sopra la buca.\n\n⭐ Punteggio\n• Par o meglio vale 3 stelle, uno in più 2 stelle. Il par vale 100 punti, la buca in uno 300.",
+  rulesNumberGuess:
+    "🎯 Obiettivo\n• Trova il numero segreto in 6 tentativi.\n\n🎨 Colori\n• Verde: cifra giusta al posto giusto.\n• Giallo: la cifra c'è, ma altrove.\n• Grigio: la cifra non c'è (più).\n\n↕️ Frecce\n• ▲ significa che il numero segreto è più alto del tuo tentativo, ▼ più basso.\n\nℹ️ Le cifre possono ripetersi e il numero non inizia mai con 0. Numeri più lunghi e meno tentativi danno più punti.",
+  rulesMapPin:
+    "🎯 Obiettivo\n• Metti lo spillo il più vicino possibile al luogo indicato. 8 luoghi per partita.\n\n🎮 Comandi\n• Trascina per spostare la mappa, usa due dita o + e − per lo zoom. Tocca per mettere lo spillo, tocca di nuovo per spostarlo, poi conferma.\n\n⭐ Punteggio\n• Fino a 1000 punti per luogo. Più sei lontano, meno punti; l'Europa è valutata più severamente del mondo.\n\n💡 Togli confini e Paesi per una partita più difficile.",
 } as const;

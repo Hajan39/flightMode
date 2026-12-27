@@ -386,6 +386,55 @@ async function playMahjong(h: Harness) {
   });
 }
 
+/** Six wrong or right guesses always end a game. */
+async function playNumberGuess(h: Harness) {
+  h.press("ngDigits(count=4)");
+  await untilEnd(h, 6, async (i) => {
+    for (const digit of String(1234 + i * 1111)) {
+      h.press(digit);
+    }
+    h.press("ENTER");
+    await h.advance(1000);
+  });
+}
+
+/** Taps the middle of the map in every round. */
+async function playMapPin(h: Harness) {
+  h.press("mapWorld");
+  h.layoutAll();
+  await untilEnd(h, 8, async () => {
+    const map = h.r.root.findByProps({ testID: "world-map" });
+    h.act(() => {
+      map.props.onResponderGrant(touchEvent(100, 100));
+      map.props.onResponderRelease(touchEvent(100, 100));
+    });
+    must(h.press("mapConfirm"), "map-pin confirm");
+    await h.advance(300);
+    must(h.press("onboardingNext"), "map-pin next");
+    await h.advance(300);
+  });
+}
+
+/** Hole 1: a straight putt at the power that drops into the hole. */
+async function playMiniGolf(h: Harness) {
+  h.press(LEVEL_ONE);
+  h.layoutAll();
+  await untilEnd(h, 12, async (i) => {
+    const field = h.r.root.findByProps({ testID: "golf-field" });
+    const pull = StyleSheet.flatten(field.props.style).width * (0.2 + i * 0.02);
+    h.act(() => {
+      field.props.onResponderGrant(touchEvent(100, 100));
+    });
+    h.act(() => {
+      field.props.onResponderMove(touchEvent(100, 100 + pull));
+    });
+    h.act(() => {
+      field.props.onResponderRelease(touchEvent(100, 100 + pull));
+    });
+    await h.advance(6000);
+  });
+}
+
 /* -------------------------------------------------------------- specs */
 
 interface Spec {
@@ -423,10 +472,13 @@ const SPECS: Record<string, Spec> = {
   "flight-path": {},
   "higher-lower": {},
   mahjong: { driver: playMahjong },
+  "map-pin": { driver: playMapPin },
   "maze-muncher": { monkey: { swipeChance: 0.3 }, weight: 3 },
   memory: { driver: playMemory },
   minesweeper: {},
+  "mini-golf": { driver: playMiniGolf },
   nonogram: { driver: hintSolver("hint") },
+  "number-guess": { driver: playNumberGuess },
   "odd-one-out": {},
   quiz: {},
   reaction: { driver: playReaction },

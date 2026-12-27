@@ -21,6 +21,7 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
+import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/i18n/translations";
@@ -111,6 +112,14 @@ export default function MahjongGame() {
   const router = useRouter();
   const updateProgress = useGameStore((s) => s.updateProgress);
 
+  const day = useDailyNumber();
+  const newRandom = useDailyRandom("mahjong");
+  // The daily game offers one layout, a different one every time.
+  const layoutIds =
+    day === null
+      ? LAYOUT_IDS
+      : [LAYOUT_IDS[Math.abs(Math.floor(day / 7)) % LAYOUT_IDS.length]];
+
   const [phase, setPhase] = useState<Phase>("menu");
   const [layoutId, setLayoutId] = useState<LayoutId>("easy");
   const [board, setBoard] = useState<Board>([]);
@@ -148,7 +157,7 @@ export default function MahjongGame() {
 
   const startGame = (id: LayoutId) => {
     setLayoutId(id);
-    setBoard(deal(LAYOUTS[id], Math.random).board);
+    setBoard(deal(LAYOUTS[id], newRandom()).board);
     setHistory([]);
     setSelected(null);
     setHint(null);
@@ -296,7 +305,7 @@ export default function MahjongGame() {
         <Text style={[styles.menuHint, { color: theme.mutedText }]}>
           {t("mjChooseLayout")}
         </Text>
-        {LAYOUT_IDS.map((id) => (
+        {layoutIds.map((id) => (
           <Pressable
             accessibilityRole="button"
             key={id}

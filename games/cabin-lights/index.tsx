@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import {
   A11yOverlayContent,
@@ -9,6 +9,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { useDailyRandom } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -62,14 +63,14 @@ function toggleAt(board: boolean[], size: number, index: number): boolean[] {
   return next;
 }
 
-function generateBoard(config: RoundConfig): boolean[] {
+function generateBoard(config: RoundConfig, random: () => number): boolean[] {
   const total = config.size * config.size;
 
   // Apply distinct random taps; repeating a tap would cancel it out and
   // could produce an already-solved board.
   const tapPool = Array.from({ length: total }, (_, i) => i);
   for (let i = tapPool.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [tapPool[i], tapPool[j]] = [tapPool[j], tapPool[i]];
   }
 
@@ -113,18 +114,23 @@ export default function CabinLightsGame() {
     null
   );
 
+  // One generator per game: the daily game continues it from round to round.
+  const newRandom = useDailyRandom("cabin-lights");
+  const randomRef = useRef<() => number>(Math.random);
+
   // ── Round flow ────────────────────────────────────────────────────────────
   const startRound = (roundNum: number) => {
     const config = getRoundConfig(roundNum);
     setRound(roundNum);
     setSize(config.size);
     setScrambleTaps(config.scrambleTaps);
-    setBoard(generateBoard(config));
+    setBoard(generateBoard(config, randomRef.current));
     setMoves(0);
     setPhase("playing");
   };
 
   const startGame = () => {
+    randomRef.current = newRandom();
     setTotalScore(0);
     setFinalScore(null);
     setProgressInfo(null);
