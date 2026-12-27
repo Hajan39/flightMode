@@ -1,10 +1,11 @@
 import GameResult from "@/components/GameResult";
 import { MatchResult } from "@/components/multiplayer";
+import type { GameLook } from "@/constants/GameLooks";
 import { useTranslation } from "@/hooks/useTranslation";
-
 import type { Versus } from "./useVersus";
 
 interface Props {
+  look: GameLook;
   onRematch: () => void;
   /** Plural base of the points in a match of two people. */
   unit?: "mpPoints" | "mpWinsLabel";
@@ -13,6 +14,7 @@ interface Props {
 
 /** Result of a game started from `VersusMenu`. */
 export default function VersusResult({
+  look,
   onRematch,
   unit = "mpWinsLabel",
   versus,
@@ -42,6 +44,10 @@ export default function VersusResult({
   }
   return (
     <GameResult
+      badge={{
+        color: look.color,
+        icon: winner === 1 ? "hardware-chip" : "trophy",
+      }}
       best={progress.best}
       isNewBest={progress.isNewBest}
       last={progress.previousLast}

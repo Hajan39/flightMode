@@ -1,7 +1,8 @@
 import { FontAwesome5 } from "@expo/vector-icons";
-import { StyleSheet } from "react-native";
+import { View as RNView, StyleSheet } from "react-native";
 
 import BoardMatch, { type BoardRules } from "@/components/versus/BoardMatch";
+import { GAME_LOOKS } from "@/constants/GameLooks";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/i18n/translations";
 
@@ -14,9 +15,12 @@ import {
   chessEnd,
   chessMoves,
   inCheck,
+  KING,
+  KNIGHT,
   kingSquare,
   newChess,
   playChess,
+  QUEEN,
 } from "./logic";
 
 const ICONS = [
@@ -45,16 +49,38 @@ const END_KEYS: Record<ChessEnd, TranslationKey> = {
   stalemate: "chStalemate",
 };
 
+/** The glyph twice: a dark copy just below gives the piece its height. */
 function Piece({ piece, size }: { piece: number; size: number }) {
   const white = piece > 0;
+  const kind = Math.abs(piece);
+  const glyph = size * (kind === BISHOP ? 0.68 : 0.72);
   return (
-    <FontAwesome5
-      color={white ? "#ffffff" : "#1b1b1f"}
-      name={ICONS[Math.abs(piece)]}
-      size={size * (Math.abs(piece) === BISHOP ? 0.66 : 0.68)}
-      solid
-      style={white ? styles.white : styles.black}
-    />
+    <RNView>
+      <FontAwesome5
+        color={white ? "#5a4690" : "#0d0818"}
+        name={ICONS[kind]}
+        size={glyph}
+        solid
+        style={[styles.base, { top: size * 0.06 }]}
+      />
+      <FontAwesome5
+        color={white ? "#fffdf7" : "#2d2445"}
+        name={ICONS[kind]}
+        size={glyph}
+        solid
+        style={white ? styles.white : styles.black}
+      />
+    </RNView>
+  );
+}
+
+function Art() {
+  return (
+    <RNView style={styles.art}>
+      <Piece piece={-KNIGHT} size={84} />
+      <Piece piece={KING} size={124} />
+      <Piece piece={-QUEEN} size={84} />
+    </RNView>
   );
 }
 
@@ -99,8 +125,11 @@ export default function ChessGame() {
 
   return (
     <BoardMatch
+      art={<Art />}
+      darkSquare="#8b6bd0"
       description={t("gameChessDescription")}
       gameId="chess"
+      look={GAME_LOOKS.chess}
       rules={rules}
       title={t("gameChessName")}
     />
@@ -108,6 +137,8 @@ export default function ChessGame() {
 }
 
 const styles = StyleSheet.create({
+  art: { alignItems: "flex-end", flexDirection: "row" },
+  base: { left: 0, position: "absolute" },
   black: {
     textShadowColor: "rgba(255,255,255,0.55)",
     textShadowOffset: { height: 0, width: 0 },

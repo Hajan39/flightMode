@@ -133,6 +133,10 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 4. Changelog
 
+## 2026-12-28
+
+- Novy vzhled her (barevny a hravy): **Minigolf** ma tri svety po 6 jamkach, novou kresbu prekazek, hul a ukazatel sily pri mireni, stopu za mickem a konfety; fyzika, jamky a skore beze zmeny (`games/mini-golf/Course.tsx`). **Sachy, Dama, Sipky, Kulecnik** maji vlastni barvu, obrazek na uvodni obrazovce a plasticke figury, desky a koule (`constants/GameLooks.ts`, `components/GameHero.tsx`).
+
 ## 2026-12-27
 
 - 4 nove klasicke hry (50 → 54): **Sachy**, **Dama** (ceska pravidla), **Sipky** (301), **Kulecnik** (9 kouli). Vsechny proti pocitaci (3 obtiznosti) i ve dvou na jednom telefonu, kulecnik i bez soupere. Spolecny zaklad `components/versus/` a `utils/boardSearch.ts`.

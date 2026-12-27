@@ -22,6 +22,7 @@ import VersusMenu, {
 import VersusResult from "@/components/versus/VersusResult";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS } from "@/constants/GameLooks";
 import { Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -29,6 +30,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 
+import Ball from "./Ball";
 import {
   advance,
   BALL_R,
@@ -64,22 +66,19 @@ const MIN_DRAG = 0.04;
 const BOT_AIM_MS = 900;
 const RAIL_PX = 12;
 
-const CLOTH = "#1f7a55";
-const RAIL = "#5b3a1e";
+/** Rubber edge between the rail and the cloth (part of RAIL_PX). */
+const CUSHION_PX = 3;
+
+const CLOTH = "#1fa06a";
+const CUSHION = "#126b45";
+const RAIL = "#8a4a22";
+/** Length of the cue stick in table widths. */
+const STICK = 0.7;
 const LINE = "rgba(255,255,255,0.85)";
-/** Ball 0 is white, then the usual colours of 1–9. */
-const BALL_COLORS = [
-  "#ffffff",
-  "#f2c230",
-  "#2255b8",
-  "#cf2f2f",
-  "#6b3fa0",
-  "#e8781e",
-  "#0f5d3a",
-  "#7a1f2b",
-  "#1b1b1f",
-  "#e0b400",
-];
+/** Marks on the rail, as shares of the table's sides. */
+const SIDE_MARKS = [0.125, 0.25, 0.375, 0.625, 0.75, 0.875];
+const END_MARKS = [0.25, 0.5, 0.75];
+const LOOK = GAME_LOOKS.pool;
 
 type Mode = Opponent | "solo";
 
@@ -220,11 +219,18 @@ export default function PoolGame() {
   if (mode === null) {
     return (
       <VersusMenu
+        art={<Art />}
         description={t("gamePoolDescription")}
+        look={LOOK}
         onStart={start}
         title={t("gamePoolName")}
       >
-        <VersusButton label={t("plSolo")} onPress={() => start("solo")} />
+        <VersusButton
+          icon="person"
+          label={t("plSolo")}
+          look={LOOK}
+          onPress={() => start("solo")}
+        />
       </VersusMenu>
     );
   }
@@ -267,8 +273,7 @@ export default function PoolGame() {
     y: number,
     r: number,
     key: string,
-    style: object,
-    label?: string
+    style: object
   ) => (
     <RNView
       key={key}
@@ -283,19 +288,7 @@ export default function PoolGame() {
         },
         style,
       ]}
-    >
-      {label ? (
-        <Text
-          allowFontScaling={false}
-          style={[
-            styles.ballText,
-            { fontSize: px(r * 1.05), lineHeight: px(r * 1.3) },
-          ]}
-        >
-          {label}
-        </Text>
-      ) : null}
-    </RNView>
+    />
   );
   const line = (
     x1: number,
@@ -318,6 +311,28 @@ export default function PoolGame() {
           },
         ]}
       />
+    );
+  };
+  /** The cue stick, pulled back further for a harder shot. */
+  const renderStick = (shot: Shot) => {
+    const [cue] = table;
+    const back = BALL_R * 1.4 + shot.power * 0.14 + STICK / 2;
+    const x = cue.x - Math.cos(shot.angle) * back;
+    const y = cue.y - Math.sin(shot.angle) * back;
+    return (
+      <RNView
+        style={[
+          styles.stick,
+          {
+            left: px(x - STICK / 2),
+            top: px(y) - 3,
+            transform: [{ rotate: `${shot.angle}rad` }],
+            width: px(STICK),
+          },
+        ]}
+      >
+        <RNView style={styles.stickTip} />
+      </RNView>
     );
   };
   const renderAim = (shot: Shot) => {
@@ -410,33 +425,69 @@ export default function PoolGame() {
                 style={[styles.rail, dragSurface]}
                 testID="pool-table"
               >
+                {SIDE_MARKS.flatMap((m) => [
+                  <RNView
+                    key={`left${m}`}
+                    style={[
+                      styles.mark,
+                      { left: 3, top: RAIL_PX + px(TABLE_H * m) - 2 },
+                    ]}
+                  />,
+                  <RNView
+                    key={`right${m}`}
+                    style={[
+                      styles.mark,
+                      { right: 3, top: RAIL_PX + px(TABLE_H * m) - 2 },
+                    ]}
+                  />,
+                ])}
+                {END_MARKS.flatMap((m) => [
+                  <RNView
+                    key={`top${m}`}
+                    style={[
+                      styles.mark,
+                      { left: RAIL_PX + px(TABLE_W * m) - 2, top: 3 },
+                    ]}
+                  />,
+                  <RNView
+                    key={`bottom${m}`}
+                    style={[
+                      styles.mark,
+                      { bottom: 3, left: RAIL_PX + px(TABLE_W * m) - 2 },
+                    ]}
+                  />,
+                ])}
                 <RNView
                   pointerEvents="none"
                   style={[
                     styles.cloth,
-                    { height: px(TABLE_H), width: px(TABLE_W) },
+                    {
+                      height: px(TABLE_H) + 2 * CUSHION_PX,
+                      width: px(TABLE_W) + 2 * CUSHION_PX,
+                    },
                   ]}
                 >
+                  <RNView
+                    style={[styles.spotLine, { top: px(TABLE_H * 0.75) }]}
+                  />
                   {POCKETS.map(([x, y]) =>
                     disc(x, y, POCKET_R, `pocket${x}/${y}`, styles.pocket)
                   )}
                   {aim ? renderAim(aim) : null}
                   {table.map((b, i) =>
-                    b.potted
-                      ? null
-                      : disc(
-                          b.x,
-                          b.y,
-                          BALL_R,
-                          `ball${i + 0}`,
-                          {
-                            backgroundColor: BALL_COLORS[i],
-                            borderColor: "rgba(0,0,0,0.45)",
-                            borderWidth: 1,
-                          },
-                          i === 0 ? undefined : String(i)
-                        )
+                    b.potted ? null : (
+                      <RNView
+                        key={`ball${i + 0}`}
+                        style={[
+                          styles.ball,
+                          { left: px(b.x - BALL_R), top: px(b.y - BALL_R) },
+                        ]}
+                      >
+                        <Ball n={i} size={px(2 * BALL_R)} />
+                      </RNView>
+                    )
                   )}
+                  {aim ? renderStick(aim) : null}
                 </RNView>
               </RNView>
             ) : null}
@@ -454,6 +505,7 @@ export default function PoolGame() {
         </A11yOverlayContent>
         {soloResult ? (
           <GameResult
+            badge={{ color: LOOK.color, icon: "trophy" }}
             best={soloResult.best}
             isNewBest={soloResult.isNewBest}
             last={soloResult.previousLast}
@@ -465,6 +517,7 @@ export default function PoolGame() {
           />
         ) : (
           <VersusResult
+            look={LOOK}
             onRematch={() => start(mode)}
             unit="mpPoints"
             versus={versus}
@@ -475,17 +528,38 @@ export default function PoolGame() {
   );
 }
 
+/** Six balls racked in a triangle. */
+const RACK = [
+  [1, 50, 0],
+  [9, 25, 40],
+  [3, 75, 40],
+  [4, 0, 80],
+  [8, 50, 80],
+  [5, 100, 80],
+] as const;
+
+function Art() {
+  return (
+    <RNView style={styles.art}>
+      {RACK.map(([n, left, top]) => (
+        <RNView key={n} style={[styles.artBall, { left, top }]}>
+          <Ball n={n} size={48} />
+        </RNView>
+      ))}
+    </RNView>
+  );
+}
+
 const styles = StyleSheet.create({
   area: { alignItems: "center", flex: 1, justifyContent: "center" },
-  ballText: {
-    color: "#ffffff",
-    fontWeight: FontWeight.black,
-    textAlign: "center",
-    textShadowColor: "#000000",
-    textShadowOffset: { height: 0, width: 0 },
-    textShadowRadius: 2,
+  art: { alignItems: "center", height: 124, width: 150 },
+  artBall: { position: "absolute" },
+  ball: { position: "absolute" },
+  cloth: {
+    backgroundColor: CLOTH,
+    borderColor: CUSHION,
+    borderWidth: CUSHION_PX,
   },
-  cloth: { backgroundColor: CLOTH },
   disc: {
     alignItems: "center",
     justifyContent: "center",
@@ -494,16 +568,44 @@ const styles = StyleSheet.create({
   ghost: { borderColor: LINE, borderWidth: 1.5 },
   hint: { ...TextStyle.hint, minHeight: 20, textAlign: "center" },
   line: { backgroundColor: LINE, height: 2, position: "absolute" },
-  pocket: { backgroundColor: "#0b0f0d" },
+  mark: {
+    backgroundColor: "#ffe2b8",
+    borderRadius: 2,
+    height: 4,
+    position: "absolute",
+    width: 4,
+  },
+  pocket: {
+    backgroundColor: "#0b0f0d",
+    borderColor: "#3c2110",
+    borderWidth: 3,
+  },
   rail: {
     backgroundColor: RAIL,
     borderRadius: 14,
     overflow: "hidden", // trims the pockets to the frame
-    padding: RAIL_PX,
+    padding: RAIL_PX - CUSHION_PX,
   },
   root: { flex: 1, gap: Spacing.sm, padding: Spacing.sm },
   screen: { flex: 1 },
   soloStats: { flex: 1, flexDirection: "row", gap: Spacing.lg },
+  spotLine: {
+    backgroundColor: "rgba(255,255,255,0.22)",
+    height: 2,
+    left: 0,
+    position: "absolute",
+    right: 0,
+  },
   stat: { fontSize: FontSize.md, fontWeight: FontWeight.bold },
+  stick: {
+    alignItems: "flex-end",
+    backgroundColor: "#e2a55b",
+    borderColor: "#6e3a17",
+    borderRadius: 3,
+    borderWidth: 1,
+    height: 6,
+    position: "absolute",
+  },
+  stickTip: { backgroundColor: "#dff1ff", height: 4, width: 8 },
   topRow: { alignItems: "center", flexDirection: "row", gap: Spacing.sm },
 });

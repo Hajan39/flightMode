@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -6,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -16,23 +16,24 @@ import { TurnBanner } from "@/components/multiplayer";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import type { GameLook } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { BotLevel } from "@/utils/boardSearch";
-
 import { useVersus } from "./useVersus";
 import VersusMenu from "./VersusMenu";
 import VersusResult from "./VersusResult";
 
 /** Pause before the computer moves, so the last move can be seen. */
 const BOT_DELAY_MS = 450;
-const LIGHT = "#d8b88a";
-const DARK = "#8f5d38";
+/** Frame around the squares. */
+const FRAME = 8;
 const SELECTED = "#f7c948";
-const LAST_MOVE = "rgba(247,201,72,0.45)";
+const LAST_MOVE_LIGHT = "#f6e59c";
+const LAST_MOVE_DARK = "#d9bd57";
 const ALERT = "rgba(214,48,49,0.75)";
 
 export interface BoardMove {
@@ -68,8 +69,13 @@ export interface BoardRules<S, M extends BoardMove> {
 }
 
 interface Props<S, M extends BoardMove> {
+  /** Picture for the start card. */
+  art: ReactNode;
+  /** Dark squares; the light ones and the frame come from `look`. */
+  darkSquare: string;
   description: string;
   gameId: string;
+  look: GameLook;
   rules: BoardRules<S, M>;
   title: string;
 }
@@ -79,8 +85,11 @@ const squareName = (sq: number) =>
 
 /** Complete screen of a two-player board game: menu, board, undo, result. */
 export default function BoardMatch<S, M extends BoardMove>({
+  art,
+  darkSquare,
   description,
   gameId,
+  look,
   rules,
   title,
 }: Props<S, M>) {
@@ -176,11 +185,19 @@ export default function BoardMatch<S, M extends BoardMove>({
 
   if (opponent === null) {
     return (
-      <VersusMenu description={description} onStart={start} title={title} />
+      <VersusMenu
+        art={art}
+        description={description}
+        look={look}
+        onStart={start}
+        title={title}
+      />
     );
   }
 
-  const cell = Math.floor(Math.min(width - 16, height - 250, 620) / 8);
+  const cell = Math.floor(
+    (Math.min(width - 16, height - 250, 620) - 2 * FRAME) / 8
+  );
   const targets = new Set(
     moves.filter((m) => m.from === selected).map((m) => m.to)
   );
@@ -188,16 +205,17 @@ export default function BoardMatch<S, M extends BoardMove>({
   const alert = rules.alert?.(state) ?? -1;
   const canUndo = history.length > 1 && !botsTurn && !outcome;
 
-  const squareColor = (sq: number) => {
+  const squareColor = (sq: number, dark: boolean) => {
     if (sq === selected) {
       return SELECTED;
     }
     if (sq === alert) {
       return ALERT;
     }
-    return last && (last.from === sq || last.to === sq)
-      ? LAST_MOVE
-      : "transparent";
+    if (last && (last.from === sq || last.to === sq)) {
+      return dark ? LAST_MOVE_DARK : LAST_MOVE_LIGHT;
+    }
+    return "transparent";
   };
 
   return (
@@ -219,7 +237,15 @@ export default function BoardMatch<S, M extends BoardMove>({
             </RNView>
 
             <RNView
-              style={[styles.board, { height: cell * 8, width: cell * 8 }]}
+              style={[
+                styles.board,
+                {
+                  backgroundColor: look.edge,
+                  borderColor: look.edge,
+                  height: cell * 8 + 2 * FRAME,
+                  width: cell * 8 + 2 * FRAME,
+                },
+              ]}
               testID="board"
             >
               {Array.from({ length: 64 }, (_, sq) => {
@@ -238,7 +264,7 @@ export default function BoardMatch<S, M extends BoardMove>({
                     style={[
                       styles.center,
                       {
-                        backgroundColor: dark ? DARK : LIGHT,
+                        backgroundColor: dark ? darkSquare : look.soft,
                         height: cell,
                         width: cell,
                       },
@@ -249,9 +275,31 @@ export default function BoardMatch<S, M extends BoardMove>({
                       style={[
                         StyleSheet.absoluteFill,
                         styles.center,
-                        { backgroundColor: squareColor(sq) },
+                        { backgroundColor: squareColor(sq, dark) },
                       ]}
                     >
+                      {sq % 8 === 0 ? (
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.rank,
+                            { color: dark ? look.soft : look.edge },
+                          ]}
+                        >
+                          {8 - Math.floor(sq / 8)}
+                        </Text>
+                      ) : null}
+                      {sq >= 56 ? (
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.file,
+                            { color: dark ? look.soft : look.edge },
+                          ]}
+                        >
+                          {"abcdefgh"[sq % 8]}
+                        </Text>
+                      ) : null}
                       {rules.renderPiece(state, sq, cell)}
                       {target ? (
                         <RNView
@@ -265,10 +313,12 @@ export default function BoardMatch<S, M extends BoardMove>({
                                   width: cell * 0.94,
                                 }
                               : {
-                                  backgroundColor: "rgba(20,90,50,0.6)",
+                                  backgroundColor: SELECTED,
+                                  borderColor: "rgba(0,0,0,0.45)",
                                   borderRadius: cell / 2,
-                                  height: cell * 0.3,
-                                  width: cell * 0.3,
+                                  borderWidth: 2,
+                                  height: cell * 0.38,
+                                  width: cell * 0.38,
                                 },
                           ]}
                         />
@@ -287,7 +337,10 @@ export default function BoardMatch<S, M extends BoardMove>({
                     accessibilityRole="button"
                     key={rules.choiceLabel?.(move) ?? i}
                     onPress={() => play(move)}
-                    style={[styles.choice, { borderColor: theme.tint }]}
+                    style={[
+                      styles.choice,
+                      { backgroundColor: look.color, borderColor: look.edge },
+                    ]}
                   >
                     {rules.renderChoice?.(state, move, 44)}
                   </Pressable>
@@ -308,16 +361,25 @@ export default function BoardMatch<S, M extends BoardMove>({
               onPress={undo}
               style={[
                 styles.undo,
-                { borderColor: theme.border, opacity: canUndo ? 1 : 0.4 },
+                {
+                  backgroundColor: theme.card,
+                  borderColor: theme.border,
+                  opacity: canUndo ? 1 : 0.4,
+                },
               ]}
             >
+              <Ionicons color={theme.tint} name="arrow-undo" size={18} />
               <Text style={[styles.undoText, { color: theme.tint }]}>
                 {t("solUndo")}
               </Text>
             </Pressable>
           </ScrollView>
         </A11yOverlayContent>
-        <VersusResult onRematch={() => start(opponent)} versus={versus} />
+        <VersusResult
+          look={look}
+          onRematch={() => start(opponent)}
+          versus={versus}
+        />
       </View>
     </A11yOverlayScope>
   );
@@ -325,7 +387,9 @@ export default function BoardMatch<S, M extends BoardMove>({
 
 const styles = StyleSheet.create({
   board: {
-    borderRadius: 4,
+    borderRadius: Radius.card,
+    borderWidth: FRAME,
+    boxShadow: "0px 6px 14px rgba(0,0,0,0.28)",
     flexDirection: "row",
     flexWrap: "wrap",
     overflow: "hidden",
@@ -333,7 +397,6 @@ const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   choice: {
     alignItems: "center",
-    backgroundColor: DARK,
     borderRadius: Radius.md,
     borderWidth: 2,
     height: 56,
@@ -342,11 +405,25 @@ const styles = StyleSheet.create({
   },
   choices: { flexDirection: "row", gap: Spacing.sm, minHeight: 56 },
   content: { flex: 1 },
+  file: {
+    bottom: 0,
+    fontSize: 9,
+    fontWeight: FontWeight.bold,
+    position: "absolute",
+    right: 2,
+  },
   note: {
     fontSize: FontSize.md,
     fontWeight: FontWeight.bold,
     minHeight: 24,
     textAlign: "center",
+  },
+  rank: {
+    fontSize: 9,
+    fontWeight: FontWeight.bold,
+    left: 2,
+    position: "absolute",
+    top: 0,
   },
   root: {
     alignItems: "center",
@@ -356,7 +433,7 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
   },
   screen: { flex: 1 },
-  target: { borderColor: "rgba(20,90,50,0.75)", position: "absolute" },
+  target: { borderColor: SELECTED, position: "absolute" },
   topRow: {
     alignItems: "center",
     alignSelf: "stretch",
@@ -367,6 +444,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: Radius.button,
     borderWidth: 1,
+    flexDirection: "row",
+    gap: Spacing.sm,
     justifyContent: "center",
     minHeight: 44,
     paddingHorizontal: Spacing.xl,
