@@ -12,6 +12,9 @@ import Colors, {
   Tile2048High,
 } from "@/constants/Colors";
 
+import { GAME_LOOKS, LEVEL_LOOKS, ON_LOOK } from "@/constants/GameLooks";
+import { WORLDS } from "@/games/mini-golf/Course";
+
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
 function channel(c: number): number {
@@ -140,5 +143,16 @@ describe("game color sets", () => {
       .filter(([bg, fg]) => contrast(fg, bg) < AA_LARGE)
       .map(([bg]) => bg);
     expect(failures).toEqual([]);
+  });
+});
+
+describe("colourful game looks", () => {
+  const fills = [
+    ...Object.entries(GAME_LOOKS).map(([id, l]) => [id, l.color]),
+    ...Object.entries(LEVEL_LOOKS).map(([id, l]) => [id, l.color]),
+    ...WORLDS.map((w, i) => [`mini-golf world ${i + 1}`, w.dark]),
+  ];
+  it.each(fills)("%s: white text is AA", (_, fill) => {
+    expect(contrast(ON_LOOK, fill)).toBeGreaterThanOrEqual(AA_TEXT);
   });
 });

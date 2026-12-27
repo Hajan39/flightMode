@@ -20,11 +20,13 @@ import VersusMenu, { type Opponent } from "@/components/versus/VersusMenu";
 import VersusResult from "@/components/versus/VersusResult";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 
+import Dart, { DART_SIZE } from "./Dart";
 import {
   botThrow,
   DARTS_PER_TURN,
@@ -52,7 +54,8 @@ const BOT_THROW_MS = 850;
 const TURN_PAUSE_MS = 1500;
 /** Nobody hits exactly where they aim. */
 const HAND_SPREAD = 0.012;
-const DART = "#ff5d3a";
+const AIM = "#ff5d3a";
+const LOOK = GAME_LOOKS.darts;
 
 interface Hold {
   /** Page position of the board's corner. */
@@ -194,7 +197,9 @@ export default function DartsGame() {
   if (opponent === null) {
     return (
       <VersusMenu
+        art={<Art />}
         description={t("gameDartsDescription")}
+        look={LOOK}
         onStart={start}
         title={t("gameDartsName")}
       />
@@ -235,10 +240,20 @@ export default function DartsGame() {
                 key={`dart-${i + 1}`}
                 style={[
                   styles.slot,
-                  { backgroundColor: theme.card, borderColor: theme.border },
+                  game.darts[i]
+                    ? { backgroundColor: LOOK.color, borderColor: LOOK.edge }
+                    : {
+                        backgroundColor: theme.card,
+                        borderColor: theme.border,
+                      },
                 ]}
               >
-                <Text style={styles.slotText}>
+                <Text
+                  style={[
+                    styles.slotText,
+                    game.darts[i] ? { color: ON_LOOK } : null,
+                  ]}
+                >
                   {game.darts[i]?.label ?? "·"}
                 </Text>
               </RNView>
@@ -280,7 +295,9 @@ export default function DartsGame() {
                       entering={ZoomIn.duration(120)}
                       key={`stuck-${i + 1}`}
                       style={[styles.dart, place(p)]}
-                    />
+                    >
+                      <Dart color={players[game.turn].color} />
+                    </Animated.View>
                   ))}
                   {aim ? (
                     <RNView style={[styles.aim, place(aim)]}>
@@ -303,9 +320,24 @@ export default function DartsGame() {
             {hint}
           </Text>
         </A11yOverlayContent>
-        <VersusResult onRematch={() => start(opponent)} versus={versus} />
+        <VersusResult
+          look={LOOK}
+          onRematch={() => start(opponent)}
+          versus={versus}
+        />
       </View>
     </A11yOverlayScope>
+  );
+}
+
+function Art() {
+  return (
+    <RNView style={styles.art}>
+      <Image source={BOARD} style={styles.art} />
+      <RNView style={styles.artDart}>
+        <Dart color="#ffd54f" />
+      </RNView>
+    </RNView>
   );
 }
 
@@ -326,28 +358,24 @@ const styles = StyleSheet.create({
     width: 36,
   },
   aimAcross: {
-    backgroundColor: DART,
+    backgroundColor: AIM,
     height: 2,
     position: "absolute",
     width: 22,
   },
   aimDown: {
-    backgroundColor: DART,
+    backgroundColor: AIM,
     height: 22,
     position: "absolute",
     width: 2,
   },
   area: { alignItems: "center", flex: 1, justifyContent: "center" },
+  art: { height: 124, width: 124 },
+  artDart: { left: 62, position: "absolute", top: 18 },
   dart: {
-    backgroundColor: DART,
-    borderColor: "#ffffff",
-    borderRadius: 7,
-    borderWidth: 2,
-    height: 14,
-    marginLeft: -7,
-    marginTop: -7,
+    marginLeft: -DART_SIZE / 2,
+    marginTop: -DART_SIZE / 2,
     position: "absolute",
-    width: 14,
   },
   hint: { ...TextStyle.hint, minHeight: 20, textAlign: "center" },
   root: { flex: 1, gap: Spacing.sm, padding: Spacing.sm },

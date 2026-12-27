@@ -11,8 +11,9 @@ SS = 3  # drawn larger and scaled down for smooth edges
 # black frame with the numbers. Keep in sync with BOARD_R in games/darts/index.tsx.
 BOARD_R = 0.8
 NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]
-BLACK, CREAM, RED, GREEN = "#1d1d1f", "#f0dfb8", "#c8352b", "#23804a"
-WIRE = "#b9b9b9"
+BLACK, CREAM, RED, GREEN = "#2b2140", "#ffe9bf", "#e8384f", "#17a673"
+WIRE = "#e8e2f2"
+FRAME, RIM = "#1a1330", "#b4234a"
 
 n = SIZE * SS
 c = n / 2
@@ -25,7 +26,8 @@ def disc(r, fill):
     draw.ellipse([c - r, c - r, c + r, c + r], fill=fill)
 
 
-disc(c - SS, "#111113")
+disc(c - SS, RIM)
+disc(c - 12 * SS, FRAME)
 for outer, pair in (
     (170, (RED, GREEN)),
     (162, (BLACK, CREAM)),

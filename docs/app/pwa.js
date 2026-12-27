@@ -5,7 +5,7 @@ const IOS = /iPhone|iPad|iPod/;
 const CHECK_EVERY_MS = 60_000;
 
 // Shown in Settings, so people can tell which version they have.
-globalThis.flightModeWebBuild = "2026-12-27T22:52";
+globalThis.flightModeWebBuild = "2026-12-27T23:46";
 
 (() => {
   if (!("serviceWorker" in navigator)) {

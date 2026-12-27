@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps, ReactNode } from "react";
 import {
   Pressable,
   View as RNView,
@@ -6,11 +7,13 @@ import {
   StyleSheet,
 } from "react-native";
 
+import GameHero from "@/components/GameHero";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { type GameLook, LEVEL_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
-import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
+import { TextStyle } from "@/constants/Typography";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { BotLevel } from "@/utils/boardSearch";
@@ -19,17 +22,22 @@ import type { BotLevel } from "@/utils/boardSearch";
 export type Opponent = BotLevel | "friend";
 
 interface Props {
+  /** Picture of the game on the start card, about 120 points tall. */
+  art: ReactNode;
   /** Extra start buttons, e.g. a solo mode (use `VersusButton`). */
   children?: ReactNode;
   description: string;
+  look: GameLook;
   onStart: (opponent: Opponent) => void;
   title: string;
 }
 
 /** Start screen of the games for one (against the computer) or two. */
 export default function VersusMenu({
+  art,
   children,
   description,
+  look,
   onStart,
   title,
 }: Props) {
@@ -46,10 +54,7 @@ export default function VersusMenu({
       contentContainerStyle={styles.menu}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>{title}</Text>
-      <Text style={[styles.desc, { color: theme.mutedText }]}>
-        {description}
-      </Text>
+      <GameHero art={art} description={description} look={look} title={title} />
       {children}
       <Text style={[styles.section, { color: theme.mutedText }]}>
         {t("vsAgainstComputer")}
@@ -61,7 +66,9 @@ export default function VersusMenu({
             grow
             key={level}
             label={label}
+            look={LEVEL_LOOKS[level]}
             onPress={() => onStart(level)}
+            stars={LEVEL_LOOKS[level].stars}
           />
         ))}
       </RNView>
@@ -69,7 +76,9 @@ export default function VersusMenu({
         {t("vsOnePhone")}
       </Text>
       <VersusButton
+        icon="people"
         label={t("vsTwoPlayers")}
+        look={look}
         onPress={() => onStart("friend")}
       />
     </ScrollView>
@@ -79,16 +88,22 @@ export default function VersusMenu({
 export function VersusButton({
   accessibilityLabel,
   grow,
+  icon,
   label,
+  look,
   onPress,
+  stars = 0,
 }: {
   accessibilityLabel?: string;
   /** Shares a row equally with its neighbours. */
   grow?: boolean;
+  icon?: ComponentProps<typeof Ionicons>["name"];
   label: string;
+  look: Pick<GameLook, "color" | "edge">;
   onPress: () => void;
+  /** 1–3 filled stars above the label. */
+  stars?: number;
 }) {
-  const theme = Colors[useColorScheme()];
   const haptic = useHaptic();
   return (
     <Pressable
@@ -101,16 +116,28 @@ export function VersusButton({
       style={({ pressed }) => [
         styles.button,
         grow && styles.grow,
-        { backgroundColor: theme.tint, opacity: pressed ? 0.8 : 1 },
+        { backgroundColor: look.color, borderBottomColor: look.edge },
+        pressed && styles.pressed,
       ]}
     >
-      <Text
-        adjustsFontSizeToFit
-        numberOfLines={1}
-        style={[styles.buttonText, { color: theme.onTint }]}
-      >
-        {label}
-      </Text>
+      {stars > 0 ? (
+        <RNView style={styles.stars}>
+          {[1, 2, 3].map((n) => (
+            <Ionicons
+              color={ON_LOOK}
+              key={n}
+              name={n <= stars ? "star" : "star-outline"}
+              size={14}
+            />
+          ))}
+        </RNView>
+      ) : null}
+      <RNView style={styles.labelRow}>
+        {icon ? <Ionicons color={ON_LOOK} name={icon} size={20} /> : null}
+        <Text adjustsFontSizeToFit numberOfLines={1} style={styles.buttonText}>
+          {label}
+        </Text>
+      </RNView>
     </Pressable>
   );
 }
@@ -119,15 +146,22 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     alignSelf: "stretch",
-    borderRadius: Radius.button,
+    borderBottomWidth: 4,
+    borderRadius: Radius.panel,
+    gap: Spacing.xs,
     justifyContent: "center",
-    minHeight: 48,
+    minHeight: 56,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.md,
   },
-  buttonText: { ...TextStyle.buttonSecondary, textAlign: "center" },
-  desc: { ...TextStyle.hint, lineHeight: 20, textAlign: "center" },
+  buttonText: {
+    ...TextStyle.buttonSecondary,
+    color: ON_LOOK,
+    flexShrink: 1,
+    textAlign: "center",
+  },
   grow: { alignSelf: "auto", flex: 1 },
+  labelRow: { alignItems: "center", flexDirection: "row", gap: Spacing.sm },
   menu: {
     alignItems: "center",
     alignSelf: "center",
@@ -138,11 +172,9 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
     width: "100%",
   },
+  // The button sinks onto its lower edge.
+  pressed: { borderBottomWidth: 1, marginTop: 3 },
   row: { alignSelf: "stretch", flexDirection: "row", gap: Spacing.sm },
   section: { ...TextStyle.statLabel, marginTop: Spacing.sm },
-  title: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
-    textAlign: "center",
-  },
+  stars: { flexDirection: "row", gap: 2 },
 });

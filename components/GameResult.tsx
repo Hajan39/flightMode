@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { type ComponentProps, useEffect } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 
@@ -15,6 +15,8 @@ import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface Props {
+  /** Filled round picture instead of the small trophy. */
+  badge?: { color: string; icon: ComponentProps<typeof Ionicons>["name"] };
   /** All-time best score for this game. */
   best?: number;
   /** Optional formatter for any numeric stat (score / best / last). */
@@ -34,6 +36,7 @@ interface Props {
 }
 
 export default function GameResult({
+  badge,
   title,
   score,
   subtitle,
@@ -103,6 +106,11 @@ export default function GameResult({
           { backgroundColor: theme.elevated, borderColor: theme.border },
         ]}
       >
+        {badge ? (
+          <RNView style={[styles.badge, { backgroundColor: badge.color }]}>
+            <Ionicons color="#ffffff" name={badge.icon} size={36} />
+          </RNView>
+        ) : null}
         {isNewBest ? (
           <Animated.View
             entering={
@@ -117,7 +125,8 @@ export default function GameResult({
               {t("gameNewBest")}
             </Text>
           </Animated.View>
-        ) : (
+        ) : null}
+        {isNewBest || badge ? null : (
           <Ionicons color={theme.tint} name="trophy-outline" size={32} />
         )}
 
@@ -244,6 +253,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: Spacing.sm,
     marginTop: Spacing.md,
+  },
+  badge: {
+    alignItems: "center",
+    borderRadius: 36,
+    height: 72,
+    justifyContent: "center",
+    width: 72,
   },
   btnPrimary: {
     alignItems: "center",

@@ -1,7 +1,8 @@
 import { FontAwesome5 } from "@expo/vector-icons";
-import { View as RNView } from "react-native";
+import { View as RNView, StyleSheet } from "react-native";
 
 import BoardMatch, { type BoardRules } from "@/components/versus/BoardMatch";
+import { GAME_LOOKS } from "@/constants/GameLooks";
 import { useTranslation } from "@/hooks/useTranslation";
 
 import {
@@ -15,30 +16,60 @@ import {
   QUEEN,
 } from "./logic";
 
+/** A thick disc: the lower edge, the top and a ring pressed into it. */
 function Piece({ piece, size }: { piece: number; size: number }) {
   const white = piece > 0;
-  const width = size * 0.78;
+  const d = size * 0.78;
+  const ring = d * 0.66;
+  const round = { borderRadius: d / 2, height: d, width: d };
   return (
-    <RNView
-      style={{
-        alignItems: "center",
-        backgroundColor: white ? "#fdf8ee" : "#2a2a30",
-        borderColor: white ? "#9b8a6a" : "#000000",
-        borderRadius: width / 2,
-        borderWidth: Math.max(2, size * 0.06),
-        height: width,
-        justifyContent: "center",
-        width,
-      }}
-    >
-      {Math.abs(piece) === QUEEN ? (
-        <FontAwesome5
-          color={white ? "#a8610a" : "#f7c948"}
-          name="crown"
-          size={size * 0.34}
-          solid
-        />
-      ) : null}
+    <RNView style={{ height: d * 1.1, width: d }}>
+      <RNView
+        style={[
+          round,
+          styles.edge,
+          { backgroundColor: white ? "#b3a27e" : "#08080c", top: d * 0.1 },
+        ]}
+      />
+      <RNView
+        style={[
+          round,
+          styles.center,
+          { backgroundColor: white ? "#fffaf0" : "#34343f" },
+        ]}
+      >
+        <RNView
+          style={[
+            styles.center,
+            {
+              borderColor: white ? "#dccfb2" : "#565666",
+              borderRadius: ring / 2,
+              borderWidth: Math.max(1.5, d * 0.06),
+              height: ring,
+              width: ring,
+            },
+          ]}
+        >
+          {Math.abs(piece) === QUEEN ? (
+            <FontAwesome5
+              color={white ? "#b45309" : "#f7c948"}
+              name="crown"
+              size={d * 0.36}
+              solid
+            />
+          ) : null}
+        </RNView>
+      </RNView>
+    </RNView>
+  );
+}
+
+function Art() {
+  return (
+    <RNView style={styles.art}>
+      <Piece piece={-1} size={92} />
+      <Piece piece={QUEEN} size={132} />
+      <Piece piece={-1} size={92} />
     </RNView>
   );
 }
@@ -77,10 +108,19 @@ export default function CheckersGame() {
 
   return (
     <BoardMatch
+      art={<Art />}
+      darkSquare="#4a90d0"
       description={t("gameCheckersDescription")}
       gameId="checkers"
+      look={GAME_LOOKS.checkers}
       rules={rules}
       title={t("gameCheckersName")}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  art: { alignItems: "center", flexDirection: "row", gap: 4 },
+  center: { alignItems: "center", justifyContent: "center" },
+  edge: { position: "absolute" },
+});
