@@ -13,7 +13,6 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -24,6 +23,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
@@ -519,6 +519,7 @@ export default function WordSearchGame() {
               ref={boardRef}
               style={[
                 styles.board,
+                dragSurface,
                 { gap: GAP, transform: [{ translateX: shakeTranslate }] },
               ]}
             >

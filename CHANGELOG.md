@@ -9,6 +9,7 @@ and this project adheres to Semantic Versioning.
 
 ### Added
 
+- **Chess, Draughts, Darts and Pool:** four classics against the computer (easy, medium, hard) or for two on one phone. Chess has all the rules and a move can be taken back; in darts you hold, aim and let go; pool shows where the balls will go and can also be played alone.
 - **Daily game, the same for everyone:** every day one game with one level, computed from the date, so everybody gets the same one without internet. Seven games take turns (Mini Golf, Number Guess, Sudoku, Find It on the Map, Cabin Lights, Mahjong, Sliding Puzzle). The first finished game of the day counts, and the result can be shared from Home.
 - **Mini Golf:** 18 holes with bunkers, ice, water, wind, tunnels, propellers and sliding gates. Drag back and let go to shoot; stars by par.
 - **Number Guess:** find a secret number with 4, 5 or 6 digits in 6 tries; coloured digits plus an arrow that says higher or lower.
@@ -30,6 +31,8 @@ and this project adheres to Semantic Versioning.
 
 ### Fixed
 
+- **Web app on the iPhone:** a new version no longer waits until the app is completely closed. It downloads in the background, a message offers to load it, and the next start always shows it. Settings shows the version in use.
+- **Web app:** Safari no longer interrupts dragging in games (golf, map, solitaire, block and maze games …) or zooms the page instead of the map.
 - **Sky Pixels:** tapping a wrong square no longer turns it into an X, which gave the picture away. The square stays filled until you clear it, and the numbers of a row or column turn red only when they can no longer fit. That is what counts as a mistake now. A hint also takes back a wrong fill. Rules updated in all 12 languages.
 - **Word Guess:** a correct letter in the right place is green, as the rules say (it used the blue or pink accent colour of the theme).
 - **Runway Landing:** the target zone is green, as the rules say.

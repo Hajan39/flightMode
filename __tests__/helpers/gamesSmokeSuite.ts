@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native";
 import type { ReactTestInstance } from "react-test-renderer";
 
 import { type GameDefinition, gameRegistry } from "@/data/games";
+import { checkersBot, newCheckers, playCheckers } from "@/games/checkers/logic";
 import { SCRAMBLE_WORDS } from "@/games/word-scramble/words";
 import { CLASSIC_WORDS } from "@/games/word-search/words";
 import {
@@ -435,6 +436,75 @@ async function playMiniGolf(h: Harness) {
   });
 }
 
+/** The shortest checkmate, two people on one phone. */
+async function playFoolsMate(h: Harness) {
+  h.press("vsTwoPlayers");
+  const squares = ["f2", "f3", "e7", "e5", "g2", "g4", "d8", "h4"];
+  await repeat(squares.length, async (i) => {
+    must(
+      h.press((l) => l.startsWith(squares[i])),
+      squares[i]
+    );
+    await h.advance(100);
+  });
+}
+
+/** Two people play the computer's own moves until somebody wins. */
+async function playCheckersGame(h: Harness) {
+  h.press("vsTwoPlayers");
+  const name = (sq: number) => `${"abcdefgh"[sq % 8]}${8 - Math.floor(sq / 8)}`;
+  let state = newCheckers();
+  await untilEnd(h, 300, async () => {
+    const level = state.turn === 1 ? "medium" : "easy";
+    const move = must(checkersBot(state, level), "legal move");
+    // A piece in the middle of a multiple capture is already selected.
+    if (state.chain < 0) {
+      h.press((l) => l.startsWith(name(move.from)));
+    }
+    must(
+      h.press((l) => l.startsWith(name(move.to))),
+      name(move.to)
+    );
+    state = playCheckers(state, move);
+    await h.advance(100);
+  });
+}
+
+/** Weak throws at the middle; the hard computer gets to zero first. */
+async function playDarts(h: Harness) {
+  h.press((l) => l.endsWith("difficultyHard"));
+  h.layoutAll();
+  await untilEnd(h, 400, async () => {
+    const board = h.r.root.findByProps({ testID: "dartboard" });
+    if (board.props.onStartShouldSetResponder()) {
+      h.act(() => board.props.onResponderGrant(touchEvent(150, 214)));
+      await h.advance(400);
+      h.act(() => board.props.onResponderRelease(touchEvent(150, 214)));
+    }
+    await h.advance(1000);
+  });
+}
+
+/** Random shots; the hard computer pots five balls first. */
+async function playPool(h: Harness) {
+  h.press((l) => l.endsWith("difficultyHard"));
+  h.layoutAll();
+  await untilEnd(h, 80, async (i) => {
+    const table = h.r.root.findByProps({ testID: "pool-table" });
+    if (table.props.onStartShouldSetResponder()) {
+      const to = touchEvent(100 + 60 * Math.sin(i), 160);
+      h.act(() => table.props.onResponderGrant(touchEvent(100, 100)));
+      h.act(() => table.props.onResponderMove(to));
+      h.act(() =>
+        h.r.root
+          .findByProps({ testID: "pool-table" })
+          .props.onResponderRelease(to)
+      );
+    }
+    await h.advance(4000, 50);
+  });
+}
+
 /* -------------------------------------------------------------- specs */
 
 interface Spec {
@@ -459,10 +529,13 @@ const SPECS: Record<string, Spec> = {
   "cargo-blocks": { budget: 240_000, weight: 2 },
   "cargo-catch": {},
   "category-blitz": { budget: 300_000, weight: 3 },
+  checkers: { driver: playCheckersGame, weight: 3 },
+  chess: { driver: playFoolsMate },
   "color-clash": {},
   "cross-air-radar": { driver: playAirRadar, weight: 5 },
   "cross-code-breaker": { driver: playCodeBreaker, weight: 6 },
   "cross-liars-dice": {},
+  darts: { driver: playDarts, weight: 2 },
   "duel-connect4": {},
   "duel-dice": {},
   "duel-emoji-find": { driver: playEmojiFind, weight: 6 },
@@ -480,6 +553,7 @@ const SPECS: Record<string, Spec> = {
   nonogram: { driver: hintSolver("hint") },
   "number-guess": { driver: playNumberGuess },
   "odd-one-out": {},
+  pool: { driver: playPool, weight: 3 },
   quiz: {},
   reaction: { driver: playReaction },
   "runway-jam": { driver: playRunwayJam },

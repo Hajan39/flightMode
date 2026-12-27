@@ -27,7 +27,7 @@ const HEAD = `<meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FlightMode">
-<style>html{overscroll-behavior:none;-webkit-text-size-adjust:100%}body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<style>html{overscroll-behavior:none;-webkit-text-size-adjust:100%}body{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}</style>
 <script src="${BASE}/pwa.js" defer></script>
 </head>`;
 
@@ -97,7 +97,9 @@ for (const file of [
 }
 writeFileSync(
   join(OUT, "pwa.js"),
-  readFileSync(join(SRC, "pwa.js"), "utf8").replace("__BASE__", BASE)
+  readFileSync(join(SRC, "pwa.js"), "utf8")
+    .replace("__BASE__", BASE)
+    .replace("__BUILD__", new Date().toISOString().slice(0, 16))
 );
 
 const files = listFiles();

@@ -17,6 +17,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { Tile2048Colors, Tile2048High } from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
@@ -266,6 +267,7 @@ export default function TwentyFortyEightGame() {
       {...swipeProps}
       style={[
         styles.grid,
+        dragSurface,
         {
           backgroundColor: theme.surface,
           borderColor: theme.border,

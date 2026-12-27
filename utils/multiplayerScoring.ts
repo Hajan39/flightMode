@@ -92,8 +92,12 @@ export const BEST_RUN_KEY = "mp:bestRun";
  * mix in non-match runs — never used to seed the host counters.
  */
 export const GAMES_WITH_SOLO_PATHS: readonly string[] = [
+  "checkers",
+  "chess",
+  "darts",
   "duel-hangman",
   "emoji-story",
+  "pool",
   "seat-neighbor",
   "tilt-balance",
 ];
@@ -201,4 +205,8 @@ export const MULTIPLAYER_GAME_IDS = [
   "emoji-story",
   "category-blitz",
   "tilt-balance",
+  "chess",
+  "checkers",
+  "darts",
+  "pool",
 ] as const;

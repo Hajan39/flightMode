@@ -7,12 +7,12 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-
 import KidsCelebration from "@/components/kids/KidsCelebration";
 import KidsShape from "@/components/kids/KidsShape";
 import KidsStars from "@/components/kids/KidsStars";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import type { KidsGameProps } from "@/data/kidsGames";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -134,7 +134,12 @@ function Piece({
       onResponderRelease={release}
       onResponderTerminate={release}
       onStartShouldSetResponder={() => true}
-      style={[styles.piece, { height: size, left, top, width: size }, animated]}
+      style={[
+        styles.piece,
+        dragSurface,
+        { height: size, left, top, width: size },
+        animated,
+      ]}
       testID={`kids-shape-piece-${shape}`}
     >
       <KidsShape color={SHAPE_COLOR[shape]} shape={shape} size={size} />

@@ -8,7 +8,6 @@ import {
   View as RNView,
   StyleSheet,
 } from "react-native";
-
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -19,6 +18,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { gravityTilt } from "@/games/tilt-balance/logic";
@@ -524,7 +524,11 @@ export default function MazeMuncherGame() {
         onResponderMove={onSwipeMove}
         onResponderTerminationRequest={() => false}
         onStartShouldSetResponder={() => phase === "playing" && !paused}
-        style={[styles.root, { backgroundColor: theme.background }]}
+        style={[
+          styles.root,
+          dragSurface,
+          { backgroundColor: theme.background },
+        ]}
       >
         <A11yOverlayContent style={styles.container}>
           <RNView style={styles.topBar}>

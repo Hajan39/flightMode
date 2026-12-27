@@ -18,6 +18,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -1330,6 +1331,7 @@ export default function SkyDefenseGame() {
               ref={boardViewRef}
               style={[
                 s.board,
+                dragSurface,
                 {
                   backgroundColor: theme.surface,
                   borderColor: theme.border,

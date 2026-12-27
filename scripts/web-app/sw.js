@@ -66,16 +66,21 @@ async function install() {
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
+  // iOS rarely really closes a Home Screen app, so an update must not wait for
+  // that: from now on every page load gets the new version. A page that is
+  // still open keeps its old files (see `respond` and `dropOlder`).
+  await self.skipWaiting();
 }
 
-async function activate() {
-  const names = await caches.keys();
-  await Promise.all(
-    names
-      .filter((name) => name.startsWith(PREFIX) && name !== CACHE)
-      .map((name) => caches.delete(name))
-  );
-  await self.clients.claim();
+/**
+ * Deletes versions older than this one (caches are listed oldest first; a
+ * newer one may be downloading). Called when a page of this version loads,
+ * so the page that was open during the update could still use its old files.
+ */
+async function dropOlder() {
+  const names = (await caches.keys()).filter((n) => n.startsWith(PREFIX));
+  const older = names.slice(0, Math.max(0, names.indexOf(CACHE)));
+  await Promise.all(older.map((name) => caches.delete(name)));
 }
 
 /** Safari plays audio only from a server that answers Range requests. */
@@ -103,7 +108,9 @@ async function partial(response, header) {
 
 async function respond(request, file) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(urlOf(file));
+  // A page of the previous version asks for its own hashed files.
+  const cached =
+    (await cache.match(urlOf(file))) ?? (await caches.match(urlOf(file)));
   if (!cached) {
     return fetch(request);
   }
@@ -112,7 +119,9 @@ async function respond(request, file) {
 }
 
 self.addEventListener("install", (event) => event.waitUntil(install()));
-self.addEventListener("activate", (event) => event.waitUntil(activate()));
+self.addEventListener("activate", (event) =>
+  event.waitUntil(self.clients.claim())
+);
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const { scope } = self.registration;
@@ -126,7 +135,8 @@ self.addEventListener("fetch", (event) => {
   );
   if (request.mode === "navigate") {
     event.respondWith(respond(request, resolvePage(path)));
-  } else if (known.has(path)) {
+    event.waitUntil(dropOlder());
+  } else if (known.has(path) || HASHED.test(path)) {
     event.respondWith(respond(request, path));
   }
 });

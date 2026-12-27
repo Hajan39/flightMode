@@ -6,6 +6,7 @@ import {
   View as RNView,
   StyleSheet,
 } from "react-native";
+import { dragSurface } from "@/constants/dragSurface";
 
 import {
   type Camera,
@@ -176,7 +177,7 @@ export default function WorldMap({
       }}
       onResponderTerminationRequest={() => false}
       onStartShouldSetResponder={() => true}
-      style={styles.map}
+      style={[styles.map, dragSurface]}
       testID="world-map"
     >
       <RNView pointerEvents="none" style={StyleSheet.absoluteFill}>

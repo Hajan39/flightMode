@@ -83,7 +83,7 @@ Theme modes: `system / light / dark / crazy` (free) + `midnight / sunset` (Plus)
 
 ## Games
 
-50 games. Single source of truth: **`data/games.ts`** exports `gameRegistry`, `gamesById`, `dailyChallengeGames`, `playTogetherGames`, `getGameById()`.
+54 games. Single source of truth: **`data/games.ts`** exports `gameRegistry`, `gamesById`, `dailyChallengeGames`, `playTogetherGames`, `getGameById()`.
 
 Each game is a self-contained module at `games/<id>/index.tsx`. All games must call `useGameStore().updateProgress()` to record results.
 
@@ -141,6 +141,14 @@ Each game is a self-contained module at `games/<id>/index.tsx`. All games must c
 | `mini-golf` | reflex | medium | 18 free holes (`holes.ts`), slingshot aiming, fixed-step physics in `logic.ts` (walls, sand, ice, water, wind, tunnels, propellers, sliding gates); `levelStars`; the test replays a within-par solution of every hole; `generateHole` makes the daily hole |
 | `number-guess` | brain | medium | Wordle-style with 4/5/6 digits, 6 tries, plus a higher/lower arrow per guess |
 | `map-pin` | brain | medium | Pin 8 places on a bundled world map (World / Europe; borders + countries can be hidden); 96 places in `data/mapPlaces.ts`, names in `data/mapPlaceNames.ts` + `destinationNames`; images drawn by `scripts/build-world-map.mjs` from Natural Earth (public domain) |
+| `chess` | strategy | hard | Full rules (castling, en passant, promotion, all draws; move counts tested against published perft values); computer (3 levels) or two people; undo |
+| `checkers` | strategy | medium | Draughts with Czech rules (men capture forwards only, flying queens, compulsory capture, queen first); same screen as chess |
+| `darts` | reflex | medium | 301; hold – aim (above the finger, hand shakes) – let go; board picture from `scripts/build-dartboard.py` |
+| `pool` | reflex | medium | 9 balls, drag-back shot with preview line; solo (fewest shots), computer, or two people (first to 5) |
+
+**Games against the computer or a friend** (`chess`, `checkers`, `darts`, `pool`) share `components/versus/`: `VersusMenu`, `useVersus` (seats, recording: computer 100/200/300 by level, draw 50; two people → `recordMatch`), `VersusResult`, and `BoardMatch` (a complete 8×8 board screen driven by a `BoardRules` object). Board opponents use `utils/boardSearch.ts` (alpha-beta with a **node** budget, so it is deterministic and never depends on the clock).
+
+**Drag surfaces:** every view a game drags or swipes on needs `dragSurface` (`constants/dragSurface.ts`) in its style — without it Safari may take over the gesture on the web.
 
 **Daily game:** one game with one level a day, the same for everybody, computed offline from the calendar date (`utils/daily.ts`: `dailyNumber`, `dailyGameId`, seeded `dailyRandom`). Rotation = `DAILY_GAMES` (`mini-golf`, `number-guess`, `sudoku`, `map-pin`, `cabin-lights`, `mahjong`, `sliding-puzzle`), which must equal the games with `isDailyChallenge` in `data/games.ts`. Home opens `/game/<id>?daily=1`; the host provides the day through `DailyProvider`, and the game takes its randomness from `useDailyRandom(id)` (`hooks/useDaily.ts`) — `Math.random` in normal play. The first finished game counts and is stored in `store/useDailyStore.ts`; later ones are practice. To add a game: its level must come only from that generator (no locale-dependent data), then add it to `DAILY_GAMES` + the flag. **Changing the rotation or anything a daily level is made from (order of `mapPlaces`, Sudoku bank, `generateHole` …) gives different app versions different levels on the same day** — `__tests__/daily.test.ts` pins them.
 
@@ -175,7 +183,7 @@ Multiplayer (pass-and-play / shared-screen) components in `components/multiplaye
 
 ## Web app (iPhone without the App Store)
 
-`docs/app/` is an installable, fully offline web build served by GitHub Pages at `https://hajan39.github.io/flightMode/app/` (Safari → Share → Add to Home Screen; `noindex`, no analytics). **Generated — never hand-edit:** run `node scripts/build-web-app.mjs`, commit, merge to `main`. It is not rebuilt automatically, so re-run it when web users should get the newest version. The script sets `experiments.baseUrl` in `app.json` only during the export (a committed `app.json` change would start a native build) and adds `scripts/web-app/` files: `sw.js` (precaches everything, resolves routes, answers Range requests — Safari audio needs them), `pwa.js` (install hint / offline-ready message), manifest and icons. Updates install in the background and apply after the app is closed. No haptics or purchases; `tilt-balance` needs an iOS motion permission the app does not request on web.
+`docs/app/` is an installable, fully offline web build served by GitHub Pages at `https://hajan39.github.io/flightMode/app/` (Safari → Share → Add to Home Screen; `noindex`, no analytics). **Generated — never hand-edit:** run `node scripts/build-web-app.mjs`, commit, merge to `main`. It is not rebuilt automatically, so re-run it when web users should get the newest version. The script sets `experiments.baseUrl` in `app.json` only during the export (a committed `app.json` change would start a native build) and adds `scripts/web-app/` files: `sw.js` (precaches everything, resolves routes, answers Range requests — Safari audio needs them), `pwa.js` (install hint / offline-ready message), manifest and icons. Updates install in the background: the new service worker takes over at once (`skipWaiting`), a tappable message offers a reload, and any later start shows the new version; the page still open keeps its old files because older caches are deleted only when a page of the new version loads. The app also looks for updates when it returns to the foreground. Settings shows the web build time. `e2e/web-app/` tests the committed `docs/app` (offline, update, touch games) in Chromium and WebKit: `npx playwright test --config e2e/web-app.config.ts --project chromium` (WebKit only in CI). No haptics or purchases; `tilt-balance` needs an iOS motion permission the app does not request on web.
 
 ## E2E (Playwright, web export)
 

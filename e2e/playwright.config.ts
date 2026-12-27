@@ -51,6 +51,8 @@ export default defineConfig({
     : [["list"]],
   retries: isCI ? 1 : 0,
   testDir: ".",
+  // The published web app has its own config (web-app.config.ts).
+  testIgnore: "web-app/**",
   timeout: 60_000,
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,

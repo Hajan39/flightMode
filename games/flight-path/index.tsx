@@ -13,7 +13,6 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-
 import {
   A11yOverlayContent,
   A11yOverlayScope,
@@ -24,6 +23,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -1177,7 +1177,7 @@ export default function FlightPathGame() {
           {/* board */}
           <RNView
             onLayout={onBoardLayout}
-            style={[s.board, { borderColor: theme.border }]}
+            style={[s.board, dragSurface, { borderColor: theme.border }]}
             {...panResponder.panHandlers}
           >
             {/* radar rings */}
