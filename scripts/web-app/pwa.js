@@ -1,6 +1,11 @@
 // Registers the offline service worker and tells the person when the app is
 // stored on the device. Added to every exported page by build-web-app.mjs.
 const IOS = /iPhone|iPad|iPod/;
+/** Look for a new version at most this often when the app is reopened. */
+const CHECK_EVERY_MS = 60_000;
+
+// Shown in Settings, so people can tell which version they have.
+globalThis.flightModeWebBuild = "__BUILD__";
 
 (() => {
   if (!("serviceWorker" in navigator)) {
@@ -24,11 +29,14 @@ const IOS = /iPhone|iPad|iPod/;
     ready: cs
       ? "Hotovo. Aplikace teď funguje i bez internetu."
       : "Done. The app now works without internet.",
+    update: cs
+      ? "Je tu nová verze. Klepni sem a načte se."
+      : "A new version is ready. Tap here to load it.",
   };
 
   let box = null;
   let timer = 0;
-  const show = (text, ms) => {
+  const show = (text, ms, onTap) => {
     if (!box) {
       box = document.createElement("div");
       box.setAttribute("role", "status");
@@ -37,6 +45,9 @@ const IOS = /iPhone|iPad|iPod/;
       document.body.append(box);
     }
     box.textContent = text;
+    box.style.pointerEvents = onTap ? "auto" : "none";
+    box.style.cursor = onTap ? "pointer" : "";
+    box.onclick = onTap ?? null;
     clearTimeout(timer);
     if (ms) {
       timer = setTimeout(() => {
@@ -57,20 +68,50 @@ const IOS = /iPhone|iPad|iPod/;
       const registration =
         await navigator.serviceWorker.register("__BASE__/sw.js");
       navigator.storage?.persist?.();
-      const worker = registration.installing;
-      if (registration.active || !worker) {
-        return;
-      }
-      setTimeout(() => {
-        if (worker.state === "installing") {
-          show(TEXT.loading);
+      let ready = false;
+      const offerUpdate = () =>
+        show(TEXT.update, 15_000, () => location.reload());
+      const watch = (worker, first) => {
+        if (!worker) {
+          return;
         }
-      }, 1500);
-      worker.addEventListener("statechange", () => {
-        if (worker.state === "activated") {
-          show(TEXT.ready, 6000);
-        } else if (worker.state === "redundant") {
-          show(TEXT.failed, 10_000);
+        if (first) {
+          setTimeout(() => {
+            if (worker.state === "installing") {
+              show(TEXT.loading);
+            }
+          }, 1500);
+        }
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "activated") {
+            if (first) {
+              show(TEXT.ready, 6000);
+            } else {
+              ready = true;
+              offerUpdate();
+            }
+          } else if (first && worker.state === "redundant") {
+            show(TEXT.failed, 10_000);
+          }
+        });
+      };
+      watch(registration.installing, !registration.active);
+      registration.addEventListener("updatefound", () =>
+        watch(registration.installing, !registration.active)
+      );
+
+      // iOS wakes the app from memory without loading the page again, so look
+      // for a new version whenever the app comes back.
+      let checkedAt = Date.now();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") {
+          return;
+        }
+        if (ready) {
+          offerUpdate();
+        } else if (Date.now() - checkedAt > CHECK_EVERY_MS) {
+          checkedAt = Date.now();
+          registration.update().catch(() => undefined); // offline
         }
       });
     } catch {

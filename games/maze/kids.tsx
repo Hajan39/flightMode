@@ -5,11 +5,11 @@ import {
   Text,
   View,
 } from "react-native";
-
 import KidsCelebration from "@/components/kids/KidsCelebration";
 import KidsStars from "@/components/kids/KidsStars";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import type { KidsGameProps } from "@/data/kidsGames";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -265,7 +265,7 @@ export default function KidsMazeGame({ onHome }: KidsGameProps) {
           onResponderMove={fingerAt}
           onResponderRelease={fingerAt}
           onStartShouldSetResponder={() => true}
-          style={{ height: inner, width: inner }}
+          style={[dragSurface, { height: inner, width: inner }]}
           testID={`kids-maze-${String(size)}-${String(maze.seed)}`}
         >
           {Array.from({ length: size * size }, (_, i) => {

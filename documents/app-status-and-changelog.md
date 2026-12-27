@@ -23,7 +23,7 @@ Aktualne je nejsilnejsi implementovana vrstva:
 - tabs: Home, Games, Explore, Relax
 - profile + achievements + local stats
 - settings kompaktne seskupene na app preferences, article sync a support
-- 50 offline miniher s centralni registry v `data/games.ts` (nejnovejsi: Mahjong, Palubni trojky / match-3, Nakladani kufru / blokova skladacka, Pasians / Klondike); 11 her pro vice hracu nad sdilenymi komponentami `components/multiplayer/`
+- 54 offline miniher s centralni registry v `data/games.ts` (nejnovejsi: Mahjong, Palubni trojky / match-3, Nakladani kufru / blokova skladacka, Pasians / Klondike); 11 her pro vice hracu nad sdilenymi komponentami `components/multiplayer/`
 - stav letu online: pokud je u letu platne cislo letu (IATA/ICAO), karta letu na Home ukaze tlacitko „Stav letu na Googlu", ktere otevre vyhledavani Google v prohlizeci (`utils/flightStatusLink.ts`); zadne API ani scraping, event `flight_status_opened` jen s `phase`
 - cestovni nastroje offline: checklist per let (`app/checklist.tsx`), lokalni cas v destinaci + jet-lag karta na Home, fraznik 24 jazyku (`app/phrasebook.tsx`), prevodnik men a jednotek (`app/converter.tsx`)
 - 50 clanku v `data/content.json` (44 free + 6 Plus pruvodcu en/cs/de se zdroji v poli `sources`)
@@ -132,6 +132,12 @@ Aktualne je nejsilnejsi implementovana vrstva:
 - advanced personalization
 
 ## 4. Changelog
+
+## 2026-12-27
+
+- 4 nove klasicke hry (50 → 54): **Sachy**, **Dama** (ceska pravidla), **Sipky** (301), **Kulecnik** (9 kouli). Vsechny proti pocitaci (3 obtiznosti) i ve dvou na jednom telefonu, kulecnik i bez soupere. Spolecny zaklad `components/versus/` a `utils/boardSearch.ts`.
+- **Webova verze (iPhone):** nova verze uz neceka na uplne zavreni aplikace, nabidne se zpravou a pri dalsim otevreni se ukaze vzdy; Nastaveni ukazuje cas sestaveni. Tahani prstem ve hrach uz Safari neprerusi (`constants/dragSurface.ts`).
+- Nove testy publikovane webove verze (offline, aktualizace, dotykove hry) v Chromiu a WebKitu (`e2e/web-app/`).
 
 ## 2026-12-26
 

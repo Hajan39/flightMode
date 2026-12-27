@@ -6,11 +6,11 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
 import GameControls from "@/components/GameControls";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
@@ -404,7 +404,11 @@ export default function MiniGolfGame() {
             }}
             onResponderTerminationRequest={() => false}
             onStartShouldSetResponder={() => phase === "playing"}
-            style={[styles.field, { height: px(FIELD_H), width: px(FIELD_W) }]}
+            style={[
+              styles.field,
+              dragSurface,
+              { height: px(FIELD_H), width: px(FIELD_W) },
+            ]}
             testID="golf-field"
           >
             <RNView pointerEvents="none" style={StyleSheet.absoluteFill}>

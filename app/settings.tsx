@@ -34,6 +34,9 @@ import { captureAnalyticsEvent } from "@/utils/analytics";
 const SUPPORT_EMAIL = "flightmode.app@proton.me";
 const WEBSITE_URL = "https://hajan39.github.io/flightMode/";
 const appVersion = Constants.expoConfig?.version ?? "1.0.0";
+/** Build time of the installed web app (set by scripts/web-app/pwa.js). */
+const webBuild = (globalThis as { flightModeWebBuild?: string })
+  .flightModeWebBuild;
 
 const syncOptions: Array<{
   value: SyncNetworkPolicy;
@@ -508,6 +511,7 @@ export default function SettingsScreen() {
               </View>
               <Text style={[styles.versionText, { color: theme.mutedText }]}>
                 {appVersion}
+                {webBuild ? ` · web ${webBuild}` : ""}
               </Text>
             </View>
           </View>

@@ -28,6 +28,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
@@ -891,7 +892,7 @@ export default function SolitaireGame() {
             onResponderTerminate={onTerminate}
             onResponderTerminationRequest={() => !dragRef.current?.active}
             onStartShouldSetResponder={() => interactive}
-            style={styles.board}
+            style={[styles.board, dragSurface]}
           >
             {geo && layout && game ? (
               <RNView pointerEvents="none" style={StyleSheet.absoluteFill}>

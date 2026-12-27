@@ -30,6 +30,7 @@ import GameResult from "@/components/GameResult";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { dragSurface } from "@/constants/dragSurface";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
@@ -669,6 +670,7 @@ export default function CargoBlocksGame() {
                     }
                   }}
                   style={[
+                    dragSurface,
                     styles.traySlot,
                     {
                       opacity,
