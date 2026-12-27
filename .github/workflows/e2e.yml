@@ -7,6 +7,10 @@ on:
     branches: ["main"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      web_app_repeat:
+        description: "Run every web app test this many times (to find flaky ones)"
+        default: "1"
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -74,4 +78,6 @@ jobs:
 
       # Tests docs/app as committed: offline use, updates, touch games.
       - name: Test the published web app
-        run: npx playwright test --config e2e/web-app.config.ts --project ${{ matrix.browser }}
+        env:
+          REPEAT: ${{ inputs.web_app_repeat || 1 }}
+        run: npx playwright test --config e2e/web-app.config.ts --project ${{ matrix.browser }} --repeat-each "$REPEAT"

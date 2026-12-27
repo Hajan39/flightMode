@@ -2,13 +2,36 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 import { PagesServer } from "./server";
 
+const FONT = /\.(ttf|woff2?)$/;
 const KNOWN_ERRORS = /Minified React error #418|AbortError/;
 
 const test = base.extend<{ app: string; pages: PagesServer }>({
   app: async ({ context, page, pages }, use) => {
     const url = await pages.start();
     const errors: string[] = [];
+    // What happened around an error (printed only when a test fails).
+    const started = Date.now();
+    const timeline: string[] = [];
+    const log = (what: string) =>
+      timeline.push(`${Date.now() - started} ms ${what}`);
+    page.on("framenavigated", (frame) => log(`page ${frame.url()}`));
+    page.on("domcontentloaded", () => log("content loaded"));
+    page.on("load", () => log("load"));
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() || FONT.test(request.url())) {
+        log(`request ${request.url()}`);
+      }
+    });
+    page.on("requestfinished", (request) => {
+      if (FONT.test(request.url())) {
+        log(`finished ${request.url()}`);
+      }
+    });
+    page.on("requestfailed", (request) =>
+      log(`FAILED ${request.url()} ${request.failure()?.errorText}`)
+    );
     page.on("pageerror", (error) => {
+      log(`ERROR ${error.name} ${error.message} ${error.stack}`);
       if (!KNOWN_ERRORS.test(`${error.name} ${error.message}`)) {
         errors.push(error.message);
       }
@@ -27,7 +50,7 @@ const test = base.extend<{ app: string; pages: PagesServer }>({
       }
     });
     await use(url);
-    expect(errors, "uncaught page errors").toEqual([]);
+    expect(errors, `uncaught page errors\n${timeline.join("\n")}`).toEqual([]);
   },
   // biome-ignore lint/correctness/noEmptyPattern: Playwright needs the pattern
   pages: async ({}, use) => {
