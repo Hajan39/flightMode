@@ -86,7 +86,8 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
 - pripravit analytics QA/debug mode pro lokalni overeni eventu bez produkcniho sumu
 
 - barevny vzhled (GameHero, GameLooks) rozsirit na dalsi hry a hlavni obrazovky, pokud se osvedci
-- sachy a dama: ulozit rozehranou partii pri odchodu ze hry; volba barvy proti pocitaci
+- sachy a dama: volba barvy proti pocitaci
+- denni hra: nedohrany pokus jde odchodem zacit znovu; pripadne ukladat rozehrany stav
 - webova verze: overit na skutecnem iPhonu (testy bezi ve WebKitu, ne v iOS)
 - denni hra: pridat dalsi hry do rotace (uroven musi vznikat jen z `useDailyRandom`; pozor na ruzne verze aplikace ve stejny den), pripadne serie dnu a historie vysledku
 - **otevrene nalezy z auditu 2026-12-22** (z kodu, neopravene — vyzaduji rozhodnuti nebo zarizeni):

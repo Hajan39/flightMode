@@ -22,9 +22,12 @@ import { FontSize, FontWeight } from "@/constants/Typography";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
+import type { TranslationKey } from "@/i18n/translations";
+import { useSavedMatchStore } from "@/store/useSavedMatchStore";
 import type { BotLevel } from "@/utils/boardSearch";
+import { replayMoves, type SavedMove } from "@/utils/savedMatch";
 import { useVersus } from "./useVersus";
-import VersusMenu from "./VersusMenu";
+import VersusMenu, { type Opponent, VersusButton } from "./VersusMenu";
 import VersusResult from "./VersusResult";
 
 /** Pause before the computer moves, so the last move can be seen. */
@@ -35,6 +38,13 @@ const SELECTED = "#f7c948";
 const LAST_MOVE_LIGHT = "#f6e59c";
 const LAST_MOVE_DARK = "#d9bd57";
 const ALERT = "rgba(214,48,49,0.75)";
+
+const OPPONENT_KEYS: Record<Opponent, TranslationKey> = {
+  easy: "difficultyEasy",
+  friend: "vsTwoPlayers",
+  hard: "difficultyHard",
+  medium: "difficultyMedium",
+};
 
 export interface BoardMove {
   from: number;
@@ -101,7 +111,7 @@ export default function BoardMatch<S, M extends BoardMove>({
   const { begin, bot, opponent, outcome, players, turnLabel } = versus;
 
   const [history, setHistory] = useState<readonly S[]>(() => [rules.newGame()]);
-  const [trail, setTrail] = useState<readonly BoardMove[]>([]);
+  const [trail, setTrail] = useState<readonly M[]>([]);
   const [selected, setSelected] = useState(-1);
   const [choices, setChoices] = useState<M[]>([]);
 
@@ -110,6 +120,10 @@ export default function BoardMatch<S, M extends BoardMove>({
   const moves = outcome ? [] : rules.moves(state);
   const botsTurn = bot !== null && seat === 1 && outcome === null;
 
+  const saved = useSavedMatchStore((s) => s.matches[gameId]);
+  const { clearMatch, saveMatch } = useSavedMatchStore.getState();
+
+  // The saved game is replaced by the first move of a new one, not before.
   const start = (next: typeof opponent) => {
     setHistory([rules.newGame()]);
     setTrail([]);
@@ -118,11 +132,39 @@ export default function BoardMatch<S, M extends BoardMove>({
     begin(next);
   };
 
+  const resume = () => {
+    const game = replayMoves(rules, saved.moves);
+    const now = game.history.at(-1) as S;
+    const lastMove = game.trail.at(-1);
+    // In the middle of a multiple capture the piece is still selected.
+    const goesOn =
+      lastMove !== undefined &&
+      rules.side(game.history.at(-2) as S) === rules.side(now) &&
+      !(saved.opponent !== "friend" && rules.side(now) === 1);
+    setHistory(game.history);
+    setTrail(game.trail);
+    setSelected(goesOn ? lastMove.to : -1);
+    setChoices([]);
+    begin(saved.opponent);
+  };
+
+  const keepMoves = (moved: readonly M[]) => {
+    if (opponent === null || moved.length === 0) {
+      clearMatch(gameId);
+    } else {
+      saveMatch(gameId, {
+        moves: moved as unknown as SavedMove[],
+        opponent,
+      });
+    }
+  };
+
   const play = (move: M) => {
     const next = [...history, rules.play(state, move)];
     haptic.tap();
     setHistory(next);
-    setTrail([...trail, move]);
+    const moved = [...trail, move];
+    setTrail(moved);
     setChoices([]);
     const now = next.at(-1) as S;
     // A piece that has to go on capturing stays selected.
@@ -130,7 +172,10 @@ export default function BoardMatch<S, M extends BoardMove>({
     setSelected(goesOn ? move.to : -1);
     const end = rules.end(next);
     if (end) {
+      clearMatch(gameId);
       versus.finish(end.winner, { subtitle: end.subtitle });
+    } else {
+      keepMoves(moved);
     }
   };
 
@@ -179,6 +224,7 @@ export default function BoardMatch<S, M extends BoardMove>({
     haptic.tap();
     setHistory(history.slice(0, keep));
     setTrail(trail.slice(0, keep - 1));
+    keepMoves(trail.slice(0, keep - 1));
     setSelected(-1);
     setChoices([]);
   };
@@ -191,7 +237,20 @@ export default function BoardMatch<S, M extends BoardMove>({
         look={look}
         onStart={start}
         title={title}
-      />
+      >
+        {saved ? (
+          <VersusButton
+            icon="play"
+            label={[
+              t("gameResume"),
+              t(OPPONENT_KEYS[saved.opponent]),
+              t("moves", { count: saved.moves.length }),
+            ].join(" · ")}
+            look={look}
+            onPress={resume}
+          />
+        ) : null}
+      </VersusMenu>
     );
   }
 

@@ -221,6 +221,10 @@ test("chess: the computer answers and a move can be taken back", async ({
   ).toBeVisible();
   const black = page.getByRole("button", { name: /[a-h][78], .*Black/ });
   await expect(black).toHaveCount(15);
+  // Leaving keeps the game.
+  await page.goto(`${app}game/chess`);
+  await page.getByRole("button", { name: /^Resume/ }).click();
+  await expect(black).toHaveCount(15);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(black).toHaveCount(16);
   await expect(

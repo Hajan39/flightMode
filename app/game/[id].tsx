@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import DailyDone from "@/components/DailyDone";
 import GameRules from "@/components/GameRules";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -33,6 +34,10 @@ export default function GameScreen() {
   const [today] = useState(() => dailyNumber(new Date()));
   const day = daily === "1" && dailyGameId(today) === id ? today : null;
   const dailyScore = useDailyStore((s) => s.results[String(today)]);
+  // One try a day: a finished daily game opens as its result. The one just
+  // finished here stays on the screen with its own result.
+  const [finishedHere, setFinishedHere] = useState(false);
+  const dailyOver = day !== null && dailyScore !== undefined && !finishedHere;
   const markGameSeen = useDiscoveryStore((s) => s.markGameSeen);
   const window = useWindowDimensions();
   const columnWidth = gameColumnWidth(window.width, window.height);
@@ -44,7 +49,7 @@ export default function GameScreen() {
     }
   }, [id, markGameSeen]);
 
-  // The first game finished here is the day's result.
+  // The first game finished is the day's result.
   useEffect(() => {
     if (day === null) {
       return;
@@ -54,6 +59,7 @@ export default function GameScreen() {
       const now = state.progress[gameId];
       const before = previous.progress[gameId];
       if (now && now.timesPlayed === (before?.timesPlayed ?? 0) + 1) {
+        setFinishedHere(true);
         useDailyStore.getState().recordDaily(day, now.lastScore);
       }
     });
@@ -138,13 +144,17 @@ export default function GameScreen() {
                 style={[styles.dailyBar, { color: theme.tint }]}
               >
                 {t("dailyBanner", { number: day })}
-                {dailyScore === undefined
+                {dailyScore === undefined || dailyOver
                   ? ""
                   : `  ·  ${t("dailyDone", { score: dailyScore })}`}
               </Text>
             )}
             <View style={[styles.column, { width: columnWidth }]}>
-              <GameComponent />
+              {dailyOver && game ? (
+                <DailyDone day={day} game={game} score={dailyScore} />
+              ) : (
+                <GameComponent />
+              )}
             </View>
           </DailyProvider>
         </GameViewportProvider>

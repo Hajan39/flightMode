@@ -1801,6 +1801,8 @@
   dailyDone: "आज का स्कोर: {{score}}",
   dailyShare: "नतीजा शेयर करें",
   dailyShareText: "FlightMode आज का खेल #{{number}} – {{game}}: {{score}} अंक",
+  dailyTomorrow: "रोज़ एक ही मौका। नई चुनौती कल आएगी।",
+  dailyPlayFree: "चुनौती के बाहर खेलें",
   gameMiniGolfName: "मिनी गोल्फ़",
   gameMiniGolfDescription: "रेत, पानी और पंखों वाले 90 होल",
   gameNumberGuessName: "संख्या पहचानो",

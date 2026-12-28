@@ -1868,6 +1868,8 @@ export const en = {
   dailyShare: "Share result",
   dailyShareText:
     "FlightMode daily game #{{number}} – {{game}}: {{score}} points",
+  dailyTomorrow: "One try a day. A new challenge comes tomorrow.",
+  dailyPlayFree: "Play outside the challenge",
   gameMiniGolfName: "Mini Golf",
   gameMiniGolfDescription: "90 holes with bunkers, water and propellers",
   gameNumberGuessName: "Number Guess",

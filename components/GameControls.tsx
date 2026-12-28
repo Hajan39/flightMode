@@ -3,6 +3,7 @@ import { Pressable, View as RNView, StyleSheet } from "react-native";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
+import { useDailyNumber } from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -25,8 +26,11 @@ export default function GameControls({
   onReset,
   isPaused,
   hidePause,
-  hideReset,
+  hideReset: hideResetProp,
 }: Props) {
+  // The daily game is one try: no starting over.
+  const daily = useDailyNumber() !== null;
+  const hideReset = hideResetProp || daily;
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const haptic = useHaptic();

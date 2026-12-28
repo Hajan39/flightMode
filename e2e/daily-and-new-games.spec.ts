@@ -24,10 +24,23 @@ test("the daily game is the date's level and its first result counts", async ({
   );
   await page.getByRole("button", { name: "ENTER" }).click();
   await expect(page.getByText(BANNER_DONE)).toBeVisible();
+  // One try a day: no way to start over, now or later.
+  await expect(page.getByRole("button", { name: "Quit" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play Again" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Restart" })).toHaveCount(0);
 
   await page.goto("/");
   await expect(page.getByText("Today's score: 800")).toBeVisible();
   await expect(page.getByText("Share result")).toBeVisible();
+
+  await page.getByText("Today's score: 800").click();
+  await expect(page.getByText("A new challenge comes tomorrow")).toBeVisible();
+  await expect(page.getByRole("button", { name: "5 digits" })).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Play outside the challenge" })
+    .click();
+  await expect(page.getByRole("button", { name: "5 digits" })).toBeVisible();
+  await expect(page.getByText("Daily game #2")).toHaveCount(0);
 });
 
 test("map game: pin, confirm, next place", async ({ page }) => {

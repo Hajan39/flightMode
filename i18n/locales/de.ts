@@ -1907,6 +1907,8 @@
   dailyShare: "Ergebnis teilen",
   dailyShareText:
     "FlightMode-Tagesspiel Nr. {{number}} – {{game}}: {{score}} Punkte",
+  dailyTomorrow: "Ein Versuch pro Tag. Morgen kommt eine neue Aufgabe.",
+  dailyPlayFree: "Außerhalb der Tagesaufgabe spielen",
   gameMiniGolfName: "Minigolf",
   gameMiniGolfDescription: "90 Bahnen mit Sand, Wasser und Propellern",
   gameNumberGuessName: "Zahlenraten",

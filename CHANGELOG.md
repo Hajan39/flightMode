@@ -9,6 +9,7 @@ and this project adheres to Semantic Versioning.
 
 ### Added
 
+- **Chess and Draughts remember an unfinished game:** leave whenever you want; "Resume" on the start screen brings back the same position, opponent and the moves to take back.
 - **Chess, Draughts, Darts and Pool:** four classics against the computer (easy, medium, hard) or for two on one phone. Chess has all the rules and a move can be taken back; in darts you hold, aim and let go; pool shows where the balls will go and can also be played alone.
 - **Daily game, the same for everyone:** every day one game with one level, computed from the date, so everybody gets the same one without internet. Seven games take turns (Mini Golf, Number Guess, Sudoku, Find It on the Map, Cabin Lights, Mahjong, Sliding Puzzle). The first finished game of the day counts, and the result can be shared from Home.
 - **Mini Golf:** 90 holes with bunkers, ice, water, wind, tunnels, propellers and sliding gates. Drag back and let go to shoot; stars by par.
@@ -25,6 +26,7 @@ and this project adheres to Semantic Versioning.
 
 ### Changed
 
+- **Daily game: one try a day.** Once finished it cannot be played again; opening it shows the result, with sharing and a way to play the same game outside the challenge. There is no restart during the daily game, and quitting a daily Mahjong no longer counts as a zero.
 - **Mini Golf:** the green dips gently around the hole, so a slow ball close to it slides in; a fast one still rolls over.
 - **Mini Golf has a new look:** five worlds (meadow, lagoon, night, autumn, candy), wooden borders, water, sand and striped propellers, a flag on a pole, a putter that draws back with your pull, a power bar, a trail behind the ball and confetti at the end. Holes and scoring stay the same.
 - **Chess, Draughts, Darts and Pool in colour:** every game has its own colour and picture on the start screen, raised pieces, framed boards with coordinates, shiny balls, a cue stick and real darts.

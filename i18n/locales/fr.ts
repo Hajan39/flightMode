@@ -1904,6 +1904,8 @@
   dailyShare: "Partager le résultat",
   dailyShareText:
     "Jeu du jour FlightMode n° {{number}} – {{game}} : {{score}} points",
+  dailyTomorrow: "Un essai par jour. Un nouveau défi arrive demain.",
+  dailyPlayFree: "Jouer hors défi",
   gameMiniGolfName: "Minigolf",
   gameMiniGolfDescription: "90 trous avec sable, eau et hélices",
   gameNumberGuessName: "Devine le nombre",

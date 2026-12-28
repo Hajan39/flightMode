@@ -1864,6 +1864,8 @@ export const cs = {
   dailyShare: "Sdílet výsledek",
   dailyShareText:
     "FlightMode, denní hra č. {{number}} – {{game}}: {{score}} bodů",
+  dailyTomorrow: "Na výzvu je jeden pokus denně. Další přijde zítra.",
+  dailyPlayFree: "Zahrát si mimo výzvu",
   gameMiniGolfName: "Minigolf",
   gameMiniGolfDescription: "90 jamek s pískem, vodou a vrtulemi",
   gameNumberGuessName: "Hádej číslo",
