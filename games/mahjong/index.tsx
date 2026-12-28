@@ -21,7 +21,12 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
-import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
+import {
+  savedSeconds,
+  useDailyNumber,
+  useDailyRandom,
+  useDailySave,
+} from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { TranslationKey } from "@/i18n/translations";
@@ -39,8 +44,10 @@ import {
   LAYOUT_IDS,
   LAYOUTS,
   type LayoutId,
+  packBoard,
   removePair,
   shuffleBoard,
+  unpackBoard,
 } from "./logic";
 
 type Phase = "menu" | "playing" | "won";
@@ -102,6 +109,15 @@ function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+interface SavedMahjong {
+  /** Boards for undo and the current one last, as `packBoard` text. */
+  boards: string[];
+  hints: number;
+  layoutId: LayoutId;
+  seconds: number;
+  shuffles: number;
 }
 
 export default function MahjongGame() {
@@ -204,6 +220,31 @@ export default function MahjongGame() {
         : c
     );
   };
+
+  // A started daily game comes back paused, undo included.
+  useDailySave<SavedMahjong>(
+    phase === "playing"
+      ? {
+          boards: [...history, board].map((b) => packBoard(b, layoutId)),
+          hints,
+          layoutId,
+          seconds: savedSeconds(elapsedSec(now)),
+          shuffles,
+        }
+      : null,
+    (saved) => {
+      const boards = saved.boards.map((b) => unpackBoard(b, saved.layoutId));
+      const at = Date.now();
+      startGame(saved.layoutId);
+      setBoard(boards.at(-1) ?? []);
+      setHistory(boards.slice(0, -1));
+      setHints(saved.hints);
+      setShuffles(saved.shuffles);
+      setClock({ pausedAt: at, pausedMs: 0, start: at - saved.seconds * 1000 });
+      setNow(at);
+      setPaused(true);
+    }
+  );
 
   const pairs = findPairs(board);
   const freeIds = new Set(

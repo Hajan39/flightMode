@@ -18,7 +18,7 @@ import { dragSurface } from "@/constants/dragSurface";
 import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
-import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
+import { useDailyNumber, useDailyRandom, useDailySave } from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
@@ -198,6 +198,22 @@ export default function MiniGolfGame() {
     apply(newState(next));
     setPhase("playing");
   };
+
+  // A shot counts from the moment it is played: left while the ball rolls,
+  // the game goes on from where the ball lay.
+  useDailySave<{ strokes: number; x: number; y: number }>(
+    phase === "playing" && level === DAILY_LEVEL
+      ? {
+          strokes: golf.strokes,
+          x: golf.moving ? golf.restX : golf.x,
+          y: golf.moving ? golf.restY : golf.y,
+        }
+      : null,
+    (saved) => {
+      startLevel(DAILY_LEVEL);
+      apply({ ...golfRef.current, ...saved });
+    }
+  );
 
   const finish = (final: GolfState) => {
     haptic.success();

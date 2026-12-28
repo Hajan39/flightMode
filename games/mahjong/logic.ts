@@ -429,3 +429,17 @@ export function extent(slots: readonly Slot[]) {
   }
   return { maxX, maxY, maxZ };
 }
+
+/** A board as text: one letter (face) per slot of the layout, "." = gone. */
+export function packBoard(board: Board, layoutId: LayoutId): string {
+  const text = LAYOUTS[layoutId].map(() => ".");
+  for (const tile of board) {
+    text[tile.id] = String.fromCodePoint(65 + tile.face);
+  }
+  return text.join("");
+}
+
+export const unpackBoard = (text: string, layoutId: LayoutId): Board =>
+  LAYOUTS[layoutId]
+    .map((slot, id) => ({ ...slot, face: text.charCodeAt(id) - 65, id }))
+    .filter((tile) => tile.face >= 0);
