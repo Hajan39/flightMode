@@ -1802,7 +1802,7 @@
   dailyShare: "नतीजा शेयर करें",
   dailyShareText: "FlightMode आज का खेल #{{number}} – {{game}}: {{score}} अंक",
   gameMiniGolfName: "मिनी गोल्फ़",
-  gameMiniGolfDescription: "रेत, पानी और पंखों वाले 18 होल",
+  gameMiniGolfDescription: "रेत, पानी और पंखों वाले 90 होल",
   gameNumberGuessName: "संख्या पहचानो",
   gameNumberGuessDescription: "6 कोशिशों में गुप्त संख्या पहचानें",
   gameMapPinName: "नक्शे पर ढूँढो",

@@ -1908,7 +1908,7 @@
   dailyShareText:
     "FlightMode-Tagesspiel Nr. {{number}} – {{game}}: {{score}} Punkte",
   gameMiniGolfName: "Minigolf",
-  gameMiniGolfDescription: "18 Bahnen mit Sand, Wasser und Propellern",
+  gameMiniGolfDescription: "90 Bahnen mit Sand, Wasser und Propellern",
   gameNumberGuessName: "Zahlenraten",
   gameNumberGuessDescription: "Errate die geheime Zahl in 6 Versuchen",
   gameMapPinName: "Finde es auf der Karte",

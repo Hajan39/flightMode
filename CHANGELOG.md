@@ -11,7 +11,7 @@ and this project adheres to Semantic Versioning.
 
 - **Chess, Draughts, Darts and Pool:** four classics against the computer (easy, medium, hard) or for two on one phone. Chess has all the rules and a move can be taken back; in darts you hold, aim and let go; pool shows where the balls will go and can also be played alone.
 - **Daily game, the same for everyone:** every day one game with one level, computed from the date, so everybody gets the same one without internet. Seven games take turns (Mini Golf, Number Guess, Sudoku, Find It on the Map, Cabin Lights, Mahjong, Sliding Puzzle). The first finished game of the day counts, and the result can be shared from Home.
-- **Mini Golf:** 18 holes with bunkers, ice, water, wind, tunnels, propellers and sliding gates. Drag back and let go to shoot; stars by par.
+- **Mini Golf:** 90 holes with bunkers, ice, water, wind, tunnels, propellers and sliding gates. Drag back and let go to shoot; stars by par.
 - **Number Guess:** find a secret number with 4, 5 or 6 digits in 6 tries; coloured digits plus an arrow that says higher or lower.
 - **Find It on the Map:** put a pin as close as you can to 8 places, in the whole world or in Europe. The map is part of the app and works offline; borders and country names can be turned off for a harder game.
 - **Web app for iPhone:** an installable web version at `https://hajan39.github.io/flightMode/app/`. Added to the Home Screen it opens full screen, downloads itself once (about 20 MB) and then works without internet: all games, articles, travel tools and Relax sounds. No analytics, no haptics, no purchases.
@@ -26,7 +26,7 @@ and this project adheres to Semantic Versioning.
 ### Changed
 
 - **Mini Golf:** the green dips gently around the hole, so a slow ball close to it slides in; a fast one still rolls over.
-- **Mini Golf has a new look:** three worlds (meadow, lagoon, night), wooden borders, water, sand and striped propellers, a flag on a pole, a putter that draws back with your pull, a power bar, a trail behind the ball and confetti at the end. Holes and scoring stay the same.
+- **Mini Golf has a new look:** five worlds (meadow, lagoon, night, autumn, candy), wooden borders, water, sand and striped propellers, a flag on a pole, a putter that draws back with your pull, a power bar, a trail behind the ball and confetti at the end. Holes and scoring stay the same.
 - **Chess, Draughts, Darts and Pool in colour:** every game has its own colour and picture on the start screen, raised pieces, framed boards with coordinates, shiny balls, a cue stick and real darts.
 - **Onboarding redesigned:** four steps instead of six — welcome + language, what works offline, what you enjoy (tiles with a check mark), home currency. Progress bar at the top, same layout on every step, scrolls on small phones.
 - **One picker for long lists:** currency (onboarding, Settings, converter), language, phrasebook language and flight destination show the current choice in one field and open a full list, instead of a sideways-scrolling row. Currency and destination lists are searchable without accents; popular currencies come first.

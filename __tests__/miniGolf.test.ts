@@ -15,6 +15,8 @@ import {
 } from "@/games/mini-golf/logic";
 import { dailyRandom } from "@/utils/daily";
 
+import generatedSolutions from "./helpers/golfSolutions.json";
+
 type Shot = readonly [angle: number, power: number];
 
 /** A way to play every hole within par (each shot from hole clock 0 on). */
@@ -52,6 +54,7 @@ const SOLUTIONS: readonly (readonly Shot[])[] = [
     [0.628, 1],
     [0, 0.65],
   ],
+  ...(generatedSolutions as unknown as Shot[][]),
 ];
 
 const inside = (s: GolfState) =>
@@ -76,6 +79,12 @@ function play(hole: Hole, state: GolfState, [angle, power]: Shot): GolfState {
 }
 
 describe("mini-golf holes", () => {
+  it("there are 90 of them, all different", () => {
+    expect(HOLES).toHaveLength(90);
+    expect(SOLUTIONS).toHaveLength(90);
+    expect(new Set(HOLES.map((h) => JSON.stringify(h))).size).toBe(90);
+  });
+
   it.each(HOLES.map((h, i) => [i + 1, h] as const))(
     "hole %i can be played within par",
     (id, hole) => {

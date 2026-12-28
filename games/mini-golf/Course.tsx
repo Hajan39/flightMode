@@ -63,6 +63,24 @@ export const WORLDS: readonly World[] = [
     wall: "#33285f",
     wallTop: "#a89cf0",
   },
+  {
+    dark: "#6b4310",
+    flowers: ["#ffffff", "#ff7a59"],
+    frame: "#7a3f1d",
+    turf: "#c3b04a",
+    turfAlt: "#b8a540",
+    wall: "#7a3f1d",
+    wallTop: "#c67a45",
+  },
+  {
+    dark: "#7a2560",
+    flowers: ["#ffffff", "#ffe066"],
+    frame: "#5e2750",
+    turf: "#cf7fc0",
+    turfAlt: "#c573b6",
+    wall: "#5e2750",
+    wallTop: "#f3b6e6",
+  },
 ];
 
 const SHADOW = "rgba(0,0,0,0.24)";
