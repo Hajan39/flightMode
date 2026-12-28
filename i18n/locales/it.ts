@@ -1888,7 +1888,7 @@
   dailyShareText:
     "Gioco del giorno FlightMode n. {{number}} – {{game}}: {{score}} punti",
   gameMiniGolfName: "Minigolf",
-  gameMiniGolfDescription: "18 buche con sabbia, acqua ed eliche",
+  gameMiniGolfDescription: "90 buche con sabbia, acqua ed eliche",
   gameNumberGuessName: "Indovina il numero",
   gameNumberGuessDescription: "Indovina il numero segreto in 6 tentativi",
   gameMapPinName: "Trovalo sulla mappa",

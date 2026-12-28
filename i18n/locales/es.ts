@@ -1896,7 +1896,7 @@
   dailyShareText:
     "Juego diario de FlightMode n.º {{number}} – {{game}}: {{score}} puntos",
   gameMiniGolfName: "Minigolf",
-  gameMiniGolfDescription: "18 hoyos con arena, agua y hélices",
+  gameMiniGolfDescription: "90 hoyos con arena, agua y hélices",
   gameNumberGuessName: "Adivina el número",
   gameNumberGuessDescription: "Adivina el número secreto en 6 intentos",
   gameMapPinName: "Encuéntralo en el mapa",

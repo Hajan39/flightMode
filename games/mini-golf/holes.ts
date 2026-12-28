@@ -1,7 +1,9 @@
 import type { Hole } from "./logic";
+import { MORE_HOLES } from "./moreHoles";
 
 /**
- * The 18 holes. `__tests__/miniGolf.test.ts` replays a recorded solution of
+ * The 18 hand-made holes, then the generated ones
+ * (scripts/build-golf-holes.mjs). `__tests__/miniGolf.test.ts` replays a recorded solution of
  * each one within par, so after changing a hole its solution must be found
  * again.
  */
@@ -203,4 +205,6 @@ export const HOLES: readonly Hole[] = [
     ],
     water: [[0.02, 0.72, 0.3, 0.16]],
   },
+  // 19–90
+  ...MORE_HOLES,
 ];

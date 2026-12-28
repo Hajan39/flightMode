@@ -1863,7 +1863,7 @@
   dailyShare: "Udostępnij wynik",
   dailyShareText: "Gra dnia FlightMode nr {{number}} – {{game}}: {{score}} pkt",
   gameMiniGolfName: "Minigolf",
-  gameMiniGolfDescription: "18 dołków z piaskiem, wodą i śmigłami",
+  gameMiniGolfDescription: "90 dołków z piaskiem, wodą i śmigłami",
   gameNumberGuessName: "Zgadnij liczbę",
   gameNumberGuessDescription: "Zgadnij tajną liczbę w 6 próbach",
   gameMapPinName: "Znajdź na mapie",

@@ -1880,7 +1880,7 @@
   dailyShareText:
     "Jogo do dia FlightMode n.º {{number}} – {{game}}: {{score}} pontos",
   gameMiniGolfName: "Minigolfe",
-  gameMiniGolfDescription: "18 buracos com areia, água e hélices",
+  gameMiniGolfDescription: "90 buracos com areia, água e hélices",
   gameNumberGuessName: "Adivinhe o número",
   gameNumberGuessDescription: "Adivinhe o número secreto em 6 tentativas",
   gameMapPinName: "Encontre no mapa",

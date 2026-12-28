@@ -1905,7 +1905,7 @@
   dailyShareText:
     "Jeu du jour FlightMode n° {{number}} – {{game}} : {{score}} points",
   gameMiniGolfName: "Minigolf",
-  gameMiniGolfDescription: "18 trous avec sable, eau et hélices",
+  gameMiniGolfDescription: "90 trous avec sable, eau et hélices",
   gameNumberGuessName: "Devine le nombre",
   gameNumberGuessDescription: "Devine le nombre secret en 6 essais",
   gameMapPinName: "Trouve sur la carte",

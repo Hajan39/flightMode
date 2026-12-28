@@ -1781,7 +1781,7 @@
   dailyShare: "分享结果",
   dailyShareText: "FlightMode 每日游戏 #{{number}} – {{game}}:{{score}} 分",
   gameMiniGolfName: "迷你高尔夫",
-  gameMiniGolfDescription: "18 个球洞,有沙坑、水池和螺旋桨",
+  gameMiniGolfDescription: "90 个球洞,有沙坑、水池和螺旋桨",
   gameNumberGuessName: "猜数字",
   gameNumberGuessDescription: "6 次内猜出神秘数字",
   gameMapPinName: "地图寻址",

@@ -10,6 +10,7 @@ import {
   type Hole,
   PORTAL_R,
   previewPath,
+  SLOPE_R,
   sliderSegment,
   spinnerSegment,
   WALL_R,
@@ -61,6 +62,24 @@ export const WORLDS: readonly World[] = [
     turfAlt: "#625cc4",
     wall: "#33285f",
     wallTop: "#a89cf0",
+  },
+  {
+    dark: "#6b4310",
+    flowers: ["#ffffff", "#ff7a59"],
+    frame: "#7a3f1d",
+    turf: "#c3b04a",
+    turfAlt: "#b8a540",
+    wall: "#7a3f1d",
+    wallTop: "#c67a45",
+  },
+  {
+    dark: "#7a2560",
+    flowers: ["#ffffff", "#ffe066"],
+    frame: "#5e2750",
+    turf: "#cf7fc0",
+    turfAlt: "#c573b6",
+    wall: "#5e2750",
+    wallTop: "#f3b6e6",
   },
 ];
 
@@ -519,6 +538,17 @@ export function Ground({
         r={0.05}
         scale={scale}
       />
+
+      {/* the dip around the hole, darker towards the middle */}
+      {[1, 0.82, 0.64].map((share) => (
+        <Disc
+          at={[hx, hy]}
+          color="rgba(0,0,0,0.09)"
+          key={`dip${share}`}
+          r={SLOPE_R * share}
+          scale={scale}
+        />
+      ))}
 
       <Disc
         at={[hx, hy]}

@@ -1829,7 +1829,7 @@
   dailyShare: "結果をシェア",
   dailyShareText: "FlightMode 今日のゲーム #{{number}} – {{game}}: {{score}}点",
   gameMiniGolfName: "ミニゴルフ",
-  gameMiniGolfDescription: "砂、水、プロペラのある18ホール",
+  gameMiniGolfDescription: "砂、水、プロペラのある90ホール",
   gameNumberGuessName: "数字当て",
   gameNumberGuessDescription: "6回以内に秘密の数字を当てよう",
   gameMapPinName: "地図で探そう",

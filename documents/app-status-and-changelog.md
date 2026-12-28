@@ -135,6 +135,8 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 2026-12-28
 
+- **Minigolf:** kolem jamky je mirny spad (`SLOPE_R`), pomaly micek v jeho dosahu vzdy sjede do jamky, rychly prejede.
+- **Minigolf ma 90 jamek** (drive 18): 72 novych navrhl `scripts/build-golf-holes.mjs` ze 13 predloh a kazdou sam dohral; test prehrava reseni vsech jamek. Vyber po osmnactkach se souctem hvezd, tlacitko na dalsi jamku, dva nove svety (podzim, cukrovy).
 - Novy vzhled her (barevny a hravy): **Minigolf** ma tri svety po 6 jamkach, novou kresbu prekazek, hul a ukazatel sily pri mireni, stopu za mickem a konfety; fyzika, jamky a skore beze zmeny (`games/mini-golf/Course.tsx`). **Sachy, Dama, Sipky, Kulecnik** maji vlastni barvu, obrazek na uvodni obrazovce a plasticke figury, desky a koule (`constants/GameLooks.ts`, `components/GameHero.tsx`).
 
 ## 2026-12-27

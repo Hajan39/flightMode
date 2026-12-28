@@ -51,6 +51,11 @@ const DAILY_LEVEL = 0;
 
 const LOOK = GAME_LOOKS["mini-golf"];
 const HOLES_PER_WORLD = 6;
+/** The hole picker shows the holes in rounds of 18, like a real course. */
+const ROUND = 18;
+const ROUNDS = Array.from({ length: Math.ceil(HOLES.length / ROUND) }, (_, r) =>
+  HOLES.slice(r * ROUND, (r + 1) * ROUND).map((_hole, i) => r * ROUND + i + 1)
+);
 /** Wooden frame around the course. */
 const FRAME_PX = 9;
 const STAR = "#ffc83d";
@@ -282,6 +287,14 @@ export default function MiniGolfGame() {
 
   /* ---------------------------------------------------------------- menu */
 
+  const starsOf = (id: number) => levelStars[String(id)] ?? 0;
+  // The first hole without stars after the last one finished.
+  const played = HOLES.reduce(
+    (last, _hole, i) => (starsOf(i + 1) > 0 ? i + 1 : last),
+    0
+  );
+  const upNext = played < HOLES.length ? played + 1 : 0;
+
   if (phase === "menu") {
     return (
       <ScrollView
@@ -296,37 +309,59 @@ export default function MiniGolfGame() {
         />
         {day === null ? (
           <>
-            <Text style={[styles.section, { color: theme.mutedText }]}>
-              {t("selectLevel")}
-            </Text>
-            <RNView style={styles.levelGrid}>
-              {HOLES.map((_, i) => {
-                const id = i + 1;
-                const world = worldOf(id, null);
-                return (
-                  <Pressable
-                    accessibilityLabel={t("levelLabel", { level: id })}
-                    accessibilityRole="button"
-                    key={id}
-                    onPress={() => startLevel(id)}
-                    style={[
-                      styles.levelBtn,
-                      {
-                        backgroundColor: world.dark,
-                        borderBottomColor: world.turf,
-                      },
-                    ]}
-                  >
-                    <Text style={styles.levelText}>{id}</Text>
-                    <Stars
-                      count={levelStars[String(id)] ?? 0}
-                      empty="rgba(255,255,255,0.3)"
-                      size={11}
-                    />
-                  </Pressable>
-                );
-              })}
-            </RNView>
+            {upNext > 1 ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => startLevel(upNext)}
+                style={[
+                  styles.button,
+                  { backgroundColor: LOOK.color, borderBottomColor: LOOK.edge },
+                ]}
+              >
+                <Text style={[styles.buttonText, { color: ON_LOOK }]}>
+                  {`${t("nextLevel")} · ${upNext}`}
+                </Text>
+              </Pressable>
+            ) : null}
+            {ROUNDS.map((ids) => (
+              <RNView key={ids[0]} style={styles.round}>
+                <RNView style={styles.roundHead}>
+                  <Text style={[styles.section, { color: theme.mutedText }]}>
+                    {`${ids[0]}–${ids.at(-1)}`}
+                  </Text>
+                  <Text style={[styles.section, { color: theme.mutedText }]}>
+                    {`★ ${ids.reduce((sum, id) => sum + starsOf(id), 0)} / ${ids.length * 3}`}
+                  </Text>
+                </RNView>
+                <RNView style={styles.levelGrid}>
+                  {ids.map((id) => {
+                    const world = worldOf(id, null);
+                    return (
+                      <Pressable
+                        accessibilityLabel={t("levelLabel", { level: id })}
+                        accessibilityRole="button"
+                        key={id}
+                        onPress={() => startLevel(id)}
+                        style={[
+                          styles.levelBtn,
+                          {
+                            backgroundColor: world.dark,
+                            borderBottomColor: world.turf,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.levelText}>{id}</Text>
+                        <Stars
+                          count={starsOf(id)}
+                          empty="rgba(255,255,255,0.3)"
+                          size={11}
+                        />
+                      </Pressable>
+                    );
+                  })}
+                </RNView>
+              </RNView>
+            ))}
           </>
         ) : (
           <Pressable
@@ -622,6 +657,8 @@ const styles = StyleSheet.create({
   },
   powerFill: { borderRadius: 5, height: 10 },
   root: { flex: 1, gap: Spacing.sm, padding: Spacing.md },
+  round: { alignSelf: "stretch", gap: Spacing.sm },
+  roundHead: { flexDirection: "row", justifyContent: "space-between" },
   section: { ...TextStyle.statLabel },
   stars: { flexDirection: "row", gap: 2 },
   stat: { fontSize: FontSize.md, fontWeight: FontWeight.bold },

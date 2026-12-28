@@ -1869,7 +1869,7 @@ export const en = {
   dailyShareText:
     "FlightMode daily game #{{number}} – {{game}}: {{score}} points",
   gameMiniGolfName: "Mini Golf",
-  gameMiniGolfDescription: "18 holes with bunkers, water and propellers",
+  gameMiniGolfDescription: "90 holes with bunkers, water and propellers",
   gameNumberGuessName: "Number Guess",
   gameNumberGuessDescription: "Guess the secret number in 6 tries",
   gameMapPinName: "Find It on the Map",

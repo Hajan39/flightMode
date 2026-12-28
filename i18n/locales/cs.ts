@@ -1865,7 +1865,7 @@ export const cs = {
   dailyShareText:
     "FlightMode, denní hra č. {{number}} – {{game}}: {{score}} bodů",
   gameMiniGolfName: "Minigolf",
-  gameMiniGolfDescription: "18 jamek s pískem, vodou a vrtulemi",
+  gameMiniGolfDescription: "90 jamek s pískem, vodou a vrtulemi",
   gameNumberGuessName: "Hádej číslo",
   gameNumberGuessDescription: "Uhodni tajné číslo na 6 pokusů",
   gameMapPinName: "Najdi na mapě",

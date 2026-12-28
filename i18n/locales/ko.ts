@@ -1822,7 +1822,7 @@
   dailyShare: "결과 공유",
   dailyShareText: "FlightMode 오늘의 게임 #{{number}} – {{game}}: {{score}}점",
   gameMiniGolfName: "미니 골프",
-  gameMiniGolfDescription: "모래, 물, 프로펠러가 있는 18홀",
+  gameMiniGolfDescription: "모래, 물, 프로펠러가 있는 90홀",
   gameNumberGuessName: "숫자 맞히기",
   gameNumberGuessDescription: "6번 안에 비밀 숫자를 맞혀 보세요",
   gameMapPinName: "지도에서 찾기",
