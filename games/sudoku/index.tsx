@@ -26,7 +26,12 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
-import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
+import {
+  savedSeconds,
+  useDailyNumber,
+  useDailyRandom,
+  useDailySave,
+} from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -70,6 +75,15 @@ type Phase = "idle" | "selecting" | "playing" | "paused" | "over";
 // ---------------------------------------------------------------------------
 // Animated pressables
 // ---------------------------------------------------------------------------
+
+interface SavedSudoku {
+  board: number[];
+  clues: number[];
+  difficulty: Difficulty;
+  hintsUsed: number;
+  seconds: number;
+  solution: number[];
+}
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -270,6 +284,32 @@ export default function SudokuGame() {
     startTimeRef.current = Date.now();
     setPhase("playing");
   }, []);
+
+  // A started daily puzzle comes back paused, with its clock standing.
+  useDailySave<SavedSudoku>(
+    (phase === "playing" || phase === "paused") && selectedDifficulty
+      ? {
+          board,
+          clues,
+          difficulty: selectedDifficulty,
+          hintsUsed,
+          seconds: savedSeconds(elapsedSeconds),
+          solution,
+        }
+      : null,
+    (saved) => {
+      setClues(saved.clues);
+      setSolution(saved.solution);
+      setBoard(saved.board);
+      setErrors(computeErrors(saved.board, saved.solution));
+      setHintsLeft(3 - saved.hintsUsed);
+      setHintsUsed(saved.hintsUsed);
+      setSelectedDifficulty(saved.difficulty);
+      setElapsedSeconds(saved.seconds);
+      pausedAccumulatedRef.current = saved.seconds;
+      setPhase("paused");
+    }
+  );
 
   // ── Cell tap ─────────────────────────────────────────────────────────────
   const handleCellPress = useCallback(

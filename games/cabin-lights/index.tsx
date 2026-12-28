@@ -9,7 +9,7 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
-import { useDailyRandom } from "@/hooks/useDaily";
+import { useDailyRandom, useDailySave } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -90,6 +90,14 @@ function roundScore(scrambleTaps: number, moves: number): number {
 // ── Phase ─────────────────────────────────────────────────────────────────────
 type Phase = "idle" | "playing" | "roundDone";
 
+interface SavedLights {
+  board: boolean[];
+  moves: number;
+  phase: "playing" | "roundDone";
+  round: number;
+  totalScore: number;
+}
+
 export default function CabinLightsGame() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
@@ -136,6 +144,21 @@ export default function CabinLightsGame() {
     setProgressInfo(null);
     startRound(1);
   };
+
+  useDailySave<SavedLights>(
+    phase === "idle" ? null : { board, moves, phase, round, totalScore },
+    (saved) => {
+      startGame();
+      // The generator goes on from round to round: catch up with it.
+      for (let r = 2; r <= saved.round; r += 1) {
+        startRound(r);
+      }
+      setBoard(saved.board);
+      setMoves(saved.moves);
+      setTotalScore(saved.totalScore);
+      setPhase(saved.phase);
+    }
+  );
 
   const restart = () => {
     setPhase("idle");

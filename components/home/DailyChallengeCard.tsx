@@ -25,6 +25,8 @@ export default function DailyChallengeCard({ day, game, onPress }: Props) {
   const { t } = useTranslation();
   const score = useDailyStore((s) => s.results[String(day)]);
 
+  const started = useDailyStore((s) => s.attempt?.day === day);
+
   const share = () => {
     shareDaily(
       t("dailyShareText", {
@@ -76,7 +78,7 @@ export default function DailyChallengeCard({ day, game, onPress }: Props) {
           >
             <Text style={[styles.cta, { color: theme.tint }]}>
               {score === undefined
-                ? t("dailyChallengeCta")
+                ? t(started ? "gameResume" : "dailyChallengeCta")
                 : t("dailyDone", { score })}
             </Text>
             <Ionicons

@@ -14,7 +14,7 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
-import { useDailyRandom } from "@/hooks/useDaily";
+import { savedSeconds, useDailyRandom, useDailySave } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -199,6 +199,20 @@ export default function SlidingPuzzleGame() {
 
   // Leaving the app (home, call, lock) pauses the clock; resuming is manual.
   useAutoPause(handlePause, phase === "playing");
+
+  // A started game comes back paused, with its clock standing.
+  useDailySave<{ board: Board; moves: number; seconds: number }>(
+    phase === "idle" || phase === "over"
+      ? null
+      : { board, moves, seconds: savedSeconds(elapsedSeconds) },
+    (saved) => {
+      setBoard(saved.board);
+      setMoves(saved.moves);
+      setElapsedSeconds(saved.seconds);
+      pausedAccumulatedRef.current = saved.seconds;
+      setPhase("paused");
+    }
+  );
 
   const handleResume = useCallback(() => {
     clockRunningRef.current = true;

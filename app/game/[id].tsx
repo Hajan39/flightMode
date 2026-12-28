@@ -20,6 +20,7 @@ import { useDiscoveryStore } from "@/store/useDiscoveryStore";
 import { useGameStore } from "@/store/useGameStore";
 import { captureAnalyticsEvent } from "@/utils/analytics";
 import { dailyGameId, dailyNumber } from "@/utils/daily";
+import { runAfterHydration } from "@/utils/hydration";
 
 /** Height of the "same for everyone" line above a daily game. */
 const DAILY_BAR_H = 28;
@@ -38,6 +39,12 @@ export default function GameScreen() {
   // finished here stays on the screen with its own result.
   const [finishedHere, setFinishedHere] = useState(false);
   const dailyOver = day !== null && dailyScore !== undefined && !finishedHere;
+  // The game picks up its unfinished state when it mounts, so wait for it.
+  const [dailyReady, setDailyReady] = useState(false);
+  useEffect(
+    () => runAfterHydration(useDailyStore, () => setDailyReady(true)),
+    []
+  );
   const markGameSeen = useDiscoveryStore((s) => s.markGameSeen);
   const window = useWindowDimensions();
   const columnWidth = gameColumnWidth(window.width, window.height);
@@ -152,7 +159,8 @@ export default function GameScreen() {
             <View style={[styles.column, { width: columnWidth }]}>
               {dailyOver && game ? (
                 <DailyDone day={day} game={game} score={dailyScore} />
-              ) : (
+              ) : null}
+              {dailyOver || (day !== null && !dailyReady) ? null : (
                 <GameComponent />
               )}
             </View>

@@ -26,7 +26,7 @@ and this project adheres to Semantic Versioning.
 
 ### Changed
 
-- **Daily game: one try a day.** Once finished it cannot be played again; opening it shows the result, with sharing and a way to play the same game outside the challenge. There is no restart during the daily game, and quitting a daily Mahjong no longer counts as a zero.
+- **Daily game: one try a day.** Once finished it cannot be played again; opening it shows the result, with sharing and a way to play the same game outside the challenge. An unfinished daily game is kept: leave and come back the same day, and it goes on where you left it, with the clock paused. There is no restart during the daily game, and quitting a daily Mahjong no longer counts as a zero.
 - **Mini Golf:** the green dips gently around the hole, so a slow ball close to it slides in; a fast one still rolls over.
 - **Mini Golf has a new look:** five worlds (meadow, lagoon, night, autumn, candy), wooden borders, water, sand and striped propellers, a flag on a pole, a putter that draws back with your pull, a power bar, a trail behind the ball and confetti at the end. Holes and scoring stay the same.
 - **Chess, Draughts, Darts and Pool in colour:** every game has its own colour and picture on the start screen, raised pieces, framed boards with coordinates, shiny balls, a cue stick and real darts.

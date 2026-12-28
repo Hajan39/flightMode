@@ -13,7 +13,7 @@ import Colors from "@/constants/Colors";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { type LetterState, mergeKeyboard } from "@/games/word-guess/logic";
-import { useDailyNumber } from "@/hooks/useDaily";
+import { useDailyNumber, useDailySave } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -90,6 +90,22 @@ export default function NumberGuessGame() {
     setResult(null);
     setPhase("playing");
   };
+
+  useDailySave<string[]>(phase === "playing" ? guesses : null, (saved) => {
+    if (day === null) {
+      return;
+    }
+    const number = dailySecret(day);
+    start(DAILY_DIGITS);
+    setGuesses(saved);
+    setKeys(
+      saved.reduce<Record<string, LetterState>>(
+        (known, guess) =>
+          mergeKeyboard(known, markGuess(guess, number), [...guess]),
+        {}
+      )
+    );
+  });
 
   const won = guesses.at(-1) === secret && secret !== "";
   const done = won || guesses.length >= ATTEMPTS;

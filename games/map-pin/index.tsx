@@ -15,7 +15,7 @@ import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { destinationNames } from "@/data/destinationNames";
 import { mapPlaceNames } from "@/data/mapPlaceNames";
 import { type MapPlace, mapPlaces } from "@/data/mapPlaces";
-import { useDailyNumber, useDailyRandom } from "@/hooks/useDaily";
+import { useDailyNumber, useDailyRandom, useDailySave } from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
@@ -43,6 +43,13 @@ const GAME_ID = "map-pin";
 const ZOOM_STEP = 1.8;
 
 type Phase = "menu" | "guess" | "answer" | "over";
+
+interface SavedMap {
+  /** Set once the round is answered. */
+  guess: Point | null;
+  round: number;
+  score: number;
+}
 
 export default function MapPinGame() {
   const theme = Colors[useColorScheme()];
@@ -74,6 +81,19 @@ export default function MapPinGame() {
     setCamera(view ? startCamera(where, view) : null);
     setPhase("guess");
   };
+
+  useDailySave<SavedMap>(
+    phase === "guess" || phase === "answer"
+      ? { guess: phase === "answer" ? guess : null, round, score }
+      : null,
+    (saved) => {
+      start("world");
+      setRound(saved.round);
+      setScore(saved.score);
+      setGuess(saved.guess);
+      setPhase(saved.guess ? "answer" : "guess");
+    }
+  );
 
   if (phase === "menu") {
     const option = (where: Region, label: string) => (
@@ -220,7 +240,11 @@ export default function MapPinGame() {
               onLayout={(size) => {
                 if (size.w !== view?.w || size.h !== view?.h) {
                   setView(size);
-                  setCamera(startCamera(region, size));
+                  setCamera(
+                    answered && guess
+                      ? revealCamera(guess, target, size)
+                      : startCamera(region, size)
+                  );
                 }
               }}
               onPick={(point) => {
