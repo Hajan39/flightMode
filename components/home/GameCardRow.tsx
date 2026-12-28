@@ -1,15 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
 import { ScrollView } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { homeStyles } from "@/components/home/HomeSection";
 import { Text } from "@/components/Themed";
-import { useColorScheme } from "@/components/useColorScheme";
-import Colors from "@/constants/Colors";
+import { gameLook } from "@/constants/GameLooks";
 
 export interface GameCardItem {
-  /** Ionicons glyph name from the registry. */
-  icon: string;
   id: string;
   /** Second line under the title (time estimate, best score, play mode…). */
   meta: string;
@@ -26,9 +22,6 @@ interface Props {
  * "Jump back in" and "Play together".
  */
 export default function GameCardRow({ items, onOpenGame }: Props) {
-  const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme];
-
   return (
     <ScrollView
       contentContainerStyle={homeStyles.cardRowContent}
@@ -42,14 +35,23 @@ export default function GameCardRow({ items, onOpenGame }: Props) {
           onPress={() => onOpenGame(item.id)}
           style={[
             homeStyles.gameCard,
-            { backgroundColor: theme.card, borderColor: theme.border },
+            {
+              backgroundColor: gameLook(item.id).color,
+              borderColor: gameLook(item.id).edge,
+            },
           ]}
         >
-          <Ionicons color={theme.tint} name={item.icon as never} size={22} />
-          <Text style={homeStyles.gameCardTitle}>{item.title}</Text>
-          <Text style={[homeStyles.gameCardMeta, { color: theme.mutedText }]}>
-            {item.meta}
+          <Text
+            accessibilityElementsHidden
+            allowFontScaling={false}
+            aria-hidden
+            importantForAccessibility="no"
+            style={homeStyles.gameCardArt}
+          >
+            {gameLook(item.id).art[1]}
           </Text>
+          <Text style={homeStyles.gameCardTitle}>{item.title}</Text>
+          <Text style={homeStyles.gameCardMeta}>{item.meta}</Text>
         </AnimatedPressable>
       ))}
     </ScrollView>

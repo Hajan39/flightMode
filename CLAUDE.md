@@ -149,7 +149,7 @@ Each game is a self-contained module at `games/<id>/index.tsx`. All games must c
 
 **Games against the computer or a friend** (`chess`, `checkers`, `darts`, `pool`) share `components/versus/`: `VersusMenu`, `useVersus` (seats, recording: computer 100/200/300 by level, draw 50; two people → `recordMatch`), `VersusResult`, and `BoardMatch` (a complete 8×8 board screen driven by a `BoardRules` object; the unfinished game is kept as a list of moves in `store/useSavedMatchStore.ts` and replayed by `utils/savedMatch.ts`). Board opponents use `utils/boardSearch.ts` (alpha-beta with a **node** budget, so it is deterministic and never depends on the clock).
 
-**Look of the classics:** `constants/GameLooks.ts` holds the fixed colours of a game (same in every theme, white text on `color` is AA, tested) and `components/GameHero.tsx` the picture card of its start screen; used by the four games above and `mini-golf`. Mini-golf draws the hole in `games/mini-golf/Course.tsx` (`Ground` = static, `Movers`, `Ball`, `AimLine`; `WORLDS` = one palette per six holes) — shapes must sit exactly where `logic.ts` has them.
+**Colours of games and sections:** `constants/GameLooks.ts` is the one place: `GAME_LOOKS` (colour + three emoji for every registry game, tested), `CATEGORY_LOOKS`, `articleLook()`, `LOOKS` (palette for tools and icons), fixed in every theme; text on `color` is `ON_LOOK` (AA, tested). The host provides the game id, so shared components read `useGameLook()` — `GameHero` (start card; emoji tiles unless `art` is given), `LookButton` (start button), `PlayerSetup`, `GamePauseOverlay`, `GameResult`, `DailyDone`. Icons elsewhere use `IconBadge`. A new game needs an entry in `GAME_LOOKS` and a `GameHero` + `LookButton` start screen. `app/_layout.tsx` sets the base status-bar style per theme, the game host overrides it with light icons. Mini-golf draws the hole in `games/mini-golf/Course.tsx` (`Ground` = static, `Movers`, `Ball`, `AimLine`; `WORLDS` = one palette per six holes) — shapes must sit exactly where `logic.ts` has them.
 
 **Drag surfaces:** every view a game drags or swipes on needs `dragSurface` (`constants/dragSurface.ts`) in its style — without it Safari may take over the gesture on the web.
 
@@ -178,7 +178,8 @@ Multiplayer (pass-and-play / shared-screen) components in `components/multiplaye
 2. Register in `data/games.ts`
 3. Add translation keys (`titleKey`, `descriptionKey`, `rulesKey`) to all 12 locale files
 4. Wire `loadComponent` via `require("@/games/<id>").default`
-5. Ensure `updateProgress()` is called on game end
+5. Add its colour and picture to `GAME_LOOKS` (`constants/GameLooks.ts`)
+6. Ensure `updateProgress()` is called on game end
 
 **Screen size rule:** games must read size from `useGameDimensions()` (`hooks/useGameDimensions.ts`), never `useWindowDimensions` / `Dimensions`. The game host (`app/game/[id].tsx`) renders every game in a centred portrait column (width ≤ 0.75 × window height), so boards sized from the width fit on landscape tablets; fit tall grids to `height` too (see `games/memory`). Orientation: the manifest is not locked (Play flags locks on large screens); `components/OrientationPolicy.tsx` locks portrait at runtime only on phones (smallest side < 600 dp) and unlocks rotation on tablets/foldables. `tilt-balance` maps accelerometer axes to screen axes via `gravityTilt` (Android sign flip + `deviceToScreenTilt` for DeviceMotion's display rotation); `box-breaker` and `maze-muncher` reuse it.
 

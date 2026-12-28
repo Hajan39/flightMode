@@ -6,6 +6,7 @@ import {
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -350,16 +351,11 @@ export default function SimonSaysGame() {
 
           {/* Idle start hint */}
           {isIdle && finalScore === null && (
-            <Pressable
-              accessibilityLabel={t("gameTapToStart")}
-              accessibilityRole="button"
+            <LookButton
+              icon="play"
+              label={t("gameTapToStart")}
               onPress={startGame}
-              style={styles.startArea}
-            >
-              <Text style={[styles.startText, { color: theme.mutedText }]}>
-                {t("gameTapToStart")}
-              </Text>
-            </Pressable>
+            />
           )}
 
           {/* Result overlay */}
@@ -439,19 +435,5 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   simonBtn: {
     borderRadius: 20,
-  },
-  startArea: {
-    alignItems: "center",
-    bottom: 0,
-    left: 0,
-    paddingBottom: 32,
-    position: "absolute",
-    right: 0,
-  },
-  startText: {
-    fontSize: 22,
-    fontWeight: "900",
-    letterSpacing: 2,
-    textTransform: "uppercase",
   },
 });

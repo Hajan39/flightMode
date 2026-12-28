@@ -2,10 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { Linking, Pressable, View as RNView, StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import JetlagCard from "@/components/JetlagCard";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { type Destination, getDestinationCity } from "@/data/destinations";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -15,6 +17,8 @@ import { captureAnalyticsEvent } from "@/utils/analytics";
 import type { FlightPhase } from "@/utils/flightPhase";
 import { flightStatusSearchUrl } from "@/utils/flightStatusLink";
 import { formatTimeInZone, getDayOffset } from "@/utils/timezone";
+
+const SKY = LOOKS.sky;
 
 interface Props {
   destination: Destination | undefined;
@@ -72,12 +76,16 @@ export default function FlightCard({
         onPress={onAddFlight}
         style={[
           styles.addFlightCard,
-          { backgroundColor: theme.card, borderColor: theme.border },
+          { backgroundColor: SKY.color, borderBottomColor: SKY.edge },
         ]}
       >
-        <Ionicons color={theme.tint} name="airplane-outline" size={30} />
+        <RNView style={[styles.cloud, { backgroundColor: SKY.soft }]} />
+        <RNView
+          style={[styles.cloud, styles.cloudLow, { backgroundColor: SKY.soft }]}
+        />
+        <Ionicons color={ON_LOOK} name="airplane" size={40} />
         <Text style={styles.addFlightTitle}>{t("addYourFlight")}</Text>
-        <Text style={[styles.addFlightSubtitle, { color: theme.mutedText }]}>
+        <Text style={styles.addFlightSubtitle}>
           {t("trackFlightRecommendation")}
         </Text>
       </AnimatedPressable>
@@ -155,7 +163,7 @@ export default function FlightCard({
         ]}
       >
         <View style={styles.flightHeader}>
-          <Ionicons color={theme.tint} name="airplane" size={20} />
+          <IconBadge icon="airplane" look={SKY} size={36} />
           <Text style={styles.flightTitle}>
             {flight.flightNumber ?? t("yourFlight")}
           </Text>
@@ -265,14 +273,35 @@ function ProgressFill({
 const styles = StyleSheet.create({
   addFlightCard: {
     alignItems: "center",
+    borderBottomWidth: 6,
     borderRadius: Radius.xl,
-    borderStyle: "dashed",
-    borderWidth: 2,
     marginBottom: 6,
+    overflow: "hidden",
     padding: Spacing["2xl"],
   },
-  addFlightSubtitle: { fontSize: 13, marginTop: 4, textAlign: "center" },
-  addFlightTitle: { fontSize: 18, fontWeight: "700", marginTop: 12 },
+  addFlightSubtitle: {
+    color: ON_LOOK,
+    fontSize: 14,
+    marginTop: 4,
+    textAlign: "center",
+  },
+  addFlightTitle: {
+    color: ON_LOOK,
+    fontSize: 22,
+    fontWeight: "800",
+    marginTop: 8,
+  },
+  cloud: {
+    borderRadius: 100,
+    height: 180,
+    opacity: 0.08,
+    pointerEvents: "none",
+    position: "absolute",
+    right: -60,
+    top: -80,
+    width: 180,
+  },
+  cloudLow: { bottom: -90, left: -60, right: undefined, top: undefined },
   flightCard: { borderRadius: Radius.xl, padding: Spacing.xl },
   flightHeader: {
     alignItems: "center",

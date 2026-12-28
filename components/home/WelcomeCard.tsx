@@ -1,11 +1,12 @@
-import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet } from "react-native";
 
+import GameArt from "@/components/GameArt";
 import { Text, View } from "@/components/Themed";
-import { useColorScheme } from "@/components/useColorScheme";
-import Colors from "@/constants/Colors";
+import { gameLook, LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { useTranslation } from "@/hooks/useTranslation";
+
+const LOOK = LOOKS.violet;
 
 interface Props {
   onPress: () => void;
@@ -13,29 +14,24 @@ interface Props {
 
 /** Empty state for a brand-new profile (no game played yet). */
 export default function WelcomeCard({ onPress }: Props) {
-  const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme];
   const { t } = useTranslation();
 
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.accentSoft, borderColor: theme.tint },
+        { backgroundColor: LOOK.color, borderColor: LOOK.edge },
       ]}
     >
-      <Ionicons color={theme.tint} name="game-controller-outline" size={28} />
-      <Text style={[styles.title, { color: theme.text }]}>
+      <GameArt look={gameLook(null)} />
+      <Text style={[styles.title, { color: ON_LOOK }]}>
         {t("homeWelcomeTitle")}
       </Text>
-      <Text style={[styles.hint, { color: theme.mutedText }]}>
+      <Text style={[styles.hint, { color: ON_LOOK }]}>
         {t("homeWelcomeHint")}
       </Text>
-      <Pressable
-        onPress={onPress}
-        style={[styles.btn, { backgroundColor: theme.tint }]}
-      >
-        <Text style={[styles.btnText, { color: theme.onTint }]}>
+      <Pressable onPress={onPress} style={styles.btn}>
+        <Text style={[styles.btnText, { color: LOOK.color }]}>
           {t("homeWelcomeCta")}
         </Text>
       </Pressable>
@@ -45,16 +41,17 @@ export default function WelcomeCard({ onPress }: Props) {
 
 const styles = StyleSheet.create({
   btn: {
+    backgroundColor: ON_LOOK,
     borderRadius: 20,
     marginTop: 4,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 13,
   },
   btnText: { fontSize: 14, fontWeight: "700" },
   card: {
     alignItems: "center",
+    borderBottomWidth: 6,
     borderRadius: Radius.xl,
-    borderWidth: 1.5,
     gap: 8,
     marginBottom: 6,
     marginTop: Spacing.lg,

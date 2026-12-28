@@ -4,18 +4,22 @@ import {
   A11yOverlayContent,
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
+import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
+
+const LOOK = GAME_LOOKS["odd-one-out"];
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const TOTAL_ROUNDS = 15;
@@ -493,13 +497,14 @@ export default function OddOneOutGame() {
               onPress={startGame}
               style={[
                 styles.idleArea,
-                { backgroundColor: theme.elevated, borderColor: theme.border },
+                { backgroundColor: LOOK.color, borderColor: LOOK.edge },
               ]}
             >
-              <Text style={[styles.idleTitle, { color: theme.text }]}>
+              <GameArt look={LOOK} />
+              <Text style={[styles.idleTitle, { color: ON_LOOK }]}>
                 {t("gameTapToStart")}
               </Text>
-              <Text style={[styles.idleHint, { color: theme.mutedText }]}>
+              <Text style={[styles.idleHint, { color: ON_LOOK }]}>
                 {t("oddFind")}
               </Text>
             </Pressable>

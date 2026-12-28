@@ -3,10 +3,12 @@ import { StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { homeStyles } from "@/components/home/HomeSection";
+import IconBadge from "@/components/IconBadge";
 import LanguageBadge from "@/components/LanguageBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { articleLook } from "@/constants/GameLooks";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export interface FeaturedArticle {
@@ -65,6 +67,7 @@ export default function FeaturedArticles({ articles, onOpenArticle }: Props) {
             { backgroundColor: theme.card, borderColor: theme.border },
           ]}
         >
+          <IconBadge {...articleLook(article.categoryEn)} />
           <View
             darkColor="transparent"
             lightColor="transparent"

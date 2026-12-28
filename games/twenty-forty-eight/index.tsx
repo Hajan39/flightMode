@@ -12,8 +12,10 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { Tile2048Colors, Tile2048High } from "@/constants/Colors";
@@ -362,19 +364,11 @@ export default function TwentyFortyEightGame() {
   if (phase === "idle") {
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <Pressable
-          accessibilityLabel={t("gameTapToStart")}
-          accessibilityRole="button"
-          onPress={startGame}
-          style={[styles.startBtn, { backgroundColor: theme.tint }]}
-        >
-          <Text style={[styles.startBtnText, { color: theme.onTint }]}>
-            {t("gameTapToStart")}
-          </Text>
-        </Pressable>
-        <Text style={[styles.hint, { color: theme.mutedText }]}>
-          {t("tfeSwipeHint")}
-        </Text>
+        <GameHero
+          description={t("tfeSwipeHint")}
+          title={t("gameTwentyFortyEightName")}
+        />
+        <LookButton label={t("gameTapToStart")} onPress={startGame} />
       </View>
     );
   }
@@ -534,14 +528,6 @@ const styles = StyleSheet.create({
   },
   screen: { flex: 1 },
   // Idle / start
-  startBtn: {
-    borderRadius: Radius.button,
-    paddingHorizontal: Spacing["4xl"],
-    paddingVertical: Spacing.lg,
-  },
-  startBtnText: {
-    ...TextStyle.buttonPrimary,
-  },
   statBox: {
     alignItems: "center",
     borderRadius: Radius.card,

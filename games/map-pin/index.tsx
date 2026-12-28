@@ -6,7 +6,9 @@ import {
   A11yOverlayContent,
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
+import GameHero from "@/components/GameHero";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -97,23 +99,14 @@ export default function MapPinGame() {
 
   if (phase === "menu") {
     const option = (where: Region, label: string) => (
-      <Pressable
-        accessibilityRole="button"
-        key={where}
-        onPress={() => start(where)}
-        style={[styles.option, { backgroundColor: theme.tint }]}
-      >
-        <Text style={[styles.optionText, { color: theme.onTint }]}>
-          {label}
-        </Text>
-      </Pressable>
+      <LookButton key={where} label={label} onPress={() => start(where)} />
     );
     return (
       <View style={[styles.menu, { backgroundColor: theme.background }]}>
-        <Text style={styles.title}>{t("gameMapPinName")}</Text>
-        <Text style={[styles.desc, { color: theme.mutedText }]}>
-          {t("gameMapPinDescription")}
-        </Text>
+        <GameHero
+          description={t("gameMapPinDescription")}
+          title={t("gameMapPinName")}
+        />
         {option("world", t("mapWorld"))}
         {/* The daily game is the same for everybody: world, with help. */}
         {day === null ? option("europe", t("mapEurope")) : null}
@@ -312,7 +305,6 @@ export default function MapPinGame() {
 
 const styles = StyleSheet.create({
   country: { fontSize: FontSize.md, textAlign: "center" },
-  desc: { ...TextStyle.hint, lineHeight: 20, textAlign: "center" },
   footer: { gap: Spacing.sm, padding: Spacing.md },
   header: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
   headerRow: { flexDirection: "row", justifyContent: "space-between" },
@@ -351,11 +343,6 @@ const styles = StyleSheet.create({
   },
   root: { flex: 1 },
   stat: { fontSize: FontSize.sm, fontWeight: FontWeight.bold },
-  title: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
-    textAlign: "center",
-  },
   zoom: {
     bottom: Spacing.md,
     gap: Spacing.sm,

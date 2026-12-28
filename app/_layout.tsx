@@ -3,7 +3,7 @@ import "expo-insights";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, StatusBar } from "react-native";
 import "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -14,6 +14,7 @@ import {
 } from "@/components/AnalyticsProvider";
 import BillingBootstrap from "@/components/BillingBootstrap";
 import ContentSyncBootstrap from "@/components/ContentSyncBootstrap";
+import { baseScheme } from "@/components/colorSchemes";
 import ImageSyncBootstrap from "@/components/ImageSyncBootstrap";
 import NetworkStatusBootstrap from "@/components/NetworkStatusBootstrap";
 import NotificationBootstrap from "@/components/NotificationBootstrap";
@@ -201,63 +202,71 @@ function RootStack() {
   }, [router, settingsHydrated, isFirstLaunch, kidsMode, segments]);
 
   return (
-    <Stack
-      screenOptions={{
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: theme.card },
-        headerTintColor: theme.text,
-      }}
-    >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="onboarding"
-        options={{ gestureEnabled: false, headerShown: false }}
+    <>
+      {/* The base every coloured screen (a game) returns to. */}
+      <StatusBar
+        barStyle={
+          baseScheme(colorScheme) === "light" ? "dark-content" : "light-content"
+        }
       />
-      <Stack.Screen name="game/[id]" options={{ title: t("stackGame") }} />
-      <Stack.Screen
-        name="content/[id]"
-        options={{ title: t("stackArticle") }}
-      />
-      <Stack.Screen
-        name="flight/edit"
-        options={{ presentation: "modal", title: t("stackEditFlight") }}
-      />
-      <Stack.Screen
-        name="settings"
-        options={{ presentation: "modal", title: t("stackSettings") }}
-      />
-      <Stack.Screen
-        name="profile"
-        options={{ presentation: "modal", title: t("stackProfile") }}
-      />
-      <Stack.Screen
-        name="preflight"
-        options={{ presentation: "modal", title: t("stackPreflight") }}
-      />
-      <Stack.Screen
-        name="destinations"
-        options={{ title: t("stackDestinations") }}
-      />
-      <Stack.Screen
-        name="checklist"
-        options={{ presentation: "modal", title: t("stackChecklist") }}
-      />
-      <Stack.Screen
-        name="converter"
-        options={{ presentation: "modal", title: t("stackConverter") }}
-      />
-      <Stack.Screen
-        name="plus"
-        options={{ presentation: "modal", title: "FlightMode Plus" }}
-      />
-      <Stack.Screen
-        name="phrasebook"
-        options={{ title: t("stackPhrasebook") }}
-      />
-      <Stack.Screen
-        name="kids"
-        options={{ gestureEnabled: false, headerShown: false }}
-      />
-    </Stack>
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: theme.card },
+          headerTintColor: theme.text,
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="onboarding"
+          options={{ gestureEnabled: false, headerShown: false }}
+        />
+        <Stack.Screen name="game/[id]" options={{ title: t("stackGame") }} />
+        <Stack.Screen
+          name="content/[id]"
+          options={{ title: t("stackArticle") }}
+        />
+        <Stack.Screen
+          name="flight/edit"
+          options={{ presentation: "modal", title: t("stackEditFlight") }}
+        />
+        <Stack.Screen
+          name="settings"
+          options={{ presentation: "modal", title: t("stackSettings") }}
+        />
+        <Stack.Screen
+          name="profile"
+          options={{ presentation: "modal", title: t("stackProfile") }}
+        />
+        <Stack.Screen
+          name="preflight"
+          options={{ presentation: "modal", title: t("stackPreflight") }}
+        />
+        <Stack.Screen
+          name="destinations"
+          options={{ title: t("stackDestinations") }}
+        />
+        <Stack.Screen
+          name="checklist"
+          options={{ presentation: "modal", title: t("stackChecklist") }}
+        />
+        <Stack.Screen
+          name="converter"
+          options={{ presentation: "modal", title: t("stackConverter") }}
+        />
+        <Stack.Screen
+          name="plus"
+          options={{ presentation: "modal", title: "FlightMode Plus" }}
+        />
+        <Stack.Screen
+          name="phrasebook"
+          options={{ title: t("stackPhrasebook") }}
+        />
+        <Stack.Screen
+          name="kids"
+          options={{ gestureEnabled: false, headerShown: false }}
+        />
+      </Stack>
+    </>
   );
 }

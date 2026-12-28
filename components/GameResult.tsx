@@ -8,15 +8,21 @@ import { useA11yOverlay } from "@/components/A11yOverlayScope";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useDailyNumber } from "@/hooks/useDaily";
+import { useGameLook } from "@/hooks/useGameLook";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useTranslation } from "@/hooks/useTranslation";
 
+/** The gold "New Best!" pill. */
+const NEW_BEST_FILL = "#ffd24a";
+const NEW_BEST_INK = "#3d2a00";
+
 interface Props {
-  /** Filled round picture instead of the small trophy. */
+  /** Icon and colour instead of the picture and colour of the game. */
   badge?: { color: string; icon: ComponentProps<typeof Ionicons>["name"] };
   /** All-time best score for this game. */
   best?: number;
@@ -54,6 +60,7 @@ export default function GameResult({
   const { t } = useTranslation();
   const router = useRouter();
   const haptic = useHaptic();
+  const look = useGameLook();
   const reduceMotion = useReduceMotion();
   useA11yOverlay(true);
   // The daily game is one try: the only way on is out.
@@ -111,50 +118,52 @@ export default function GameResult({
           { backgroundColor: theme.elevated, borderColor: theme.border },
         ]}
       >
-        {badge ? (
-          <RNView style={[styles.badge, { backgroundColor: badge.color }]}>
-            <Ionicons color="#ffffff" name={badge.icon} size={36} />
+        <RNView
+          style={[
+            styles.band,
+            {
+              backgroundColor: badge?.color ?? look.color,
+              borderBottomColor: badge ? "rgba(0,0,0,0.35)" : look.edge,
+            },
+          ]}
+        >
+          <RNView style={styles.badge}>
+            {badge ? (
+              <Ionicons color={badge.color} name={badge.icon} size={36} />
+            ) : (
+              <Text allowFontScaling={false} style={styles.badgeEmoji}>
+                {look.art[1]}
+              </Text>
+            )}
           </RNView>
-        ) : null}
-        {isNewBest ? (
-          <Animated.View
-            entering={
-              reduceMotion
-                ? FadeIn.delay(280).duration(180)
-                : ZoomIn.delay(280).duration(200)
-            }
-            style={[styles.newBestBadge, { backgroundColor: theme.tint }]}
+          {isNewBest ? (
+            <Animated.View
+              entering={
+                reduceMotion
+                  ? FadeIn.delay(280).duration(180)
+                  : ZoomIn.delay(280).duration(200)
+              }
+              style={styles.newBestBadge}
+            >
+              <Ionicons color={NEW_BEST_INK} name="sparkles" size={14} />
+              <Text style={styles.newBestText}>{t("gameNewBest")}</Text>
+            </Animated.View>
+          ) : null}
+
+          <Text
+            accessibilityLiveRegion="polite"
+            accessibilityRole="header"
+            style={styles.title}
           >
-            <Ionicons color={theme.onTint} name="sparkles" size={14} />
-            <Text style={[styles.newBestText, { color: theme.onTint }]}>
-              {t("gameNewBest")}
-            </Text>
-          </Animated.View>
-        ) : null}
-        {isNewBest || badge ? null : (
-          <Ionicons color={theme.tint} name="trophy-outline" size={32} />
-        )}
-
-        <Text
-          accessibilityLiveRegion="polite"
-          accessibilityRole="header"
-          style={[styles.title, { color: theme.text }]}
-        >
-          {title}
-        </Text>
-
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[styles.score, { color: theme.tint }]}
-        >
-          {fmt(score)}
-        </Text>
-
-        {subtitle ? (
-          <Text style={[styles.subtitle, { color: theme.mutedText }]}>
-            {subtitle}
+            {title}
           </Text>
-        ) : null}
+
+          <Text accessibilityLiveRegion="polite" style={styles.score}>
+            {fmt(score)}
+          </Text>
+
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        </RNView>
 
         {showStats ? (
           <RNView style={styles.statsRow}>
@@ -221,12 +230,13 @@ export default function GameResult({
             <Pressable
               accessibilityRole="button"
               onPress={handlePlayAgain}
-              style={[styles.btnPrimary, { backgroundColor: theme.tint }]}
+              style={[
+                styles.btnPrimary,
+                { backgroundColor: badge?.color ?? look.color },
+              ]}
             >
-              <Ionicons color={theme.onTint} name="refresh" size={20} />
-              <Text style={[styles.btnPrimaryText, { color: theme.onTint }]}>
-                {t("playAgain")}
-              </Text>
+              <Ionicons color={ON_LOOK} name="refresh" size={20} />
+              <Text style={styles.btnPrimaryText}>{t("playAgain")}</Text>
             </Pressable>
           )}
         </RNView>
@@ -260,13 +270,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: Spacing.sm,
     marginTop: Spacing.md,
+    paddingHorizontal: Spacing.xl,
   },
   badge: {
     alignItems: "center",
+    backgroundColor: ON_LOOK,
     borderRadius: 36,
     height: 72,
     justifyContent: "center",
     width: 72,
+  },
+  badgeEmoji: { fontSize: 38, lineHeight: 50 },
+  band: {
+    alignItems: "center",
+    alignSelf: "stretch",
+    borderBottomWidth: 5,
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.xl,
   },
   btnPrimary: {
     alignItems: "center",
@@ -300,15 +321,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: Radius.modal,
     borderWidth: 1,
-    gap: Spacing.sm,
+    maxWidth: 420,
+    overflow: "hidden",
     paddingBottom: Spacing.xl,
-    paddingHorizontal: Spacing["3xl"],
-    paddingTop: Spacing["3xl"],
     width: "100%",
     ...Shadow.modal,
   },
   newBestBadge: {
     alignItems: "center",
+    backgroundColor: NEW_BEST_FILL,
     borderRadius: Radius.pill,
     flexDirection: "row",
     gap: 6,
@@ -316,7 +337,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   newBestText: {
-    color: "#fff",
+    color: NEW_BEST_INK,
     fontSize: FontSize.xs,
     fontWeight: FontWeight.black,
     letterSpacing: 1,
@@ -331,6 +352,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   score: {
+    color: ON_LOOK,
     fontSize: FontSize["5xl"],
     fontWeight: FontWeight.black,
     letterSpacing: -1,
@@ -356,14 +378,16 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     flexDirection: "row",
     justifyContent: "center",
-    marginBottom: Spacing.sm,
-    marginTop: Spacing.md,
+    marginBottom: Spacing.xs,
+    marginTop: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
   },
   statValue: {
     fontSize: FontSize.lg,
     fontWeight: FontWeight.black,
   },
   subtitle: {
+    color: ON_LOOK,
     fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
     marginTop: -2,
@@ -371,7 +395,8 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TextStyle.cardTitle,
+    color: ON_LOOK,
     fontSize: FontSize.xl,
-    marginTop: Spacing.xs,
+    textAlign: "center",
   },
 });

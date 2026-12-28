@@ -85,7 +85,7 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
 - rozsirit local cache strategii pro vetsi article assety, pokud clanky zacnou pouzivat remote media
 - pripravit analytics QA/debug mode pro lokalni overeni eventu bez produkcniho sumu
 
-- barevny vzhled (GameHero, GameLooks) rozsirit na dalsi hry a hlavni obrazovky, pokud se osvedci
+- barevny vzhled: overit na zarizeni (emoji na dlazdicich, stavovy radek nad barevnou hlavickou na Androidu); pripadne obarvit i herni plochy a obrazovky frazniku, prevodniku a checklistu
 - sachy a dama: volba barvy proti pocitaci
 - webova verze: overit na skutecnem iPhonu (testy bezi ve WebKitu, ne v iOS)
 - denni hra: pridat dalsi hry do rotace (uroven musi vznikat jen z `useDailyRandom`; pozor na ruzne verze aplikace ve stejny den), pripadne serie dnu a historie vysledku
@@ -117,7 +117,7 @@ Initial adjustments already applied:
 - `stack-sort` je oznaceny jako delsi a tezsi hra, protoze je pravidlove/mentalne narocnejsi nez bezny medium brain game
 - Games tab ma prvni intent discovery vrstvu: all, quick, multiplayer a longer/deep hry
 - karty her zvyraznuji daily challenge a play-together kandidaty ikonami, aby uzivatel rychleji pochopil proc by je mel otevrit
-- Games karty maji ztlumenou barevnost: bez category duhy a bez cerveno/zluto/zeleneho difficulty semaforu
+- ~~Games karty maji ztlumenou barevnost~~ — zmeneno 2026-12-28: barva podle hry, barevne filtry a obtiznost
 - multiplayer metadata rozlisuji fyzicky zpusob hrani: `sharedScreen` pro hrani nad jednim displejem a `passAndPlay` pro stridani/predavani telefonu
 - `duel-dice` ma prehlednejsi horni score strip pro aktualni hody a vysledkovou tabuli: scrollovatelny ranking, kompaktni radky a jasne oddelene vyhry/body
 - `cross-air-radar` setup dovoluje pred potvrzenim oznacit, pretahnout a presunout uz polozenou flotilu

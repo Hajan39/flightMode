@@ -7,8 +7,10 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -520,22 +522,11 @@ export default function WordScrambleGame() {
     return (
       <View style={styles.root}>
         <View style={styles.idleContainer}>
-          <Text style={[styles.idleTitle, { color: theme.text }]}>
-            {t("gameWordScrambleName")}
-          </Text>
-          <Text style={[styles.idleSubtitle, { color: theme.mutedText }]}>
-            {t("wsTapLetters")}
-          </Text>
-          <Pressable
-            accessibilityLabel={t("gameTapToStart")}
-            accessibilityRole="button"
-            onPress={startGame}
-            style={[styles.startButton, { backgroundColor: theme.tint }]}
-          >
-            <Text style={[styles.startButtonText, { color: theme.onTint }]}>
-              {t("gameTapToStart")}
-            </Text>
-          </Pressable>
+          <GameHero
+            description={t("wsTapLetters")}
+            title={t("gameWordScrambleName")}
+          />
+          <LookButton label={t("gameTapToStart")} onPress={startGame} />
         </View>
       </View>
     );
@@ -880,17 +871,6 @@ const styles = StyleSheet.create({
     gap: Spacing.xl,
     justifyContent: "center",
   },
-  idleSubtitle: {
-    fontSize: FontSize.base,
-    fontWeight: FontWeight.semibold,
-    textAlign: "center",
-  },
-  idleTitle: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
-    letterSpacing: -0.5,
-    textAlign: "center",
-  },
   root: {
     flex: 1,
     gap: Spacing.md,
@@ -910,16 +890,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     textAlign: "center",
     textTransform: "uppercase",
-  },
-  startButton: {
-    borderRadius: Radius.button,
-    marginTop: Spacing.md,
-    paddingHorizontal: Spacing["4xl"],
-    paddingVertical: Spacing.lg,
-    ...Shadow.card,
-  },
-  startButtonText: {
-    ...TextStyle.buttonPrimary,
   },
   statLabel: {
     ...TextStyle.statLabel,

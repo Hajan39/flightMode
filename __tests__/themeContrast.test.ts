@@ -12,7 +12,8 @@ import Colors, {
   Tile2048High,
 } from "@/constants/Colors";
 
-import { GAME_LOOKS, LEVEL_LOOKS, ON_LOOK } from "@/constants/GameLooks";
+import { GAME_LOOKS, LEVEL_LOOKS, LOOKS, ON_LOOK } from "@/constants/GameLooks";
+import { gameRegistry } from "@/data/games";
 import { WORLDS } from "@/games/mini-golf/Course";
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
@@ -147,8 +148,13 @@ describe("game color sets", () => {
 });
 
 describe("colourful game looks", () => {
+  it("every game has its own look", () => {
+    const ids = gameRegistry.map((g) => g.id);
+    expect(Object.keys(GAME_LOOKS).sort()).toEqual([...ids].sort());
+  });
+
   const fills = [
-    ...Object.entries(GAME_LOOKS).map(([id, l]) => [id, l.color]),
+    ...Object.entries(LOOKS).map(([id, l]) => [id, l.color]),
     ...Object.entries(LEVEL_LOOKS).map(([id, l]) => [id, l.color]),
     ...WORLDS.map((w, i) => [`mini-golf world ${i + 1}`, w.dark]),
   ];

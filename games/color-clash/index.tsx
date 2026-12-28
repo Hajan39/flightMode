@@ -4,12 +4,14 @@ import {
   A11yOverlayContent,
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
+import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -18,6 +20,8 @@ import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 
 import { buildMatchDeck, clampScore, responseDelta } from "./logic";
+
+const LOOK = GAME_LOOKS["color-clash"];
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const TOTAL_ROUNDS = 20;
@@ -463,7 +467,7 @@ export default function ColorClashGame() {
     if (isPlaying) {
       return theme.card;
     }
-    return theme.elevated;
+    return finalScore === null ? LOOK.color : theme.elevated;
   })();
 
   let tapAreaLabel: string | undefined;
@@ -525,10 +529,11 @@ export default function ColorClashGame() {
           >
             {isIdle && finalScore === null ? (
               <>
-                <Text style={[styles.startText, { color: theme.mutedText }]}>
+                <GameArt look={LOOK} />
+                <Text style={[styles.startText, { color: ON_LOOK }]}>
                   {t("gameTapToStart")}
                 </Text>
-                <Text style={[styles.hintText, { color: theme.mutedText }]}>
+                <Text style={[styles.hintText, { color: ON_LOOK }]}>
                   {t("colorClashHint")}
                 </Text>
               </>

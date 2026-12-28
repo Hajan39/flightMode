@@ -18,8 +18,10 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -502,27 +504,20 @@ export default function SudokuGame() {
       <View
         style={[styles.centerContainer, { backgroundColor: theme.background }]}
       >
-        <Text style={[styles.idleTitle, { color: theme.text }]}>
-          {t("gameSudokuName")}
-        </Text>
-        <Text style={[styles.idleDesc, { color: theme.mutedText }]}>
-          {t("gameSudokuDescription")}
-        </Text>
-        <Pressable
+        <GameHero
+          description={t("gameSudokuDescription")}
+          title={t("gameSudokuName")}
+        />
+        <LookButton
+          label={t("gameTapToStart")}
           onPress={() => {
-            haptic.tap();
             if (day === null) {
               setPhase("selecting");
             } else {
               startDifficulty("medium");
             }
           }}
-          style={[styles.startBtn, { backgroundColor: theme.tint }]}
-        >
-          <Text style={[styles.startBtnText, { color: theme.onTint }]}>
-            {t("gameTapToStart")}
-          </Text>
-        </Pressable>
+        />
       </View>
     );
   }
@@ -954,18 +949,6 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.black,
     letterSpacing: 0.5,
   },
-  idleDesc: {
-    fontSize: FontSize.base,
-    lineHeight: FontSize.base * 1.5,
-    maxWidth: 280,
-    textAlign: "center",
-  },
-  idleTitle: {
-    fontSize: FontSize["2xl"],
-    fontWeight: FontWeight.black,
-    letterSpacing: 1,
-    textAlign: "center",
-  },
   numBtn: {
     alignItems: "center",
     borderRadius: Radius.sm,
@@ -1001,14 +984,5 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.black,
     letterSpacing: 0.5,
     textAlign: "center",
-  },
-  startBtn: {
-    borderRadius: Radius.button,
-    marginTop: Spacing.sm,
-    paddingHorizontal: Spacing["4xl"],
-    paddingVertical: Spacing.lg,
-  },
-  startBtnText: {
-    ...TextStyle.buttonPrimary,
   },
 });

@@ -11,14 +11,12 @@ import {
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { PlayerScoreStrip, TurnBanner } from "@/components/multiplayer";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import { useVersus } from "@/components/versus/useVersus";
-import VersusMenu, {
-  type Opponent,
-  VersusButton,
-} from "@/components/versus/VersusMenu";
+import VersusMenu, { type Opponent } from "@/components/versus/VersusMenu";
 import VersusResult from "@/components/versus/VersusResult";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
@@ -225,7 +223,7 @@ export default function PoolGame() {
         onStart={start}
         title={t("gamePoolName")}
       >
-        <VersusButton
+        <LookButton
           icon="person"
           label={t("plSolo")}
           look={LOOK}

@@ -6,7 +6,9 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -172,21 +174,16 @@ export default function NumberGuessGame() {
     const options = day === null ? DIGIT_OPTIONS : [DAILY_DIGITS];
     return (
       <View style={[styles.menu, { backgroundColor: theme.background }]}>
-        <Text style={styles.title}>{t("gameNumberGuessName")}</Text>
-        <Text style={[styles.desc, { color: theme.mutedText }]}>
-          {t("gameNumberGuessDescription")}
-        </Text>
+        <GameHero
+          description={t("gameNumberGuessDescription")}
+          title={t("gameNumberGuessName")}
+        />
         {options.map((count) => (
-          <Pressable
-            accessibilityRole="button"
+          <LookButton
             key={count}
+            label={t("ngDigits", { count })}
             onPress={() => start(count)}
-            style={[styles.option, { backgroundColor: theme.tint }]}
-          >
-            <Text style={[styles.optionText, { color: theme.onTint }]}>
-              {t("ngDigits", { count })}
-            </Text>
-          </Pressable>
+          />
         ))}
       </View>
     );
@@ -354,7 +351,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.sm,
   },
   controls: { alignItems: "flex-end" },
-  desc: { ...TextStyle.hint, lineHeight: 20, textAlign: "center" },
   grid: { alignItems: "center", gap: Spacing.xs },
   hint: { ...TextStyle.hint, minHeight: 20, textAlign: "center" },
   key: {
@@ -380,13 +376,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Spacing.xl,
   },
-  option: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: Radius.button,
-    paddingVertical: Spacing.md + 2,
-  },
-  optionText: { ...TextStyle.buttonSecondary },
   root: { flex: 1 },
   row: {
     alignItems: "center",
@@ -394,10 +383,5 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
     // Same width on both sides of the cells keeps the grid centred.
     paddingLeft: 32,
-  },
-  title: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
-    textAlign: "center",
   },
 });

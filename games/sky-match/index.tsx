@@ -17,6 +17,7 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -569,10 +570,7 @@ export default function SkyMatchGame() {
     })();
     return (
       <View style={styles.root}>
-        <Text style={styles.title}>{t("gameSkyMatchName")}</Text>
-        <Text style={[styles.desc, { color: theme.mutedText }]}>
-          {t("smIntro")}
-        </Text>
+        <GameHero description={t("smIntro")} title={t("gameSkyMatchName")} />
         <RNView style={styles.legend}>
           {KIND_STYLE.map((k) => (
             <RNView

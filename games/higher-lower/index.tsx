@@ -11,15 +11,20 @@ import {
   A11yOverlayContent,
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
+import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
+
+const LOOK = GAME_LOOKS["higher-lower"];
 
 const TOTAL_ROUNDS = 10;
 const MIN_NUM = 1;
@@ -237,16 +242,19 @@ export default function HigherLowerGame() {
           <Animated.View
             style={[
               styles.numberCard,
-              { backgroundColor: theme.elevated, borderColor: theme.border },
+              phase === "idle"
+                ? { backgroundColor: LOOK.color, borderColor: LOOK.edge }
+                : {
+                    backgroundColor: theme.elevated,
+                    borderColor: theme.border,
+                  },
               cardFeedbackStyle,
             ]}
           >
             {phase === "idle" ? (
               <>
-                <Text style={[styles.numberText, { color: theme.mutedText }]}>
-                  ?
-                </Text>
-                <Text style={[styles.idleHint, { color: theme.mutedText }]}>
+                <GameArt look={LOOK} />
+                <Text style={[styles.idleHint, { color: ON_LOOK }]}>
                   {t("gameTapToStart")}
                 </Text>
               </>
@@ -338,16 +346,11 @@ export default function HigherLowerGame() {
 
           {/* ── Start button (idle only) ── */}
           {phase === "idle" && (
-            <Pressable
-              accessibilityLabel={t("gameTapToStart")}
-              accessibilityRole="button"
+            <LookButton
+              icon="play"
+              label={t("gameTapToStart")}
               onPress={startGame}
-              style={[styles.startButton, { backgroundColor: theme.tint }]}
-            >
-              <Text style={[styles.startButtonText, { color: theme.onTint }]}>
-                {t("gameTapToStart")}
-              </Text>
-            </Pressable>
+            />
           )}
 
           {/* ── Game Result ── */}
@@ -417,18 +420,6 @@ const styles = StyleSheet.create({
   },
   root: { flex: 1, gap: 16, padding: 20 },
   screen: { flex: 1 },
-  startButton: {
-    alignItems: "center",
-    borderRadius: 18,
-    justifyContent: "center",
-    paddingVertical: 16,
-  },
-  startButtonText: {
-    fontSize: 18,
-    fontWeight: "900",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
   statBlock: { alignItems: "center", flex: 1, gap: 4, paddingVertical: 4 },
   statDivider: { height: 56, width: 1 },
   statLabel: {

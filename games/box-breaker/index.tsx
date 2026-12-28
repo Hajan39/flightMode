@@ -13,12 +13,15 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { gravityTilt } from "@/games/tilt-balance/logic";
@@ -48,6 +51,8 @@ import {
   shiftDeadlines,
   step,
 } from "./logic";
+
+const LOOK = GAME_LOOKS["box-breaker"];
 
 const GAME_ID = "box-breaker";
 const FRAME_MS = 16;
@@ -472,22 +477,19 @@ export default function BoxBreakerGame() {
           style={[
             styles.modeBtn,
             active
-              ? { backgroundColor: theme.tint, borderColor: theme.tint }
+              ? { backgroundColor: LOOK.color, borderColor: LOOK.color }
               : { backgroundColor: theme.card, borderColor: theme.border },
           ]}
         >
           <Text
-            style={[
-              styles.modeTitle,
-              { color: active ? theme.onTint : theme.text },
-            ]}
+            style={[styles.modeTitle, { color: active ? ON_LOOK : theme.text }]}
           >
             {label}
           </Text>
           <Text
             style={[
               styles.modeDesc,
-              { color: active ? theme.onTint : theme.mutedText },
+              { color: active ? ON_LOOK : theme.mutedText },
             ]}
           >
             {hint}
@@ -497,22 +499,13 @@ export default function BoxBreakerGame() {
     };
     return (
       <View style={[styles.menu, { backgroundColor: theme.background }]}>
-        <Text style={styles.menuTitle}>{t("gameBoxBreakerName")}</Text>
-        <Text style={styles.menuEmoji}>🧱 💣 ❓ ⚪ 🔥</Text>
+        <GameHero title={t("gameBoxBreakerName")} />
         <Text style={[styles.menuHint, { color: theme.mutedText }]}>
           {t("bbChooseControl")}
         </Text>
         {option("touch", t("bbTouch"), t("bbTouchHint"))}
         {tiltAvailable ? option("tilt", t("bbTilt"), t("bbTiltHint")) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={startGame}
-          style={[styles.playBtn, { backgroundColor: theme.tint }]}
-        >
-          <Text style={[styles.playText, { color: theme.onTint }]}>
-            {t("play")}
-          </Text>
-        </Pressable>
+        <LookButton icon="play" label={t("play")} onPress={startGame} />
       </View>
     );
   }
@@ -791,9 +784,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Spacing.xl,
   },
-  menuEmoji: { fontSize: FontSize.xl },
   menuHint: { ...TextStyle.hint, textAlign: "center" },
-  menuTitle: { fontSize: FontSize["3xl"], fontWeight: FontWeight.black },
   modeBtn: {
     alignItems: "center",
     alignSelf: "stretch",
@@ -813,14 +804,6 @@ const styles = StyleSheet.create({
     width: 6,
   },
   pips: { flexDirection: "row", gap: 3 },
-  playBtn: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: Radius.button,
-    marginTop: Spacing.sm,
-    paddingVertical: Spacing.md + 2,
-  },
-  playText: { ...TextStyle.buttonSecondary },
   rivet: {
     backgroundColor: "rgba(255,255,255,0.45)",
     borderRadius: 2,

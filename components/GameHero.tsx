@@ -1,45 +1,52 @@
 import type { ReactNode } from "react";
 import { View as RNView, StyleSheet } from "react-native";
 
+import GameArt from "@/components/GameArt";
 import { Text } from "@/components/Themed";
-import { type GameLook, ON_LOOK } from "@/constants/GameLooks";
+import { type ColorLook, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
+import { useGameLook } from "@/hooks/useGameLook";
 
 interface Props {
-  /** Picture of the game, about 120 points tall. */
-  art: ReactNode;
-  description: string;
-  look: GameLook;
+  /** Picture about 120 points tall; the emoji tiles of the game without it. */
+  art?: ReactNode;
+  description?: string;
+  /** Colours; those of the game on the screen without it. */
+  look?: ColorLook;
   title: string;
 }
 
 /** Colourful card with the picture and name on the start screen of a game. */
 export default function GameHero({ art, description, look, title }: Props) {
+  const gameColors = useGameLook();
+  const colors = look ?? gameColors;
   return (
     <RNView
       style={[
         styles.hero,
-        { backgroundColor: look.color, borderBottomColor: look.edge },
+        { backgroundColor: colors.color, borderBottomColor: colors.edge },
       ]}
     >
-      <RNView style={[styles.bubble, { backgroundColor: look.soft }]} />
+      <RNView style={[styles.bubble, { backgroundColor: colors.soft }]} />
       <RNView
         style={[
           styles.bubble,
           styles.bubbleLow,
-          { backgroundColor: look.soft },
+          { backgroundColor: colors.soft },
         ]}
       />
       <RNView
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={styles.art}
+        style={[styles.art, !art && styles.tiles]}
       >
-        {art}
+        {art ?? <GameArt look={gameColors} />}
       </RNView>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.desc}>{description}</Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {description ? <Text style={styles.desc}>{description}</Text> : null}
     </RNView>
   );
 }
@@ -77,6 +84,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     padding: Spacing.xl,
   },
+  tiles: { height: 96, marginBottom: 0 },
   title: {
     color: ON_LOOK,
     fontSize: FontSize["3xl"],

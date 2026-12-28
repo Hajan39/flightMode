@@ -12,7 +12,7 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
+import GameHero from "@/components/GameHero";
 import { PlusLevelBadge } from "@/components/PlusLevelBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -272,13 +272,10 @@ export default function NonogramGame() {
   if (phase === "menu") {
     return (
       <View style={s.root}>
-        <Text style={s.title}>{t("gameNonogramName")}</Text>
-        <Text style={[s.desc, { color: theme.mutedText }]}>
-          {t("gameNonogramDescription")}
-        </Text>
-        <Text style={[s.hint, { color: theme.mutedText }]}>
-          {t("gameTapToStart")}
-        </Text>
+        <GameHero
+          description={t("gameNonogramDescription")}
+          title={t("gameNonogramName")}
+        />
 
         <Text style={[s.sectionLabel, { color: theme.mutedText }]}>
           {t("selectLevel")}
@@ -706,12 +703,6 @@ const s = StyleSheet.create({
     fontWeight: FontWeight.bold,
     lineHeight: 13,
   },
-  desc: {
-    fontSize: FontSize.sm,
-    lineHeight: 20,
-    marginBottom: Spacing.xs,
-    textAlign: "center",
-  },
   hint: {
     fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
@@ -790,6 +781,7 @@ const s = StyleSheet.create({
     fontWeight: FontWeight.extrabold,
     letterSpacing: 1,
     marginBottom: Spacing.sm,
+    marginTop: 14,
     textTransform: "uppercase",
   },
   smallBtn: {

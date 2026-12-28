@@ -1,10 +1,7 @@
-import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
-import AnimatedPressable from "@/components/AnimatedPressable";
+import GameCardRow from "@/components/home/GameCardRow";
 import { Text } from "@/components/Themed";
-import { useColorScheme } from "@/components/useColorScheme";
-import Colors from "@/constants/Colors";
 import { Spacing } from "@/constants/Spacing";
 import { gameRegistry } from "@/data/games";
 import type { TranslationKey } from "@/i18n/translations";
@@ -20,8 +17,6 @@ interface Props {
 const MAX_ITEMS = 4;
 
 export default function NewToTryRow({ title, t, onOpenGame }: Props) {
-  const scheme = useColorScheme();
-  const theme = Colors[scheme];
   const seenGameIds = useDiscoveryStore((s) => s.seenGameIds);
 
   // The registry grows by appending, so newest games come first here: an
@@ -38,54 +33,19 @@ export default function NewToTryRow({ title, t, onOpenGame }: Props) {
   return (
     <>
       <Text style={styles.sectionTitle}>{title}</Text>
-      <ScrollView
-        contentContainerStyle={styles.rowContent}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.row}
-      >
-        {unseen.map((game) => (
-          <AnimatedPressable
-            key={game.id}
-            onPress={() => onOpenGame(game.id)}
-            style={[
-              styles.card,
-              { backgroundColor: theme.card, borderColor: theme.border },
-            ]}
-          >
-            <Ionicons color={theme.tint} name={game.icon as never} size={22} />
-            <Text style={styles.cardTitle}>{t(game.titleKey)}</Text>
-            <Text style={[styles.cardMeta, { color: theme.mutedText }]}>
-              {t("minutesShort", { minutes: game.estimatedTime })}
-            </Text>
-          </AnimatedPressable>
-        ))}
-      </ScrollView>
+      <GameCardRow
+        items={unseen.map((game) => ({
+          id: game.id,
+          meta: t("minutesShort", { minutes: game.estimatedTime }),
+          title: t(game.titleKey),
+        }))}
+        onOpenGame={onOpenGame}
+      />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 6,
-    padding: 12,
-    width: 130,
-  },
-  cardMeta: {
-    fontSize: 12,
-  },
-  cardTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  row: {
-    marginBottom: 4,
-  },
-  rowContent: {
-    gap: 10,
-  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",

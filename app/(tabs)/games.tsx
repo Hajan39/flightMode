@@ -9,10 +9,17 @@ import {
 } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
+import {
+  CATEGORY_LOOKS,
+  gameLook,
+  LEVEL_LOOKS,
+  ON_LOOK,
+} from "@/constants/GameLooks";
 import { gameRegistry } from "@/data/games";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -263,15 +270,17 @@ export default function GamesScreen() {
                   styles.filterChip,
                   cat !== CATEGORIES.at(-1) && styles.chipSpacing,
                   {
-                    backgroundColor: isActive ? theme.tint : theme.card,
-                    borderColor: isActive ? theme.tint : theme.border,
+                    backgroundColor: isActive
+                      ? CATEGORY_LOOKS[cat].color
+                      : theme.card,
+                    borderColor: CATEGORY_LOOKS[cat].color,
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.filterChipText,
-                    { color: isActive ? theme.onTint : theme.text },
+                    { color: isActive ? ON_LOOK : theme.text },
                   ]}
                 >
                   {t(`categoryFilter_${cat}`)}
@@ -328,6 +337,7 @@ export default function GamesScreen() {
           renderItem={({ item, index }) => {
             const gameProgress = progress[item.id];
             const playModeMeta = getPlayModeMeta(item.playMode);
+            const look = gameLook(item.id);
             return (
               <Animated.View
                 entering={FadeInDown.delay(index * 60).springify()}
@@ -339,23 +349,7 @@ export default function GamesScreen() {
                     { backgroundColor: theme.card, borderColor: theme.border },
                   ]}
                 >
-                  <View
-                    darkColor="transparent"
-                    lightColor="transparent"
-                    style={[
-                      styles.cardAccent,
-                      {
-                        backgroundColor: item.isDailyChallenge
-                          ? theme.tint
-                          : theme.border,
-                      },
-                    ]}
-                  />
-                  <Ionicons
-                    color={theme.mutedText}
-                    name={item.icon as never}
-                    size={32}
-                  />
+                  <IconBadge emoji={look.art[1]} look={look} size={60} />
                   <View
                     darkColor="transparent"
                     lightColor="transparent"
@@ -415,15 +409,12 @@ export default function GamesScreen() {
                         lightColor="transparent"
                         style={[
                           styles.metaChip,
-                          { backgroundColor: theme.surface },
+                          {
+                            backgroundColor: LEVEL_LOOKS[item.difficulty].color,
+                          },
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.metaChipText,
-                            { color: theme.mutedText },
-                          ]}
-                        >
+                        <Text style={[styles.metaChipText, { color: ON_LOOK }]}>
                           {t(
                             `difficulty${item.difficulty.charAt(0).toUpperCase()}${item.difficulty.slice(1)}` as never
                           )}
@@ -507,19 +498,12 @@ export default function GamesScreen() {
 const styles = StyleSheet.create({
   card: {
     alignItems: "center",
-    borderRadius: 12,
+    borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
     marginBottom: 12,
     overflow: "hidden",
-    padding: 16,
-  },
-  cardAccent: {
-    bottom: 0,
-    left: 0,
-    position: "absolute",
-    top: 0,
-    width: 4,
+    padding: 12,
   },
   cardContent: { flex: 1, marginLeft: 12 },
   cardDesc: { color: "#666", fontSize: 14, marginTop: 2 },

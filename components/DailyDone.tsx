@@ -2,12 +2,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 
+import GameHero from "@/components/GameHero";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
-import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
+import { TextStyle } from "@/constants/Typography";
 import type { GameDefinition } from "@/data/games";
+import { useGameLook } from "@/hooks/useGameLook";
 import { useTranslation } from "@/hooks/useTranslation";
 import { shareDaily } from "@/utils/shareDaily";
 
@@ -22,17 +25,15 @@ export default function DailyDone({ day, game, score }: Props) {
   const theme = Colors[useColorScheme()];
   const { t } = useTranslation();
   const router = useRouter();
+  const look = useGameLook();
   const name = t(game.titleKey);
 
   return (
     <RNView style={styles.root}>
-      <Ionicons color={theme.tint} name="checkmark-circle" size={72} />
-      <Text accessibilityRole="header" style={styles.title}>
-        {t("dailyDone", { score })}
-      </Text>
-      <Text style={[styles.hint, { color: theme.mutedText }]}>
-        {t("dailyTomorrow")}
-      </Text>
+      <GameHero
+        description={t("dailyTomorrow")}
+        title={t("dailyDone", { score })}
+      />
       <Pressable
         accessibilityRole="button"
         onPress={() =>
@@ -40,11 +41,11 @@ export default function DailyDone({ day, game, score }: Props) {
         }
         style={[
           styles.button,
-          { backgroundColor: theme.tint, borderColor: theme.tint },
+          { backgroundColor: look.color, borderColor: look.color },
         ]}
       >
-        <Ionicons color={theme.onTint} name="share-social-outline" size={18} />
-        <Text style={[styles.buttonText, { color: theme.onTint }]}>
+        <Ionicons color={ON_LOOK} name="share-social-outline" size={18} />
+        <Text style={[styles.buttonText, { color: ON_LOOK }]}>
           {t("dailyShare")}
         </Text>
       </Pressable>
@@ -78,11 +79,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   buttonText: { ...TextStyle.buttonSecondary, textAlign: "center" },
-  hint: {
-    fontSize: FontSize.md,
-    marginBottom: Spacing.lg,
-    textAlign: "center",
-  },
   root: {
     alignItems: "center",
     alignSelf: "center",
@@ -92,10 +88,5 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     padding: Spacing.xl,
     width: "100%",
-  },
-  title: {
-    fontSize: FontSize.xl,
-    fontWeight: FontWeight.black,
-    textAlign: "center",
   },
 });

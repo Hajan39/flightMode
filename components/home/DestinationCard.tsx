@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { homeStyles } from "@/components/home/HomeSection";
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { LOOKS } from "@/constants/GameLooks";
 import { type Destination, getDestinationCity } from "@/data/destinations";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -31,11 +32,7 @@ export default function DestinationCard({ destination, onPress }: Props) {
         },
       ]}
     >
-      {destination ? (
-        <Text style={styles.emoji}>{destination.emoji}</Text>
-      ) : (
-        <Ionicons color={theme.tint} name="earth-outline" size={22} />
-      )}
+      <IconBadge emoji={destination?.emoji} icon="earth" look={LOOKS.orange} />
       <View
         darkColor="transparent"
         lightColor="transparent"
@@ -53,7 +50,3 @@ export default function DestinationCard({ destination, onPress }: Props) {
     </AnimatedPressable>
   );
 }
-
-const styles = StyleSheet.create({
-  emoji: { fontSize: 22 },
-});

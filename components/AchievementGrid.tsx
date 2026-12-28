@@ -7,12 +7,23 @@ import {
 } from "react-native";
 
 import { ACHIEVEMENT_GRID, getGridLayout } from "@/components/gridLayout";
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import type Colors from "@/constants/Colors";
+import { LOOKS } from "@/constants/GameLooks";
 import type { AchievementDef } from "@/data/achievements";
 import type { TranslationKey } from "@/i18n/translations";
 
 type Theme = (typeof Colors)["light"];
+
+const CATEGORY_LOOKS = {
+  player: LOOKS.violet,
+  quiz: LOOKS.indigo,
+  relax: LOOKS.teal,
+  special: LOOKS.pink,
+  streak: LOOKS.orange,
+  traveler: LOOKS.sky,
+} as const;
 
 /** Horizontal padding of the Profile scroll content, used until onLayout. */
 const SCREEN_PADDING = 16;
@@ -82,6 +93,7 @@ function AchievementBadge({
 }) {
   const title = t(achievement.titleKey);
   const description = t(achievement.descriptionKey);
+  const look = CATEGORY_LOOKS[achievement.category];
   return (
     <View
       accessibilityLabel={`${title}. ${description}`}
@@ -91,17 +103,24 @@ function AchievementBadge({
         styles.badge,
         {
           backgroundColor: unlocked ? theme.card : theme.background,
-          borderColor: unlocked ? theme.tint : theme.border,
+          borderColor: unlocked ? look.color : theme.border,
           opacity: unlocked ? 1 : 0.65,
           width,
         },
       ]}
     >
-      <Ionicons
-        color={unlocked ? theme.tint : theme.mutedText}
-        name={achievement.icon as never}
-        size={26}
-      />
+      {unlocked ? (
+        <IconBadge
+          icon={achievement.icon.replace("-outline", "")}
+          look={look}
+        />
+      ) : (
+        <Ionicons
+          color={theme.mutedText}
+          name={achievement.icon as never}
+          size={26}
+        />
+      )}
       <Text
         numberOfLines={2}
         style={[
