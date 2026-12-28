@@ -8,6 +8,7 @@ import {
   generateHole,
   type Hole,
   newState,
+  SLOPE_R,
   scoreFor,
   shoot,
   starsFor,
@@ -120,6 +121,30 @@ describe("mini-golf rules", () => {
     expect(first.state.sunk).toBe(false);
     expect(first.state.y).toBeLessThan(1.05);
     expect(play(hole, newState(hole), [-Math.PI / 2, 0.35]).sunk).toBe(true);
+  });
+
+  it("a ball that would stop next to the hole slides in", () => {
+    const hole: Hole = { hole: [0.5, 0.5], par: 2, start: [0.5, 0.9] };
+    for (let side = -0.1; side <= 0.1; side += 0.02) {
+      const beside = { ...newState(hole), x: 0.5 + side, y: 0.53 };
+      const end = play(hole, beside, [-Math.PI / 2, 0.1]);
+      expect(end.sunk).toBe(true);
+    }
+    // Outside the dip nothing pulls.
+    const far = { ...newState(hole), x: 0.5 + SLOPE_R + 0.01, y: 0.5 };
+    expect(play(hole, far, [0, 0.1]).sunk).toBe(false);
+  });
+
+  it("no wall crosses the dip around a hole", () => {
+    for (const { hole, walls = [] } of HOLES) {
+      for (const [x1, y1, x2, y2] of walls) {
+        for (let k = 0; k <= 1; k += 0.02) {
+          const x = x1 + (x2 - x1) * k;
+          const y = y1 + (y2 - y1) * k;
+          expect(Math.hypot(x - hole[0], y - hole[1])).toBeGreaterThan(SLOPE_R);
+        }
+      }
+    }
   });
 
   it("no new shot while the ball rolls", () => {

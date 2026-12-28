@@ -10,6 +10,7 @@ import {
   type Hole,
   PORTAL_R,
   previewPath,
+  SLOPE_R,
   sliderSegment,
   spinnerSegment,
   WALL_R,
@@ -519,6 +520,17 @@ export function Ground({
         r={0.05}
         scale={scale}
       />
+
+      {/* the dip around the hole, darker towards the middle */}
+      {[1, 0.82, 0.64].map((share) => (
+        <Disc
+          at={[hx, hy]}
+          color="rgba(0,0,0,0.09)"
+          key={`dip${share}`}
+          r={SLOPE_R * share}
+          scale={scale}
+        />
+      ))}
 
       <Disc
         at={[hx, hy]}

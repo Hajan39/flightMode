@@ -7,6 +7,10 @@ export const FIELD_W = 1;
 export const FIELD_H = 1.5;
 export const BALL_R = 0.024;
 export const HOLE_R = 0.043;
+/** The green dips towards the hole within this distance of its centre. */
+export const SLOPE_R = 0.11;
+/** Pull of the dip; more than FRICTION, so no ball can rest on it. */
+const SLOPE_PULL = 1.1;
 /** Half thickness of every wall. */
 export const WALL_R = 0.014;
 /** Simulation step; the game and the tests use the same one. */
@@ -238,14 +242,21 @@ function throughPortal(hole: Hole, s: GolfState): boolean {
   return false;
 }
 
+const onSlope = ({ hole: [hx, hy] }: Hole, s: GolfState) =>
+  Math.hypot(s.x - hx, s.y - hy) < SLOPE_R;
+
 function groundFriction(hole: Hole, s: GolfState): number {
+  // The dip is mown short even where it reaches into sand or ice.
+  if (onSlope(hole, s)) {
+    return FRICTION;
+  }
   if (hole.sand?.some((r) => inRect(s.x, s.y, r))) {
     return SAND_FRICTION;
   }
   return hole.ice?.some((r) => inRect(s.x, s.y, r)) ? ICE_FRICTION : FRICTION;
 }
 
-/** Wind, friction and movement of one step; stops a slow ball. */
+/** Wind, slope, friction and movement of one step; stops a slow ball. */
 function roll(hole: Hole, s: GolfState): void {
   let windy = false;
   for (const w of hole.wind ?? []) {
@@ -255,10 +266,18 @@ function roll(hole: Hole, s: GolfState): void {
       s.vy += w.ay * STEP_S;
     }
   }
+  const slope = onSlope(hole, s);
+  if (slope) {
+    const dx = hole.hole[0] - s.x;
+    const dy = hole.hole[1] - s.y;
+    const pull = (SLOPE_PULL * STEP_S) / (Math.hypot(dx, dy) || 1);
+    s.vx += dx * pull;
+    s.vy += dy * pull;
+  }
   const speed = Math.hypot(s.vx, s.vy);
   const next = Math.max(0, speed - groundFriction(hole, s) * STEP_S);
   s.rollS += STEP_S;
-  if ((next < STOP_SPEED && !windy) || s.rollS > MAX_ROLL_S) {
+  if ((next < STOP_SPEED && !(windy || slope)) || s.rollS > MAX_ROLL_S) {
     s.vx = 0;
     s.vy = 0;
     s.moving = false;

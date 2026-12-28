@@ -25,6 +25,7 @@ and this project adheres to Semantic Versioning.
 
 ### Changed
 
+- **Mini Golf:** the green dips gently around the hole, so a slow ball close to it slides in; a fast one still rolls over.
 - **Mini Golf has a new look:** three worlds (meadow, lagoon, night), wooden borders, water, sand and striped propellers, a flag on a pole, a putter that draws back with your pull, a power bar, a trail behind the ball and confetti at the end. Holes and scoring stay the same.
 - **Chess, Draughts, Darts and Pool in colour:** every game has its own colour and picture on the start screen, raised pieces, framed boards with coordinates, shiny balls, a cue stick and real darts.
 - **Onboarding redesigned:** four steps instead of six — welcome + language, what works offline, what you enjoy (tiles with a check mark), home currency. Progress bar at the top, same layout on every step, scrolls on small phones.
