@@ -171,9 +171,16 @@ export default function MahjongGame() {
     setPhase("playing");
   };
 
-  /** Restarting or quitting mid-game counts as a loss once a pair is gone. */
+  /**
+   * Restarting or quitting mid-game counts as a loss once a pair is gone. Not
+   * in the daily game: that would use up the day's only result.
+   */
   const resign = () => {
-    if (phase === "playing" && board.length < LAYOUTS[layoutId].length) {
+    if (
+      day === null &&
+      phase === "playing" &&
+      board.length < LAYOUTS[layoutId].length
+    ) {
       updateProgress("mahjong", 0, { won: false });
     }
   };

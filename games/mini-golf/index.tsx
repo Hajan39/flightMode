@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   type GestureResponderEvent,
@@ -151,6 +152,7 @@ export default function MiniGolfGame() {
   const theme = Colors[useColorScheme()];
   const { t } = useTranslation();
   const haptic = useHaptic();
+  const router = useRouter();
   const day = useDailyNumber();
   const newRandom = useDailyRandom(GAME_ID);
   const updateProgress = useGameStore((s) => s.updateProgress);
@@ -282,6 +284,15 @@ export default function MiniGolfGame() {
       haptic.tap();
       setSplash(false);
       apply(shoot(golfRef.current, aim.angle, aim.power));
+    }
+  };
+
+  const quit = () => {
+    haptic.tap();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
     }
   };
 
@@ -484,7 +495,7 @@ export default function MiniGolfGame() {
             <RNView style={styles.buttons}>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => startLevel(level)}
+                onPress={day === null ? () => startLevel(level) : quit}
                 style={[
                   styles.button,
                   styles.half,
@@ -495,7 +506,7 @@ export default function MiniGolfGame() {
                 ]}
               >
                 <Text style={[styles.buttonText, { color: theme.text }]}>
-                  {t("playAgain")}
+                  {t(day === null ? "playAgain" : "gameQuit")}
                 </Text>
               </Pressable>
               {nextId > 0 ? (

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Share, StyleSheet } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { Text, View } from "@/components/Themed";
@@ -9,6 +9,7 @@ import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import type { GameDefinition } from "@/data/games";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useDailyStore } from "@/store/useDailyStore";
+import { shareDaily } from "@/utils/shareDaily";
 
 interface Props {
   /** Number of today's daily game. */
@@ -25,13 +26,13 @@ export default function DailyChallengeCard({ day, game, onPress }: Props) {
   const score = useDailyStore((s) => s.results[String(day)]);
 
   const share = () => {
-    Share.share({
-      message: t("dailyShareText", {
+    shareDaily(
+      t("dailyShareText", {
         game: t(game.titleKey),
         number: day,
         score: score ?? 0,
-      }),
-    }).catch(() => undefined); // closed, or no share sheet in this browser
+      })
+    );
   };
 
   return (

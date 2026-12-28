@@ -1862,6 +1862,8 @@
   dailyDone: "Dzisiejszy wynik: {{score}}",
   dailyShare: "Udostępnij wynik",
   dailyShareText: "Gra dnia FlightMode nr {{number}} – {{game}}: {{score}} pkt",
+  dailyTomorrow: "Jedna próba dziennie. Nowe wyzwanie pojawi się jutro.",
+  dailyPlayFree: "Zagraj poza wyzwaniem",
   gameMiniGolfName: "Minigolf",
   gameMiniGolfDescription: "90 dołków z piaskiem, wodą i śmigłami",
   gameNumberGuessName: "Zgadnij liczbę",

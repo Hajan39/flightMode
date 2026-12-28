@@ -10,6 +10,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
+import { useDailyNumber } from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -55,6 +56,8 @@ export default function GameResult({
   const haptic = useHaptic();
   const reduceMotion = useReduceMotion();
   useA11yOverlay(true);
+  // The daily game is one try: the only way on is out.
+  const daily = useDailyNumber() !== null;
 
   useEffect(() => {
     // Delay so the haptic fires when the card is fully visible (~450ms after mount)
@@ -74,6 +77,8 @@ export default function GameResult({
       onQuit();
     } else if (router.canGoBack()) {
       router.back();
+    } else if (daily) {
+      router.replace("/");
     }
   };
 
@@ -212,16 +217,18 @@ export default function GameResult({
               {t("gameQuit")}
             </Text>
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={handlePlayAgain}
-            style={[styles.btnPrimary, { backgroundColor: theme.tint }]}
-          >
-            <Ionicons color={theme.onTint} name="refresh" size={20} />
-            <Text style={[styles.btnPrimaryText, { color: theme.onTint }]}>
-              {t("playAgain")}
-            </Text>
-          </Pressable>
+          {daily ? null : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={handlePlayAgain}
+              style={[styles.btnPrimary, { backgroundColor: theme.tint }]}
+            >
+              <Ionicons color={theme.onTint} name="refresh" size={20} />
+              <Text style={[styles.btnPrimaryText, { color: theme.onTint }]}>
+                {t("playAgain")}
+              </Text>
+            </Pressable>
+          )}
         </RNView>
       </Animated.View>
     </Animated.View>

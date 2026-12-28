@@ -1821,6 +1821,8 @@
   dailyDone: "오늘의 점수: {{score}}",
   dailyShare: "결과 공유",
   dailyShareText: "FlightMode 오늘의 게임 #{{number}} – {{game}}: {{score}}점",
+  dailyTomorrow: "하루에 한 번만 도전할 수 있어요. 내일 새 도전이 나와요.",
+  dailyPlayFree: "도전과 별도로 플레이",
   gameMiniGolfName: "미니 골프",
   gameMiniGolfDescription: "모래, 물, 프로펠러가 있는 90홀",
   gameNumberGuessName: "숫자 맞히기",

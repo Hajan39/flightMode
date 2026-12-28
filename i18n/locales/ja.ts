@@ -1828,6 +1828,8 @@
   dailyDone: "今日のスコア: {{score}}",
   dailyShare: "結果をシェア",
   dailyShareText: "FlightMode 今日のゲーム #{{number}} – {{game}}: {{score}}点",
+  dailyTomorrow: "挑戦は1日1回です。次のチャレンジは明日です。",
+  dailyPlayFree: "チャレンジ以外で遊ぶ",
   gameMiniGolfName: "ミニゴルフ",
   gameMiniGolfDescription: "砂、水、プロペラのある90ホール",
   gameNumberGuessName: "数字当て",

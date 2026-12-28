@@ -8,6 +8,7 @@ import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
+import { useDailyNumber } from "@/hooks/useDaily";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -30,6 +31,8 @@ export default function GamePauseOverlay({
   const haptic = useHaptic();
   const router = useRouter();
   useA11yOverlay(visible);
+  // The daily game is one try: no starting over.
+  const daily = useDailyNumber() !== null;
 
   if (!visible) {
     return null;
@@ -85,7 +88,7 @@ export default function GamePauseOverlay({
               {t("gameResume")}
             </Text>
           </Pressable>
-          {onRestart ? (
+          {onRestart && !daily ? (
             <Pressable
               accessibilityLabel={t("gameRestart")}
               accessibilityRole="button"

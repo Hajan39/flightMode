@@ -1887,6 +1887,8 @@
   dailyShare: "Condividi risultato",
   dailyShareText:
     "Gioco del giorno FlightMode n. {{number}} – {{game}}: {{score}} punti",
+  dailyTomorrow: "Un tentativo al giorno. Domani arriva una nuova sfida.",
+  dailyPlayFree: "Gioca fuori dalla sfida",
   gameMiniGolfName: "Minigolf",
   gameMiniGolfDescription: "90 buche con sabbia, acqua ed eliche",
   gameNumberGuessName: "Indovina il numero",

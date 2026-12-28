@@ -1780,6 +1780,8 @@
   dailyDone: "今日得分:{{score}}",
   dailyShare: "分享结果",
   dailyShareText: "FlightMode 每日游戏 #{{number}} – {{game}}:{{score}} 分",
+  dailyTomorrow: "每天只有一次机会。明天会有新的挑战。",
+  dailyPlayFree: "在挑战之外游玩",
   gameMiniGolfName: "迷你高尔夫",
   gameMiniGolfDescription: "90 个球洞,有沙坑、水池和螺旋桨",
   gameNumberGuessName: "猜数字",
