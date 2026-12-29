@@ -10,7 +10,9 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -335,22 +337,11 @@ export default function WordGuessGame() {
     return (
       <View style={[styles.root, { backgroundColor: theme.background }]}>
         <RNView style={styles.idleContent}>
-          <Text style={[styles.idleTitle, { color: theme.text }]}>
-            {t("gameWordGuessName")}
-          </Text>
-          <Text style={[styles.idleDesc, { color: theme.mutedText }]}>
-            {t("gameWordGuessDescription")}
-          </Text>
-          <Pressable
-            accessibilityLabel={t("gameTapToStart")}
-            accessibilityRole="button"
-            onPress={startGame}
-            style={[styles.startBtn, { backgroundColor: theme.tint }]}
-          >
-            <Text style={[styles.startBtnText, { color: theme.onTint }]}>
-              {t("gameTapToStart")}
-            </Text>
-          </Pressable>
+          <GameHero
+            description={t("gameWordGuessDescription")}
+            title={t("gameWordGuessName")}
+          />
+          <LookButton label={t("gameTapToStart")} onPress={startGame} />
         </RNView>
       </View>
     );
@@ -549,16 +540,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Spacing["4xl"],
   },
-  idleDesc: {
-    ...TextStyle.hint,
-    lineHeight: 20,
-    textAlign: "center",
-  },
-  idleTitle: {
-    fontSize: FontSize["2xl"],
-    fontWeight: FontWeight.black,
-    textAlign: "center",
-  },
   key: {
     alignItems: "center",
     borderRadius: Radius.sm,
@@ -603,14 +584,5 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xl,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.sm,
-  },
-  startBtn: {
-    borderRadius: Radius.button,
-    marginTop: Spacing.sm,
-    paddingHorizontal: Spacing["4xl"],
-    paddingVertical: Spacing.lg,
-  },
-  startBtnText: {
-    ...TextStyle.buttonPrimary,
   },
 });

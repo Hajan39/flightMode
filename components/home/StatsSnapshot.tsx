@@ -2,9 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { LOOKS } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -30,14 +32,24 @@ export default function StatsSnapshot({
 
   const stats = [
     {
+      icon: "game-controller",
       key: "games",
       label: t("profileGamesPlayed"),
+      look: LOOKS.violet,
       value: String(gamesPlayed),
     },
-    { key: "flights", label: t("profileFlights"), value: String(flights) },
     {
+      icon: "airplane",
+      key: "flights",
+      label: t("profileFlights"),
+      look: LOOKS.sky,
+      value: String(flights),
+    },
+    {
+      icon: "trophy",
       key: "achievements",
       label: t("profileAchievements"),
+      look: LOOKS.amber,
       value: `${achievementsUnlocked}/${achievementsTotal}`,
     },
   ];
@@ -57,6 +69,7 @@ export default function StatsSnapshot({
             lightColor="transparent"
             style={styles.item}
           >
+            <IconBadge icon={stat.icon} look={stat.look} size={40} />
             <Text style={[styles.value, { color: theme.text }]}>
               {stat.value}
             </Text>
@@ -101,5 +114,5 @@ const styles = StyleSheet.create({
   },
   profileCtaText: { fontSize: 13, fontWeight: "700" },
   row: { flexDirection: "row", gap: 10 },
-  value: { fontSize: 18, fontWeight: "800" },
+  value: { fontSize: 18, fontWeight: "800", marginTop: 6 },
 });

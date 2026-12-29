@@ -5,6 +5,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 
 interface Props {
@@ -71,15 +72,16 @@ export const homeStyles = StyleSheet.create({
   },
   featuredTitle: { fontSize: 15, fontWeight: "700", marginTop: 4 },
   gameCard: {
+    borderBottomWidth: 4,
     borderRadius: Radius.panel,
-    borderWidth: 1,
     gap: 6,
     padding: Spacing.md,
     width: 130,
     ...Shadow.card,
   },
-  gameCardMeta: { fontSize: 12 },
-  gameCardTitle: { fontSize: 14, fontWeight: "700" },
+  gameCardArt: { fontSize: 32, lineHeight: 42 },
+  gameCardMeta: { color: ON_LOOK, fontSize: 12 },
+  gameCardTitle: { color: ON_LOOK, fontSize: 14, fontWeight: "700" },
   iconCircle: {
     alignItems: "center",
     borderRadius: 13,

@@ -3,12 +3,15 @@ import { useRouter } from "expo-router";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { useA11yOverlay } from "@/components/A11yOverlayScope";
+import IconBadge from "@/components/IconBadge";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { useDailyNumber } from "@/hooks/useDaily";
+import { useGameLook } from "@/hooks/useGameLook";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -29,6 +32,7 @@ export default function GamePauseOverlay({
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const haptic = useHaptic();
+  const look = useGameLook();
   const router = useRouter();
   useA11yOverlay(visible);
   // The daily game is one try: no starting over.
@@ -68,7 +72,7 @@ export default function GamePauseOverlay({
           { backgroundColor: theme.elevated, borderColor: theme.border },
         ]}
       >
-        <Ionicons color={theme.tint} name="pause-circle" size={48} />
+        <IconBadge icon="pause" look={look} size={64} />
         <Text
           accessibilityLiveRegion="polite"
           accessibilityRole="header"
@@ -81,10 +85,10 @@ export default function GamePauseOverlay({
             accessibilityLabel={t("gameResume")}
             accessibilityRole="button"
             onPress={handleResume}
-            style={[styles.btnPrimary, { backgroundColor: theme.tint }]}
+            style={[styles.btnPrimary, { backgroundColor: look.color }]}
           >
-            <Ionicons color={theme.onTint} name="play" size={20} />
-            <Text style={[styles.btnPrimaryText, { color: theme.onTint }]}>
+            <Ionicons color={ON_LOOK} name="play" size={20} />
+            <Text style={[styles.btnPrimaryText, { color: ON_LOOK }]}>
               {t("gameResume")}
             </Text>
           </Pressable>

@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, View as RNView, StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
-import { Text, View } from "@/components/Themed";
+import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { gameLook, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import type { GameDefinition } from "@/data/games";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -18,11 +19,12 @@ interface Props {
   onPress: () => void;
 }
 
-/** Today's challenge card with the tint accent bar. */
+/** Today's challenge card in the colours of its game. */
 export default function DailyChallengeCard({ day, game, onPress }: Props) {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
+  const look = gameLook(game.id);
   const score = useDailyStore((s) => s.results[String(day)]);
 
   const started = useDailyStore((s) => s.attempt?.day === day);
@@ -43,51 +45,42 @@ export default function DailyChallengeCard({ day, game, onPress }: Props) {
         onPress={onPress}
         style={[
           styles.card,
-          { backgroundColor: theme.accentSoft, borderColor: theme.tint },
+          { backgroundColor: look.color, borderBottomColor: look.edge },
           Shadow.card,
         ]}
       >
-        <View
-          darkColor="transparent"
-          lightColor="transparent"
-          style={[styles.accent, { backgroundColor: theme.tint }]}
-        />
-        <View
-          darkColor="transparent"
-          lightColor="transparent"
-          style={styles.body}
-        >
-          <View
-            darkColor="transparent"
-            lightColor="transparent"
-            style={styles.top}
-          >
-            <Ionicons color={theme.tint} name={game.icon as never} size={22} />
+        <RNView style={[styles.bubble, { backgroundColor: look.soft }]} />
+        <RNView style={styles.top}>
+          <RNView style={styles.titles}>
             <Text style={styles.title}>{t(game.titleKey)}</Text>
-            <Text style={[styles.number, { color: theme.mutedText }]}>
-              #{day}
-            </Text>
-          </View>
-          <Text style={[styles.description, { color: theme.mutedText }]}>
-            {t(game.descriptionKey)}
-          </Text>
-          <View
-            darkColor="transparent"
-            lightColor="transparent"
-            style={styles.ctaRow}
+            <Text style={styles.description}>{t(game.descriptionKey)}</Text>
+          </RNView>
+          <RNView
+            accessibilityElementsHidden
+            aria-hidden
+            importantForAccessibility="no-hide-descendants"
+            style={[styles.tile, { borderBottomColor: look.soft }]}
           >
-            <Text style={[styles.cta, { color: theme.tint }]}>
+            <Text allowFontScaling={false} style={styles.emoji}>
+              {look.art[1]}
+            </Text>
+          </RNView>
+        </RNView>
+        <RNView style={styles.bottom}>
+          <RNView style={styles.pill}>
+            <Text style={[styles.cta, { color: look.color }]}>
               {score === undefined
                 ? t(started ? "gameResume" : "dailyChallengeCta")
                 : t("dailyDone", { score })}
             </Text>
             <Ionicons
-              color={theme.tint}
+              color={look.color}
               name={score === undefined ? "arrow-forward" : "checkmark-circle"}
               size={16}
             />
-          </View>
-        </View>
+          </RNView>
+          <Text style={styles.number}>#{day}</Text>
+        </RNView>
       </AnimatedPressable>
       {score === undefined ? null : (
         <Pressable
@@ -106,20 +99,43 @@ export default function DailyChallengeCard({ day, game, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  accent: { bottom: 0, left: 0, position: "absolute", top: 0, width: 4 },
-  body: { gap: 8 },
+  bottom: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  bubble: {
+    borderRadius: 100,
+    height: 200,
+    opacity: 0.08,
+    pointerEvents: "none",
+    position: "absolute",
+    right: -50,
+    top: -80,
+    width: 200,
+  },
   card: {
-    borderRadius: Radius.panel + 4,
-    borderWidth: 1,
+    borderBottomWidth: 6,
+    borderRadius: Radius.xl,
+    gap: Spacing.lg,
     marginBottom: 4,
     overflow: "hidden",
-    padding: Spacing.lg,
-    paddingLeft: Spacing.xl,
+    padding: Spacing.xl,
   },
-  cta: { fontSize: 13, fontWeight: "700" },
-  ctaRow: { alignItems: "center", flexDirection: "row", gap: 6, marginTop: 2 },
-  description: { fontSize: 14, lineHeight: 20 },
-  number: { fontSize: 13, fontWeight: "700" },
+  cta: { flexShrink: 1, fontSize: 14, fontWeight: "700" },
+  description: { color: ON_LOOK, fontSize: 14, lineHeight: 20 },
+  emoji: { fontSize: 34, lineHeight: 46 },
+  number: { color: ON_LOOK, fontSize: 15, fontWeight: "800" },
+  pill: {
+    alignItems: "center",
+    backgroundColor: ON_LOOK,
+    borderRadius: Radius.pill,
+    flexDirection: "row",
+    flexShrink: 1,
+    gap: 6,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: 10,
+  },
   share: {
     alignItems: "center",
     alignSelf: "center",
@@ -128,6 +144,16 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: Spacing.lg,
   },
-  title: { fontSize: 17, fontWeight: "700" },
-  top: { alignItems: "center", flexDirection: "row", gap: 10 },
+  tile: {
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+    borderBottomWidth: 4,
+    borderRadius: 18,
+    height: 64,
+    justifyContent: "center",
+    width: 64,
+  },
+  title: { color: ON_LOOK, fontSize: 22, fontWeight: "800" },
+  titles: { flex: 1, gap: 4 },
+  top: { alignItems: "center", flexDirection: "row", gap: Spacing.md },
 });

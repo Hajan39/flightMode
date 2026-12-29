@@ -18,12 +18,14 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
@@ -41,6 +43,8 @@ import {
   readCells,
 } from "./logic";
 import { CLASSIC_WORDS, SEARCH_WORDS, SECRETS } from "./words";
+
+const LOOK = GAME_LOOKS["word-search"];
 
 /** Cap system font scaling inside fixed-size board cells so text never overflows them. */
 const CELL_FONT_SCALE = 1.3;
@@ -427,7 +431,7 @@ export default function WordSearchGame() {
   if (phase === "menu") {
     return (
       <View style={[styles.root, styles.menu]}>
-        <Text style={styles.menuTitle}>{t("gameWordSearchName")}</Text>
+        <GameHero title={t("gameWordSearchName")} />
         <Text style={[styles.menuHint, { color: theme.mutedText }]}>
           {t("wsChooseMode")}
         </Text>
@@ -439,14 +443,14 @@ export default function WordSearchGame() {
             style={[
               styles.modeBtn,
               m === "classic"
-                ? { backgroundColor: theme.tint }
+                ? { backgroundColor: LOOK.color }
                 : { backgroundColor: theme.card, borderColor: theme.border },
             ]}
           >
             <Text
               style={[
                 styles.modeTitle,
-                { color: m === "classic" ? theme.onTint : theme.text },
+                { color: m === "classic" ? ON_LOOK : theme.text },
               ]}
             >
               {m === "classic" ? t("wsModeClassic") : t("wsModeBig")}
@@ -454,7 +458,7 @@ export default function WordSearchGame() {
             <Text
               style={[
                 styles.modeDesc,
-                { color: m === "classic" ? theme.onTint : theme.mutedText },
+                { color: m === "classic" ? ON_LOOK : theme.mutedText },
               ]}
             >
               {m === "classic" ? t("wsModeClassicDesc") : t("wsModeBigDesc")}
@@ -632,7 +636,6 @@ const styles = StyleSheet.create({
   },
   menu: { justifyContent: "center" },
   menuHint: { fontSize: 14, textAlign: "center" },
-  menuTitle: { fontSize: 26, fontWeight: "900", textAlign: "center" },
   modeBtn: {
     alignItems: "center",
     alignSelf: "stretch",

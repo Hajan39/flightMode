@@ -4,17 +4,21 @@ import {
   A11yOverlayContent,
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
+import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useDailyRandom, useDailySave } from "@/hooks/useDaily";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
+
+const LOOK = GAME_LOOKS["cabin-lights"];
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const TOTAL_ROUNDS = 5;
@@ -259,14 +263,14 @@ export default function CabinLightsGame() {
               onPress={startGame}
               style={[
                 styles.idleArea,
-                { backgroundColor: theme.elevated, borderColor: theme.border },
+                { backgroundColor: LOOK.color, borderColor: LOOK.edge },
               ]}
             >
-              <Text style={styles.idleEmoji}>💡</Text>
-              <Text style={[styles.idleTitle, { color: theme.text }]}>
+              <GameArt look={LOOK} />
+              <Text style={[styles.idleTitle, { color: ON_LOOK }]}>
                 {t("gameTapToStart")}
               </Text>
-              <Text style={[styles.idleHint, { color: theme.mutedText }]}>
+              <Text style={[styles.idleHint, { color: ON_LOOK }]}>
                 {t("cabinLightsHint")}
               </Text>
             </Pressable>
@@ -408,9 +412,6 @@ const styles = StyleSheet.create({
     gap: 12,
     justifyContent: "center",
     minHeight: 220,
-  },
-  idleEmoji: {
-    fontSize: 44,
   },
   idleHint: {
     fontSize: 15,

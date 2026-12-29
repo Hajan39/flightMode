@@ -8,8 +8,10 @@ import {
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
 import GameCountdown from "@/components/GameCountdown";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -480,23 +482,11 @@ export default function CargoCatchGame() {
     return (
       <View style={[styles.root, { backgroundColor: theme.background }]}>
         <RNView style={styles.idleContainer}>
-          <Text style={styles.idleEmoji}>📦</Text>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {t("gameCargoCatchName")}
-          </Text>
-          <Text style={[styles.description, { color: theme.mutedText }]}>
-            {t("gameCargoCatchDescription")}
-          </Text>
-          <Pressable
-            accessibilityLabel={t("gameReady")}
-            accessibilityRole="button"
-            onPress={startGame}
-            style={[styles.startBtn, { backgroundColor: theme.tint }]}
-          >
-            <Text style={[styles.startBtnText, { color: theme.onTint }]}>
-              {t("gameReady")}
-            </Text>
-          </Pressable>
+          <GameHero
+            description={t("gameCargoCatchDescription")}
+            title={t("gameCargoCatchName")}
+          />
+          <LookButton label={t("gameReady")} onPress={startGame} />
         </RNView>
       </View>
     );
@@ -654,10 +644,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     justifyContent: "center",
   },
-  description: {
-    fontSize: FontSize.sm,
-    textAlign: "center",
-  },
   // Header
   headerRow: {
     alignItems: "center",
@@ -678,7 +664,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: Spacing.xl,
   },
-  idleEmoji: { fontSize: 64 },
   laneDivider: {
     bottom: 0,
     opacity: 0.5,
@@ -706,15 +691,6 @@ const styles = StyleSheet.create({
   },
   root: { flex: 1, gap: Spacing.lg, padding: Spacing.xl },
   screen: { flex: 1 },
-  startBtn: {
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.xl * 2,
-    paddingVertical: Spacing.md,
-  },
-  startBtnText: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.bold,
-  },
   statBlock: { alignItems: "center", flex: 1, gap: 4 },
   statDivider: { height: 40, width: 1 },
   statLabel: {
@@ -741,10 +717,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     height: 6,
     overflow: "hidden",
-  },
-  title: {
-    fontSize: FontSize["4xl"],
-    fontWeight: FontWeight.extrabold,
-    textAlign: "center",
   },
 });

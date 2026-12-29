@@ -135,6 +135,7 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 2026-12-28
 
+- **Barevny vzhled cele aplikace:** kazda z 54 her ma vlastni barvu a obrazek (`constants/GameLooks.ts`), spolecne dily (hlavicka, `GameHero`, `LookButton`, pauza, vysledek, priprava hracu) si je berou samy pres `useGameLook()`. Barevne karty a ikony (`components/IconBadge.tsx`) na Domu, Hry, Objevuj, Relax, Profil a Pripravenost na let. Nahrazuje drivejsi rozhodnuti o ztlumenych kartach her. Funkce beze zmeny.
 - **Sachy a dama ukladaji rozehranou partii** (`store/useSavedMatchStore.ts`, jen tahy; pozice se prehraje pres `utils/savedMatch.ts`). Po dohrani se smaze, novou partii ji nahradi az prvni tah.
 - **Denni hra jde dohrat jen jednou:** bez restartu a opakovani, po dohrani se misto hry ukaze vysledek (`components/DailyDone.tsx`). Nedohrana se po navratu tentyz den otevre tam, kde skoncila, s pozastavenym casem (`useDailySave`, vsech 7 her). Odchod z denniho Mahjongu uz nezapise nulu.
 - **Minigolf:** kolem jamky je mirny spad (`SLOPE_R`), pomaly micek v jeho dosahu vzdy sjede do jamky, rychly prejede.

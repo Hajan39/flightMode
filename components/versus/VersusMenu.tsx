@@ -1,20 +1,14 @@
-import { Ionicons } from "@expo/vector-icons";
-import type { ComponentProps, ReactNode } from "react";
-import {
-  Pressable,
-  View as RNView,
-  ScrollView,
-  StyleSheet,
-} from "react-native";
+import type { ReactNode } from "react";
+import { View as RNView, ScrollView, StyleSheet } from "react-native";
 
 import GameHero from "@/components/GameHero";
+import LookButton from "@/components/LookButton";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
-import { type GameLook, LEVEL_LOOKS, ON_LOOK } from "@/constants/GameLooks";
-import { Radius, Spacing } from "@/constants/Spacing";
+import { type GameLook, LEVEL_LOOKS } from "@/constants/GameLooks";
+import { Spacing } from "@/constants/Spacing";
 import { TextStyle } from "@/constants/Typography";
-import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { BotLevel } from "@/utils/boardSearch";
 
@@ -24,7 +18,7 @@ export type Opponent = BotLevel | "friend";
 interface Props {
   /** Picture of the game on the start card, about 120 points tall. */
   art: ReactNode;
-  /** Extra start buttons, e.g. a solo mode (use `VersusButton`). */
+  /** Extra start buttons, e.g. a solo mode (use `LookButton`). */
   children?: ReactNode;
   description: string;
   look: GameLook;
@@ -61,7 +55,7 @@ export default function VersusMenu({
       </Text>
       <RNView style={styles.row}>
         {levels.map(([level, label]) => (
-          <VersusButton
+          <LookButton
             accessibilityLabel={`${t("vsAgainstComputer")}: ${label}`}
             grow
             key={level}
@@ -75,7 +69,7 @@ export default function VersusMenu({
       <Text style={[styles.section, { color: theme.mutedText }]}>
         {t("vsOnePhone")}
       </Text>
-      <VersusButton
+      <LookButton
         icon="people"
         label={t("vsTwoPlayers")}
         look={look}
@@ -85,83 +79,7 @@ export default function VersusMenu({
   );
 }
 
-export function VersusButton({
-  accessibilityLabel,
-  grow,
-  icon,
-  label,
-  look,
-  onPress,
-  stars = 0,
-}: {
-  accessibilityLabel?: string;
-  /** Shares a row equally with its neighbours. */
-  grow?: boolean;
-  icon?: ComponentProps<typeof Ionicons>["name"];
-  label: string;
-  look: Pick<GameLook, "color" | "edge">;
-  onPress: () => void;
-  /** 1–3 filled stars above the label. */
-  stars?: number;
-}) {
-  const haptic = useHaptic();
-  return (
-    <Pressable
-      accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityRole="button"
-      onPress={() => {
-        haptic.tap();
-        onPress();
-      }}
-      style={({ pressed }) => [
-        styles.button,
-        grow && styles.grow,
-        { backgroundColor: look.color, borderBottomColor: look.edge },
-        pressed && styles.pressed,
-      ]}
-    >
-      {stars > 0 ? (
-        <RNView style={styles.stars}>
-          {[1, 2, 3].map((n) => (
-            <Ionicons
-              color={ON_LOOK}
-              key={n}
-              name={n <= stars ? "star" : "star-outline"}
-              size={14}
-            />
-          ))}
-        </RNView>
-      ) : null}
-      <RNView style={styles.labelRow}>
-        {icon ? <Ionicons color={ON_LOOK} name={icon} size={20} /> : null}
-        <Text adjustsFontSizeToFit numberOfLines={1} style={styles.buttonText}>
-          {label}
-        </Text>
-      </RNView>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  button: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderBottomWidth: 4,
-    borderRadius: Radius.panel,
-    gap: Spacing.xs,
-    justifyContent: "center",
-    minHeight: 56,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.md,
-  },
-  buttonText: {
-    ...TextStyle.buttonSecondary,
-    color: ON_LOOK,
-    flexShrink: 1,
-    textAlign: "center",
-  },
-  grow: { alignSelf: "auto", flex: 1 },
-  labelRow: { alignItems: "center", flexDirection: "row", gap: Spacing.sm },
   menu: {
     alignItems: "center",
     alignSelf: "center",
@@ -172,9 +90,6 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
     width: "100%",
   },
-  // The button sinks onto its lower edge.
-  pressed: { borderBottomWidth: 1, marginTop: 3 },
   row: { alignSelf: "stretch", flexDirection: "row", gap: Spacing.sm },
   section: { ...TextStyle.statLabel, marginTop: Spacing.sm },
-  stars: { flexDirection: "row", gap: 2 },
 });

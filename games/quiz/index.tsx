@@ -18,8 +18,10 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { OptionChips } from "@/components/multiplayer";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -425,9 +427,10 @@ export default function QuizGame() {
   if (!started) {
     return (
       <ScrollView contentContainerStyle={styles.setup}>
-        <Text style={[styles.setupTitle, { color: theme.text }]}>
-          {t("gameQuizName")}
-        </Text>
+        <GameHero
+          description={t("gameQuizDescription")}
+          title={t("gameQuizName")}
+        />
         <OptionChips
           label={t("quizModeLabel")}
           onChange={setMode}
@@ -438,16 +441,7 @@ export default function QuizGame() {
           }))}
           value={mode}
         />
-        <Pressable
-          accessibilityLabel={t("start")}
-          accessibilityRole="button"
-          onPress={() => startRound(mode)}
-          style={[styles.startBtn, { backgroundColor: theme.tint }]}
-        >
-          <Text style={[styles.startText, { color: theme.onTint }]}>
-            {t("start")}
-          </Text>
-        </Pressable>
+        <LookButton label={t("start")} onPress={() => startRound(mode)} />
       </ScrollView>
     );
   }
@@ -733,11 +727,4 @@ const styles = StyleSheet.create({
   scoreText: { fontSize: 14, fontWeight: "600", textAlign: "center" },
   screen: { flex: 1 },
   setup: { gap: 20, padding: 20 },
-  setupTitle: { fontSize: 22, fontWeight: "800" },
-  startBtn: {
-    alignItems: "center",
-    borderRadius: 14,
-    paddingVertical: 16,
-  },
-  startText: { fontSize: 18, fontWeight: "900", letterSpacing: 1 },
 });

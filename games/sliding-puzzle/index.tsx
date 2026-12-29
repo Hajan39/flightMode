@@ -6,8 +6,10 @@ import {
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
 import GameCountdown from "@/components/GameCountdown";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -274,22 +276,11 @@ export default function SlidingPuzzleGame() {
     return (
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <RNView style={styles.idleContainer}>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {t("gameSlidingPuzzleName")}
-          </Text>
-          <Text style={[styles.description, { color: theme.mutedText }]}>
-            {t("gameSlidingPuzzleDescription")}
-          </Text>
-          <Pressable
-            accessibilityLabel={t("gameTapToStart")}
-            accessibilityRole="button"
-            onPress={prepareBoard}
-            style={[styles.startBtn, { backgroundColor: theme.tint }]}
-          >
-            <Text style={[styles.startBtnText, { color: theme.onTint }]}>
-              {t("gameTapToStart")}
-            </Text>
-          </Pressable>
+          <GameHero
+            description={t("gameSlidingPuzzleDescription")}
+            title={t("gameSlidingPuzzleName")}
+          />
+          <LookButton label={t("gameTapToStart")} onPress={prepareBoard} />
         </RNView>
       </View>
     );
@@ -449,12 +440,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.xl,
   },
-  description: {
-    fontSize: FontSize.base,
-    lineHeight: FontSize.base * 1.5,
-    maxWidth: 280,
-    textAlign: "center",
-  },
   grid: {
     borderRadius: Radius.card,
     borderWidth: 1,
@@ -472,15 +457,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing["2xl"],
   },
   screen: { flex: 1 },
-  startBtn: {
-    borderRadius: Radius.button,
-    marginTop: Spacing.sm,
-    paddingHorizontal: Spacing["4xl"],
-    paddingVertical: Spacing.lg,
-  },
-  startBtnText: {
-    ...TextStyle.buttonPrimary,
-  },
   statBox: {
     alignItems: "center",
     borderRadius: Radius.card,
@@ -500,12 +476,6 @@ const styles = StyleSheet.create({
     fontSize: FontSize.lg,
     fontWeight: FontWeight.black,
     letterSpacing: -0.5,
-  },
-  title: {
-    fontSize: FontSize["2xl"],
-    fontWeight: FontWeight.black,
-    letterSpacing: 1,
-    textAlign: "center",
   },
   topBar: {
     alignItems: "center",

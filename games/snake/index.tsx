@@ -7,8 +7,10 @@ import {
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
 import GameCountdown from "@/components/GameCountdown";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -432,22 +434,8 @@ export default function SnakeGame() {
     return (
       <View style={[styles.root, { backgroundColor: theme.background }]}>
         <RNView style={styles.idleContainer}>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {t("gameSnakeName")}
-          </Text>
-          <Text style={[styles.description, { color: theme.mutedText }]}>
-            {t("snkEatHint")}
-          </Text>
-          <Pressable
-            accessibilityLabel={t("gameReady")}
-            accessibilityRole="button"
-            onPress={startGame}
-            style={[styles.startBtn, { backgroundColor: theme.tint }]}
-          >
-            <Text style={[styles.startBtnText, { color: theme.onTint }]}>
-              {t("gameReady")}
-            </Text>
-          </Pressable>
+          <GameHero description={t("snkEatHint")} title={t("gameSnakeName")} />
+          <LookButton label={t("gameReady")} onPress={startGame} />
         </RNView>
       </View>
     );
@@ -513,10 +501,6 @@ export default function SnakeGame() {
 
 const styles = StyleSheet.create({
   cell: { position: "absolute" },
-  description: {
-    fontSize: FontSize.sm,
-    textAlign: "center",
-  },
   // D-pad
   dpad: {
     alignItems: "center",
@@ -576,15 +560,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  startBtn: {
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.xl * 2,
-    paddingVertical: Spacing.md,
-  },
-  startBtnText: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.bold,
-  },
   statBox: {
     alignItems: "center",
     borderRadius: Radius.md,
@@ -599,10 +574,5 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: FontSize.xl,
     fontWeight: FontWeight.extrabold,
-  },
-  title: {
-    fontSize: FontSize["4xl"],
-    fontWeight: FontWeight.extrabold,
-    textAlign: "center",
   },
 });

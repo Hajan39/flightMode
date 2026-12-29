@@ -11,10 +11,12 @@ import Animated, {
 } from "react-native-reanimated";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import PlusBadge from "@/components/PlusBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { type ColorLook, LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -39,36 +41,44 @@ import { trackFirstSessionCompleted } from "@/utils/firstSession";
 /** Wall-clock poll for the breathing circle (timing never depends on it). */
 const BREATH_TICK_MS = 200;
 
+/** Colour of the breathing exercise. */
+const CALM = LOOKS.teal;
+
 interface SoundscapeDef {
   icon: string;
   id: string;
   labelKey: TranslationKey;
+  look: ColorLook;
   source: number;
 }
 
 const SOUNDSCAPES: SoundscapeDef[] = [
   {
-    icon: "rainy-outline",
+    icon: "rainy",
     id: "rain",
     labelKey: "soundRain",
+    look: LOOKS.blue,
     source: require("@/assets/audio/rain.mp3"),
   },
   {
-    icon: "radio-outline",
+    icon: "radio",
     id: "whitenoise",
     labelKey: "soundWhiteNoise",
+    look: LOOKS.plum,
     source: require("@/assets/audio/whitenoise.mp3"),
   },
   {
-    icon: "water-outline",
+    icon: "water",
     id: "ocean",
     labelKey: "soundOcean",
+    look: LOOKS.teal,
     source: require("@/assets/audio/ocean.mp3"),
   },
   {
-    icon: "airplane-outline",
+    icon: "airplane",
     id: "cabin",
     labelKey: "soundCabin",
+    look: LOOKS.orange,
     source: require("@/assets/audio/cabin.mp3"),
   },
 ];
@@ -302,15 +312,15 @@ export default function RelaxScreen() {
                 style={[
                   styles.patternChip,
                   {
-                    backgroundColor: isSelected ? theme.tint : theme.card,
-                    borderColor: isSelected ? theme.tint : theme.border,
+                    backgroundColor: isSelected ? CALM.color : theme.card,
+                    borderColor: isSelected ? CALM.color : theme.border,
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.patternChipText,
-                    { color: isSelected ? theme.onTint : theme.text },
+                    { color: isSelected ? ON_LOOK : theme.text },
                   ]}
                 >
                   {t(item.nameKey)}
@@ -330,28 +340,28 @@ export default function RelaxScreen() {
         <Animated.View
           style={[
             styles.breathCircle,
-            { backgroundColor: theme.card, borderColor: theme.tint },
+            { backgroundColor: CALM.color, borderColor: CALM.soft },
             breathCircleStyle,
           ]}
         >
-          <Text style={[styles.phaseLabel, { color: theme.tint }]}>
+          <Text style={styles.phaseLabel}>
             {isActive ? t(BREATH_PHASE_LABEL_KEY[phaseKind]) : t("ready")}
           </Text>
-          <Text style={[styles.countdown, { color: theme.tint }]}>
+          <Text style={styles.countdown}>
             {isActive ? position.secondsLeft : "—"}
           </Text>
         </Animated.View>
 
         <AnimatedPressable
           onPress={handleBreathToggle}
-          style={[styles.button, { backgroundColor: theme.tint }]}
+          style={[styles.button, { backgroundColor: CALM.color }]}
         >
           <Ionicons
-            color={theme.onTint}
+            color={ON_LOOK}
             name={isActive ? "stop-circle-outline" : "play-circle-outline"}
             size={28}
           />
-          <Text style={[styles.buttonText, { color: theme.onTint }]}>
+          <Text style={[styles.buttonText, { color: ON_LOOK }]}>
             {isActive ? t("stop") : t("start")}
           </Text>
         </AnimatedPressable>
@@ -418,15 +428,13 @@ export default function RelaxScreen() {
                       backgroundColor: isScapeActive
                         ? theme.accentSoft
                         : theme.card,
-                      borderColor: isScapeActive ? theme.tint : theme.border,
+                      borderColor: isScapeActive
+                        ? scape.look.color
+                        : theme.border,
                     },
                   ]}
                 >
-                  <Ionicons
-                    color={isScapeActive ? theme.tint : theme.mutedText}
-                    name={scape.icon as never}
-                    size={32}
-                  />
+                  <IconBadge icon={scape.icon} look={scape.look} size={52} />
                   <Text
                     style={[
                       styles.soundLabel,
@@ -621,7 +629,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { color: "#fff", fontSize: 18, fontWeight: "600" },
   content: { padding: 20, paddingBottom: 40 },
-  countdown: { fontSize: 48, fontWeight: "700", marginTop: 4 },
+  countdown: { color: ON_LOOK, fontSize: 48, fontWeight: "700", marginTop: 4 },
   nowPlayingBar: {
     alignItems: "center",
     borderRadius: 12,
@@ -659,7 +667,12 @@ const styles = StyleSheet.create({
   patternChipText: { fontSize: 12, fontWeight: "700" },
   patternRow: { gap: 8, paddingHorizontal: 4 },
   patternScroll: { alignSelf: "stretch", flexGrow: 0, marginBottom: 12 },
-  phaseLabel: { fontSize: 18, fontWeight: "600", textAlign: "center" },
+  phaseLabel: {
+    color: ON_LOOK,
+    fontSize: 18,
+    fontWeight: "600",
+    textAlign: "center",
+  },
   playingDot: {
     borderRadius: 4,
     height: 8,

@@ -13,11 +13,13 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
@@ -49,6 +51,8 @@ import {
   shuffleBoard,
   unpackBoard,
 } from "./logic";
+
+const LOOK = GAME_LOOKS.mahjong;
 
 type Phase = "menu" | "playing" | "won";
 
@@ -344,12 +348,7 @@ export default function MahjongGame() {
   if (phase === "menu") {
     return (
       <View style={[styles.menu, { backgroundColor: theme.background }]}>
-        <Text style={styles.menuTitle}>{t("gameMahjongName")}</Text>
-        <Text style={styles.menuFaces}>
-          {FACES.slice(0, 6)
-            .map((f) => f.emoji)
-            .join(" ")}
-        </Text>
+        <GameHero title={t("gameMahjongName")} />
         <Text style={[styles.menuHint, { color: theme.mutedText }]}>
           {t("mjChooseLayout")}
         </Text>
@@ -364,14 +363,14 @@ export default function MahjongGame() {
             style={[
               styles.modeBtn,
               id === layoutId
-                ? { backgroundColor: theme.tint, borderColor: theme.tint }
+                ? { backgroundColor: LOOK.color, borderColor: LOOK.color }
                 : { backgroundColor: theme.card, borderColor: theme.border },
             ]}
           >
             <Text
               style={[
                 styles.modeTitle,
-                { color: id === layoutId ? theme.onTint : theme.text },
+                { color: id === layoutId ? ON_LOOK : theme.text },
               ]}
             >
               {t(LAYOUT_NAME_KEY[id])}
@@ -379,7 +378,7 @@ export default function MahjongGame() {
             <Text
               style={[
                 styles.modeDesc,
-                { color: id === layoutId ? theme.onTint : theme.mutedText },
+                { color: id === layoutId ? ON_LOOK : theme.mutedText },
               ]}
             >
               {t("mjTiles", { count: LAYOUTS[id].length })}
@@ -702,16 +701,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Spacing.xl,
   },
-  menuFaces: {
-    fontSize: FontSize.xl,
-  },
   menuHint: {
     ...TextStyle.hint,
     textAlign: "center",
-  },
-  menuTitle: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
   },
   modeBtn: {
     alignItems: "center",

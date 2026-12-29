@@ -9,12 +9,14 @@ import {
 } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import LanguageBadge from "@/components/LanguageBadge";
 import PlusBadge from "@/components/PlusBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
+import { articleLook, ON_LOOK } from "@/constants/GameLooks";
 import { hasLanguage, useContentItems } from "@/hooks/useContentItems";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -142,6 +144,7 @@ export default function ExploreScreen() {
           >
             {categories.map((category) => {
               const isActive = activeCategory === category.id;
+              const { color } = articleLook(category.id).look;
               return (
                 <Pressable
                   accessibilityRole="button"
@@ -152,15 +155,15 @@ export default function ExploreScreen() {
                     styles.categoryChip,
                     category.id !== categories.at(-1)?.id && styles.chipSpacing,
                     {
-                      backgroundColor: isActive ? theme.tint : theme.card,
-                      borderColor: theme.border,
+                      backgroundColor: isActive ? color : theme.card,
+                      borderColor: color,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.categoryChipText,
-                      isActive && { color: theme.onTint },
+                      isActive && { color: ON_LOOK },
                     ]}
                   >
                     {category.label}
@@ -242,6 +245,7 @@ export default function ExploreScreen() {
                 { backgroundColor: theme.card, borderColor: theme.border },
               ]}
             >
+              <IconBadge {...articleLook(item.categoryId)} size={48} />
               <View
                 darkColor="transparent"
                 lightColor="transparent"
@@ -279,11 +283,12 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   card: {
     alignItems: "center",
-    borderRadius: 12,
+    borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
+    gap: 12,
     marginBottom: 12,
-    padding: 16,
+    padding: 12,
   },
   cardBody: { flex: 1 },
   cardCategoryRow: { alignItems: "center", flexDirection: "row", gap: 6 },
@@ -299,9 +304,6 @@ const styles = StyleSheet.create({
   categoryChipText: {
     fontSize: 12,
     fontWeight: "700",
-  },
-  categoryChipTextActive: {
-    color: "#fff",
   },
   categoryRow: {
     alignItems: "center",

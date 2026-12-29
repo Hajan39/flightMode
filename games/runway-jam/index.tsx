@@ -5,7 +5,7 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
+import GameHero from "@/components/GameHero";
 import { PlusLevelBadge } from "@/components/PlusLevelBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -275,13 +275,10 @@ export default function RunwayJamGame() {
   if (phase === "menu") {
     return (
       <View style={s.root}>
-        <Text style={s.title}>{t("gameRunwayJamName")}</Text>
-        <Text style={[s.desc, { color: theme.mutedText }]}>
-          {t("gameRunwayJamDescription")}
-        </Text>
-        <Text style={[s.hint, { color: theme.mutedText }]}>
-          {t("gameTapToStart")}
-        </Text>
+        <GameHero
+          description={t("gameRunwayJamDescription")}
+          title={t("gameRunwayJamName")}
+        />
 
         <Text style={[s.levelLabel, { color: theme.mutedText }]}>
           {t("selectLevel")}
@@ -619,12 +616,6 @@ const s = StyleSheet.create({
     marginTop: 16,
   },
   btnCol: { alignItems: "stretch", alignSelf: "stretch", gap: 8 },
-  desc: {
-    fontSize: 13,
-    lineHeight: 20,
-    marginBottom: 6,
-    textAlign: "center",
-  },
   exitMarker: {
     alignItems: "center",
     height: 24,
@@ -633,7 +624,6 @@ const s = StyleSheet.create({
     right: -14,
     width: 24,
   },
-  hint: { fontSize: 12, marginBottom: 14, textAlign: "center" },
   hintBtn: {
     borderRadius: 8,
     borderWidth: 1.5,
@@ -672,6 +662,7 @@ const s = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 1,
     marginBottom: 6,
+    marginTop: 14,
   },
   lockIcon: { fontSize: 10, marginVertical: 4 },
   mainBtn: {
@@ -724,5 +715,4 @@ const s = StyleSheet.create({
     paddingVertical: 8,
   },
   smallBtnText: { fontSize: 13, fontWeight: "600" },
-  title: { fontSize: 28, fontWeight: "900", marginBottom: 6 },
 });

@@ -13,12 +13,15 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { gravityTilt } from "@/games/tilt-balance/logic";
@@ -40,6 +43,8 @@ import {
   steer,
   step,
 } from "./logic";
+
+const LOOK = GAME_LOOKS["maze-muncher"];
 
 const GAME_ID = "maze-muncher";
 const FRAME_MS = 16;
@@ -444,22 +449,19 @@ export default function MazeMuncherGame() {
           style={[
             styles.modeBtn,
             active
-              ? { backgroundColor: theme.tint, borderColor: theme.tint }
+              ? { backgroundColor: LOOK.color, borderColor: LOOK.color }
               : { backgroundColor: theme.card, borderColor: theme.border },
           ]}
         >
           <Text
-            style={[
-              styles.modeTitle,
-              { color: active ? theme.onTint : theme.text },
-            ]}
+            style={[styles.modeTitle, { color: active ? ON_LOOK : theme.text }]}
           >
             {label}
           </Text>
           <Text
             style={[
               styles.modeDesc,
-              { color: active ? theme.onTint : theme.mutedText },
+              { color: active ? ON_LOOK : theme.mutedText },
             ]}
           >
             {hint}
@@ -469,22 +471,13 @@ export default function MazeMuncherGame() {
     };
     return (
       <View style={[styles.menu, { backgroundColor: theme.background }]}>
-        <Text style={styles.menuTitle}>{t("gameMazeMuncherName")}</Text>
-        <Text style={styles.menuEmoji}>🟡 • • • 👻</Text>
+        <GameHero title={t("gameMazeMuncherName")} />
         <Text style={[styles.menuHint, { color: theme.mutedText }]}>
           {t("bbChooseControl")}
         </Text>
         {option("swipe", t("mmSwipe"), t("mmSwipeHint"))}
         {tiltAvailable ? option("tilt", t("bbTilt"), t("mmTiltHint")) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={startGame}
-          style={[styles.playBtn, { backgroundColor: theme.tint }]}
-        >
-          <Text style={[styles.playText, { color: theme.onTint }]}>
-            {t("play")}
-          </Text>
-        </Pressable>
+        <LookButton icon="play" label={t("play")} onPress={startGame} />
       </View>
     );
   }
@@ -682,9 +675,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Spacing.xl,
   },
-  menuEmoji: { fontSize: FontSize.xl },
   menuHint: { ...TextStyle.hint, textAlign: "center" },
-  menuTitle: { fontSize: FontSize["3xl"], fontWeight: FontWeight.black },
   modeBtn: {
     alignItems: "center",
     alignSelf: "stretch",
@@ -704,15 +695,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 0,
   },
-  playBtn: {
-    alignItems: "center",
-    alignSelf: "stretch",
-    borderRadius: Radius.button,
-    marginTop: Spacing.sm,
-    paddingVertical: Spacing.md + 2,
-  },
   player: { backgroundColor: PLAYER, overflow: "hidden", position: "absolute" },
-  playText: { ...TextStyle.buttonSecondary },
   pupil: { backgroundColor: "#1E3A8A", position: "absolute" },
   ready: { color: PLAYER, fontWeight: FontWeight.black },
   readyWrap: { alignItems: "center", left: 0, position: "absolute", right: 0 },

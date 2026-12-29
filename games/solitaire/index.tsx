@@ -23,12 +23,14 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useAutoPause } from "@/hooks/useAutoPause";
@@ -60,6 +62,8 @@ import {
   SUIT_SYMBOLS,
   undo,
 } from "./logic";
+
+const LOOK = GAME_LOOKS.solitaire;
 
 // ---------------------------------------------------------------------------
 // Layout constants
@@ -728,7 +732,7 @@ export default function SolitaireGame() {
   if (phase === "menu") {
     return (
       <View style={[styles.menu, { backgroundColor: theme.background }]}>
-        <Text style={styles.menuTitle}>{t("gameSolitaireName")}</Text>
+        <GameHero title={t("gameSolitaireName")} />
         <Text style={[styles.menuHint, { color: theme.mutedText }]}>
           {t("solChooseMode")}
         </Text>
@@ -743,14 +747,14 @@ export default function SolitaireGame() {
             style={[
               styles.modeBtn,
               count === drawCount
-                ? { backgroundColor: theme.tint, borderColor: theme.tint }
+                ? { backgroundColor: LOOK.color, borderColor: LOOK.color }
                 : { backgroundColor: theme.card, borderColor: theme.border },
             ]}
           >
             <Text
               style={[
                 styles.modeTitle,
-                { color: count === drawCount ? theme.onTint : theme.text },
+                { color: count === drawCount ? ON_LOOK : theme.text },
               ]}
             >
               {count === 1 ? t("solDraw1") : t("solDraw3")}
@@ -758,7 +762,7 @@ export default function SolitaireGame() {
             <Text
               style={[
                 styles.modeDesc,
-                { color: count === drawCount ? theme.onTint : theme.mutedText },
+                { color: count === drawCount ? ON_LOOK : theme.mutedText },
               ]}
             >
               {count === 1 ? t("solDraw1Desc") : t("solDraw3Desc")}
@@ -1160,10 +1164,6 @@ const styles = StyleSheet.create({
   menuHint: {
     ...TextStyle.hint,
     textAlign: "center",
-  },
-  menuTitle: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
   },
   modeBtn: {
     alignItems: "center",

@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from "react-native";
 
+import GameHero from "@/components/GameHero";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -517,10 +518,10 @@ export default function StackSortGame() {
   if (phase === "menu") {
     return (
       <View style={s.root}>
-        <Text style={s.title}>{t("stackSortTitle")}</Text>
-        <Text style={[s.desc, { color: theme.mutedText }]}>
-          {t("stackSortIntro")}
-        </Text>
+        <GameHero
+          description={t("stackSortIntro")}
+          title={t("stackSortTitle")}
+        />
 
         <RNView style={s.rulesBox}>
           <Text style={[s.ruleText, { color: theme.text }]}>
@@ -800,7 +801,6 @@ const s = StyleSheet.create({
     paddingVertical: 6,
   },
   deadText: { fontSize: 12, fontWeight: "700" },
-  desc: { fontSize: 13, lineHeight: 20, marginBottom: 10, textAlign: "center" },
 
   /* Scattered wrapped grid — columns flow across the screen in rows */
   grid: {
@@ -842,6 +842,7 @@ const s = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 1,
     marginBottom: 6,
+    marginTop: 14,
   },
 
   mainBtn: {
@@ -882,7 +883,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     padding: 12,
   },
-  rulesBox: { gap: 4, marginBottom: 14 },
+  rulesBox: { gap: 4, marginVertical: 14 },
   ruleText: { fontSize: 12, lineHeight: 18 },
   smallBtn: {
     borderRadius: 8,

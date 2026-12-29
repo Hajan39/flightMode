@@ -17,6 +17,7 @@ import TravelToolsRow from "@/components/home/TravelToolsRow";
 import WelcomeCard from "@/components/home/WelcomeCard";
 import NewToTryRow from "@/components/NewToTryRow";
 import { usePushGuard } from "@/components/usePushGuard";
+import { LOOKS } from "@/constants/GameLooks";
 import { Spacing } from "@/constants/Spacing";
 import { getDestinationById } from "@/data/destinations";
 import { gamesById, getGameById, playTogetherGames } from "@/data/games";
@@ -180,7 +181,6 @@ export default function HomeScreen() {
   const flightGameItems: GameCardItem[] =
     flight && remaining > 0
       ? pickFlightGames(remaining, preferredCategories).map((def) => ({
-          icon: def.icon,
           id: def.id,
           meta: t("minutesShort", { minutes: def.estimatedTime }),
           title: t(def.titleKey),
@@ -200,7 +200,6 @@ export default function HomeScreen() {
         Boolean(x.def)
     )
     .map(({ def, progress }) => ({
-      icon: def.icon,
       id: def.id,
       meta:
         progress.highScore > 0
@@ -210,7 +209,6 @@ export default function HomeScreen() {
     }));
 
   const playTogetherItems: GameCardItem[] = playTogetherGames.map((game) => ({
-    icon: game.icon,
     id: game.id,
     meta: t(getPlayModeLabelKey(game.playMode)),
     title: t(game.titleKey),
@@ -277,11 +275,12 @@ export default function HomeScreen() {
             }
           />
           <HomeCtaRow
-            icon="checkbox-outline"
+            icon="checkbox"
             label={t("homeChecklistCta", {
               done: checklistProgress.done,
               total: checklistProgress.total,
             })}
+            look={LOOKS.plum}
             onPress={() => {
               captureAnalyticsEvent("checklist_open", { source: "home" });
               push("/checklist" as never);
@@ -305,16 +304,18 @@ export default function HomeScreen() {
             phase={phase}
           />
           <HomeCtaRow
-            icon="shield-checkmark-outline"
+            icon="shield-checkmark"
             label={t("homePreflightCta")}
+            look={LOOKS.green}
             onPress={() => push("/preflight")}
           />
           <HomeCtaRow
-            icon="checkbox-outline"
+            icon="checkbox"
             label={t("homeChecklistCta", {
               done: checklistProgress.done,
               total: checklistProgress.total,
             })}
+            look={LOOKS.plum}
             onPress={() => {
               captureAnalyticsEvent("checklist_open", { source: "home" });
               push("/checklist" as never);

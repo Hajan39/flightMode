@@ -1,6 +1,11 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Platform, StyleSheet, useWindowDimensions } from "react-native";
+import {
+  Platform,
+  StatusBar,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DailyDone from "@/components/DailyDone";
@@ -8,12 +13,14 @@ import GameRules from "@/components/GameRules";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { gameLook, ON_LOOK } from "@/constants/GameLooks";
 import { getGameById } from "@/data/games";
 import { DailyProvider } from "@/hooks/useDaily";
 import {
   GameViewportProvider,
   gameColumnWidth,
 } from "@/hooks/useGameDimensions";
+import { GameIdProvider } from "@/hooks/useGameLook";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useDailyStore } from "@/store/useDailyStore";
 import { useDiscoveryStore } from "@/store/useDiscoveryStore";
@@ -88,6 +95,8 @@ export default function GameScreen() {
             />
           </View>
         ),
+        headerStyle: { backgroundColor: gameLook(game.id).color },
+        headerTintColor: ON_LOOK,
         title: t(game.titleKey),
       }
     : { title: t("stackGame") };
@@ -133,6 +142,7 @@ export default function GameScreen() {
   return (
     <>
       <Stack.Screen options={headerOptions} />
+      <StatusBar barStyle="light-content" />
       <SafeAreaView
         edges={["left", "right", "bottom"]}
         style={[styles.safeArea, { backgroundColor: theme.background }]}
@@ -143,28 +153,30 @@ export default function GameScreen() {
             width: columnWidth,
           }}
         >
-          <DailyProvider value={day}>
-            {day === null ? null : (
-              <Text
-                maxFontSizeMultiplier={1.2}
-                numberOfLines={1}
-                style={[styles.dailyBar, { color: theme.tint }]}
-              >
-                {t("dailyBanner", { number: day })}
-                {dailyScore === undefined || dailyOver
-                  ? ""
-                  : `  ·  ${t("dailyDone", { score: dailyScore })}`}
-              </Text>
-            )}
-            <View style={[styles.column, { width: columnWidth }]}>
-              {dailyOver && game ? (
-                <DailyDone day={day} game={game} score={dailyScore} />
-              ) : null}
-              {dailyOver || (day !== null && !dailyReady) ? null : (
-                <GameComponent />
+          <GameIdProvider value={id ?? null}>
+            <DailyProvider value={day}>
+              {day === null ? null : (
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  numberOfLines={1}
+                  style={[styles.dailyBar, { color: theme.tint }]}
+                >
+                  {t("dailyBanner", { number: day })}
+                  {dailyScore === undefined || dailyOver
+                    ? ""
+                    : `  ·  ${t("dailyDone", { score: dailyScore })}`}
+                </Text>
               )}
-            </View>
-          </DailyProvider>
+              <View style={[styles.column, { width: columnWidth }]}>
+                {dailyOver && game ? (
+                  <DailyDone day={day} game={game} score={dailyScore} />
+                ) : null}
+                {dailyOver || (day !== null && !dailyReady) ? null : (
+                  <GameComponent />
+                )}
+              </View>
+            </DailyProvider>
+          </GameIdProvider>
         </GameViewportProvider>
       </SafeAreaView>
     </>

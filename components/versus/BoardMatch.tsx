@@ -12,6 +12,7 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import LookButton from "@/components/LookButton";
 import { TurnBanner } from "@/components/multiplayer";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -27,7 +28,7 @@ import { useSavedMatchStore } from "@/store/useSavedMatchStore";
 import type { BotLevel } from "@/utils/boardSearch";
 import { replayMoves, type SavedMove } from "@/utils/savedMatch";
 import { useVersus } from "./useVersus";
-import VersusMenu, { type Opponent, VersusButton } from "./VersusMenu";
+import VersusMenu, { type Opponent } from "./VersusMenu";
 import VersusResult from "./VersusResult";
 
 /** Pause before the computer moves, so the last move can be seen. */
@@ -239,7 +240,7 @@ export default function BoardMatch<S, M extends BoardMove>({
         title={title}
       >
         {saved ? (
-          <VersusButton
+          <LookButton
             icon="play"
             label={[
               t("gameResume"),

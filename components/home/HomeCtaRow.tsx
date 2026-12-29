@@ -3,18 +3,21 @@ import { StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { homeStyles } from "@/components/home/HomeSection";
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import type { ColorLook } from "@/constants/GameLooks";
 
 interface Props {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
+  look: ColorLook;
   onPress: () => void;
 }
 
 /** Full-width bordered CTA under the flight card (preflight, checklist). */
-export default function HomeCtaRow({ icon, label, onPress }: Props) {
+export default function HomeCtaRow({ icon, label, look, onPress }: Props) {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
 
@@ -23,10 +26,13 @@ export default function HomeCtaRow({ icon, label, onPress }: Props) {
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={[styles.cta, { borderColor: theme.border }]}
+      style={[
+        styles.cta,
+        { backgroundColor: theme.card, borderColor: theme.border },
+      ]}
     >
-      <Ionicons color={theme.tint} name={icon} size={18} />
-      <Text style={[styles.ctaText, { color: theme.tint }]}>{label}</Text>
+      <IconBadge icon={icon} look={look} size={36} />
+      <Text style={styles.ctaText}>{label}</Text>
       <View style={[homeStyles.iconCircle, { backgroundColor: theme.surface }]}>
         <Ionicons color={theme.mutedText} name="chevron-forward" size={14} />
       </View>
@@ -37,13 +43,13 @@ export default function HomeCtaRow({ icon, label, onPress }: Props) {
 const styles = StyleSheet.create({
   cta: {
     alignItems: "center",
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
-    gap: 8,
+    gap: 12,
     marginTop: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   ctaText: { flex: 1, fontSize: 14, fontWeight: "600" },
 });

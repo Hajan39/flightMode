@@ -4,11 +4,13 @@ import { ActivityIndicator, ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import { pluralKey } from "@/components/plural";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
+import { type ColorLook, LOOKS } from "@/constants/GameLooks";
 import { gameRegistry } from "@/data/games";
 import { getBundledWorldQuestions } from "@/data/worldQuiz";
 import { useContentItems } from "@/hooks/useContentItems";
@@ -37,6 +39,19 @@ import {
   syncArticleImages,
 } from "@/utils/imageSync";
 
+/** Icon of a row and its colour. */
+const ROW_LOOKS = {
+  cash: LOOKS.green,
+  checkbox: LOOKS.plum,
+  "document-text": LOOKS.orange,
+  "game-controller": LOOKS.violet,
+  "help-circle": LOOKS.indigo,
+  image: LOOKS.pink,
+  leaf: LOOKS.teal,
+  newspaper: LOOKS.blue,
+} as const satisfies Record<string, ColorLook>;
+type RowIcon = keyof typeof ROW_LOOKS;
+
 function ReadyRow({
   icon,
   label,
@@ -45,7 +60,7 @@ function ReadyRow({
   onPress,
   done = true,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: RowIcon;
   label: string;
   sublabel: string;
   theme: (typeof Colors)["dark"];
@@ -59,13 +74,7 @@ function ReadyRow({
       style={[styles.row, { borderColor: theme.border }]}
       {...(onPress ? { accessibilityRole: "button" as const, onPress } : {})}
     >
-      <View
-        darkColor="transparent"
-        lightColor="transparent"
-        style={[styles.rowIcon, { backgroundColor: theme.accentSoft }]}
-      >
-        <Ionicons color={theme.tint} name={icon} size={20} />
-      </View>
+      <IconBadge icon={icon} look={ROW_LOOKS[icon]} size={42} />
       <View
         darkColor="transparent"
         lightColor="transparent"
@@ -131,7 +140,7 @@ function DownloadRow({
   /** What is on the device right now. */
   detail: string;
   disabled: boolean;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: RowIcon;
   label: string;
   onDownload: () => void;
   onOpenSettings: () => void;
@@ -153,13 +162,7 @@ function DownloadRow({
         ? { accessibilityState: { disabled }, disabled, onPress }
         : {})}
     >
-      <View
-        darkColor="transparent"
-        lightColor="transparent"
-        style={[styles.rowIcon, { backgroundColor: theme.accentSoft }]}
-      >
-        <Ionicons color={theme.tint} name={icon} size={20} />
-      </View>
+      <IconBadge icon={icon} look={ROW_LOOKS[icon]} size={42} />
       <View
         darkColor="transparent"
         lightColor="transparent"
@@ -315,7 +318,7 @@ function OptionalDownloads({
                 })
               : t("preflightDownloadBundledOnly")
           }
-          icon="newspaper-outline"
+          icon="newspaper"
           label={t("preflightDownloadArticles")}
           onDownload={downloadArticles}
           state={states.articles}
@@ -326,7 +329,7 @@ function OptionalDownloads({
             bundled: getBundledWorldQuestions(language).length,
             downloaded: quiz.count,
           })}
-          icon="help-circle-outline"
+          icon="help-circle"
           label={t("preflightDownloadQuiz")}
           onDownload={downloadQuiz}
           state={states.quiz}
@@ -337,7 +340,7 @@ function OptionalDownloads({
             provenance.live ? "converterRatesLive" : "converterRatesAsOf",
             { date: provenance.asOf }
           )}
-          icon="cash-outline"
+          icon="cash"
           label={t("preflightDownloadRates")}
           onDownload={downloadRates}
           state={states.rates}
@@ -346,7 +349,7 @@ function OptionalDownloads({
           <DownloadRow
             {...rowProps}
             detail={t("preflightDownloadImagesCount", { ...images })}
-            icon="image-outline"
+            icon="image"
             label={t("preflightDownloadImages")}
             onDownload={downloadImages}
             state={states.images}
@@ -443,13 +446,7 @@ export default function PreflightScreen() {
           lightColor="transparent"
           style={styles.hero}
         >
-          <View
-            darkColor="transparent"
-            lightColor="transparent"
-            style={[styles.heroIcon, { backgroundColor: theme.accentSoft }]}
-          >
-            <Ionicons color={theme.tint} name="airplane" size={34} />
-          </View>
+          <IconBadge icon="airplane" look={LOOKS.sky} size={80} />
           <Text style={styles.heroTitle}>{t("preflightHeroTitle")}</Text>
           <Text style={[styles.heroSub, { color: theme.mutedText }]}>
             {t("preflightHeroSubtitle")}
@@ -462,7 +459,7 @@ export default function PreflightScreen() {
           style={styles.list}
         >
           <ReadyRow
-            icon="game-controller-outline"
+            icon="game-controller"
             label={t(
               pluralKey(language, gameCount, {
                 few: "preflightGamesCountFew",
@@ -476,7 +473,7 @@ export default function PreflightScreen() {
             theme={theme}
           />
           <ReadyRow
-            icon="document-text-outline"
+            icon="document-text"
             label={t(
               pluralKey(language, articleCount, {
                 few: "preflightArticlesCountFew",
@@ -490,14 +487,14 @@ export default function PreflightScreen() {
             theme={theme}
           />
           <ReadyRow
-            icon="leaf-outline"
+            icon="leaf"
             label={t("preflightRelax")}
             sublabel={t("preflightReadyLabel")}
             theme={theme}
           />
           <ReadyRow
             done={checklist.total > 0 && checklist.done >= checklist.total}
-            icon="checkbox-outline"
+            icon="checkbox"
             label={t("preflightChecklistRow")}
             onPress={() => {
               captureAnalyticsEvent("checklist_open", { source: "preflight" });
@@ -543,13 +540,6 @@ export default function PreflightScreen() {
 const styles = StyleSheet.create({
   container: { padding: 20, paddingBottom: 40 },
   hero: { alignItems: "center", gap: 10, marginBottom: 24, marginTop: 8 },
-  heroIcon: {
-    alignItems: "center",
-    borderRadius: 36,
-    height: 72,
-    justifyContent: "center",
-    width: 72,
-  },
   heroSub: {
     fontSize: 14,
     lineHeight: 20,
@@ -592,13 +582,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 14,
     padding: 14,
-  },
-  rowIcon: {
-    alignItems: "center",
-    borderRadius: 20,
-    height: 40,
-    justifyContent: "center",
-    width: 40,
   },
   rowLabel: { fontSize: 15, fontWeight: "600" },
   rowSub: { fontSize: 12 },

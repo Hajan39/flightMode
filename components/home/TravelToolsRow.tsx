@@ -1,10 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { LOOKS } from "@/constants/GameLooks";
 import type { Destination } from "@/data/destinations";
 import { getPhraseLanguage } from "@/data/phrases";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -44,7 +45,7 @@ export default function TravelToolsRow({
           { backgroundColor: theme.card, borderColor: theme.border },
         ]}
       >
-        <Ionicons color={theme.tint} name="chatbubbles-outline" size={24} />
+        <IconBadge icon="chatbubbles" look={LOOKS.pink} size={52} />
         <Text style={styles.label}>{t("homePhrasebook")}</Text>
         <Text style={[styles.sub, { color: theme.mutedText }]}>
           {hasLocalLanguage
@@ -59,7 +60,7 @@ export default function TravelToolsRow({
           { backgroundColor: theme.card, borderColor: theme.border },
         ]}
       >
-        <Ionicons color={theme.tint} name="swap-horizontal-outline" size={24} />
+        <IconBadge icon="swap-horizontal" look={LOOKS.teal} size={52} />
         <Text style={styles.label}>{t("homeConverter")}</Text>
         <Text style={[styles.sub, { color: theme.mutedText }]}>
           {destination ? destination.currencyCode : t("homeToolsConverterHint")}

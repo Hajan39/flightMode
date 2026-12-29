@@ -5,7 +5,7 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
+import GameHero from "@/components/GameHero";
 import { PlusLevelBadge } from "@/components/PlusLevelBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -256,13 +256,10 @@ export default function SunMoonGame() {
   if (phase === "menu") {
     return (
       <View style={s.root}>
-        <Text style={s.title}>{t("gameSunMoonName")}</Text>
-        <Text style={[s.desc, { color: theme.mutedText }]}>
-          {t("gameSunMoonDescription")}
-        </Text>
-        <Text style={[s.hint, { color: theme.mutedText }]}>
-          {t("gameTapToStart")}
-        </Text>
+        <GameHero
+          description={t("gameSunMoonDescription")}
+          title={t("gameSunMoonName")}
+        />
 
         <Text style={[s.sectionLabel, { color: theme.mutedText }]}>
           {t("selectLevel")}
@@ -555,7 +552,6 @@ const s = StyleSheet.create({
     marginBottom: Spacing.sm,
     textAlign: "center",
   },
-  hint: { fontSize: 12, marginBottom: Spacing.lg },
 
   hud: {
     alignItems: "center",
@@ -614,6 +610,7 @@ const s = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 1,
     marginBottom: 6,
+    marginTop: 14,
     textTransform: "uppercase",
   },
   smallBtn: {

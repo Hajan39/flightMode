@@ -5,10 +5,12 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AchievementGrid from "@/components/AchievementGrid";
+import IconBadge from "@/components/IconBadge";
 import PassportSection from "@/components/PassportSection";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { type ColorLook, gameLook, LOOKS } from "@/constants/GameLooks";
 import { achievements } from "@/data/achievements";
 import { getGameById } from "@/data/games";
 import { useProfileStats } from "@/hooks/useProfileStats";
@@ -72,38 +74,44 @@ export default function ProfileScreen() {
           </Text>
           <View style={styles.statsGrid}>
             <StatCard
-              icon="game-controller-outline"
+              icon="game-controller"
               label={t("profileGamesPlayed")}
+              look={LOOKS.violet}
               theme={theme}
               value={stats.totalGamesPlayed}
             />
             <StatCard
-              icon="time-outline"
+              icon="time"
               label={t("profileMinutes")}
+              look={LOOKS.orange}
               theme={theme}
               value={stats.estimatedMinutes}
             />
             <StatCard
-              icon="grid-outline"
+              icon="grid"
               label={t("profileGamesTried")}
+              look={LOOKS.pink}
               theme={theme}
               value={stats.uniqueGamesPlayed}
             />
             <StatCard
-              icon="airplane-outline"
+              icon="airplane"
               label={t("profileFlights")}
+              look={LOOKS.sky}
               theme={theme}
               value={stats.totalFlights}
             />
             <StatCard
-              icon="book-outline"
+              icon="book"
               label={t("profileArticles")}
+              look={LOOKS.green}
               theme={theme}
               value={stats.articlesRead}
             />
             <StatCard
-              icon="leaf-outline"
+              icon="leaf"
               label={t("profileRelaxSessions")}
+              look={LOOKS.teal}
               theme={theme}
               value={stats.totalRelaxSessions}
             />
@@ -159,6 +167,11 @@ export default function ProfileScreen() {
                 <Text style={[styles.rank, { color: theme.tint }]}>
                   #{i + 1}
                 </Text>
+                <IconBadge
+                  emoji={gameLook(entry.gameId).art[1]}
+                  look={gameLook(entry.gameId)}
+                  size={36}
+                />
                 <Text style={[styles.scoreName, { color: theme.text }]}>
                   {t(getGameById(entry.gameId)?.titleKey ?? "stackGame")}
                 </Text>
@@ -192,11 +205,13 @@ export default function ProfileScreen() {
 
 function StatCard({
   icon,
+  look,
   value,
   label,
   theme,
 }: {
   icon: string;
+  look: ColorLook;
   value: number;
   label: string;
   theme: (typeof Colors)["light"];
@@ -208,7 +223,7 @@ function StatCard({
         { backgroundColor: theme.card, borderColor: theme.border },
       ]}
     >
-      <Ionicons color={theme.tint} name={icon as never} size={24} />
+      <IconBadge icon={icon} look={look} size={40} />
       <Text style={[styles.statValue, { color: theme.text }]}>{value}</Text>
       <Text style={[styles.statLabel, { color: theme.mutedText }]}>
         {label}
@@ -251,8 +266,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     flexDirection: "row",
+    gap: 10,
     marginBottom: 8,
-    padding: 12,
+    padding: 10,
   },
   scoreValue: { fontSize: 16, fontWeight: "700" },
   sectionHeader: {

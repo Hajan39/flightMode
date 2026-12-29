@@ -5,7 +5,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { Pressable, View as RNView, StyleSheet } from "react-native";
+import {
+  Pressable,
+  View as RNView,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import {
@@ -13,6 +18,7 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
@@ -1109,11 +1115,14 @@ export default function SkyDefenseGame() {
   /* -- start screen -- */
   if (phase === "start") {
     return (
-      <View style={s.root}>
-        <Text style={s.title}>{t("skyDefenseTitle")}</Text>
-        <Text style={[s.desc, { color: theme.mutedText }]}>
-          {t("skyDefenseIntro")}
-        </Text>
+      <ScrollView
+        contentContainerStyle={s.startScreen}
+        showsVerticalScrollIndicator={false}
+      >
+        <GameHero
+          description={t("skyDefenseIntro")}
+          title={t("skyDefenseTitle")}
+        />
         <RNView style={s.towerInfo}>
           {TOWER_DEFS.map((d) => (
             <RNView key={d.key} style={s.towerInfoRow}>
@@ -1171,7 +1180,7 @@ export default function SkyDefenseGame() {
             </Pressable>
           ))}
         </RNView>
-      </View>
+      </ScrollView>
     );
   }
 
@@ -1626,7 +1635,6 @@ const s = StyleSheet.create({
     fontWeight: "900",
     textAlign: "center",
   },
-  desc: { fontSize: 13, lineHeight: 20, marginBottom: 12, textAlign: "center" },
   diffBtn: {
     alignItems: "center",
     borderRadius: 10,
@@ -1652,7 +1660,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   enemyInfo: { gap: 2, marginBottom: 12 },
-  finalScore: { fontSize: 38, fontWeight: "900", marginBottom: 4 },
 
   hud: {
     flexDirection: "row",
@@ -1676,12 +1683,6 @@ const s = StyleSheet.create({
     paddingVertical: 9,
   },
   launchBtnText: { fontSize: 14, fontWeight: "800" },
-  mainBtn: {
-    borderRadius: 12,
-    marginTop: 16,
-    paddingHorizontal: 40,
-    paddingVertical: 14,
-  },
   mainBtnText: { fontSize: 16, fontWeight: "800" },
 
   palette: {
@@ -1708,7 +1709,13 @@ const s = StyleSheet.create({
     paddingVertical: 8,
   },
   screen: { flex: 1 },
-  title: { fontSize: 28, fontWeight: "900", marginBottom: 8 },
+  startScreen: {
+    alignItems: "center",
+    flexGrow: 1,
+    gap: 12,
+    justifyContent: "center",
+    padding: 16,
+  },
   topRow: {
     alignItems: "center",
     flexDirection: "row",

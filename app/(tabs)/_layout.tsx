@@ -147,8 +147,12 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color as string} name="home-outline" size={size} />
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              color={color as string}
+              name={focused ? "home" : "home-outline"}
+              size={size}
+            />
           ),
           title: t("tabsHome"),
         }}
@@ -156,10 +160,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="games"
         options={{
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               color={color as string}
-              name="game-controller-outline"
+              name={focused ? "game-controller" : "game-controller-outline"}
               size={size}
             />
           ),
@@ -169,10 +173,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               color={color as string}
-              name="compass-outline"
+              name={focused ? "compass" : "compass-outline"}
               size={size}
             />
           ),
@@ -182,8 +186,12 @@ export default function TabLayout() {
       <Tabs.Screen
         name="relax"
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color as string} name="leaf-outline" size={size} />
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              color={color as string}
+              name={focused ? "leaf" : "leaf-outline"}
+              size={size}
+            />
           ),
           title: t("tabsRelax"),
         }}

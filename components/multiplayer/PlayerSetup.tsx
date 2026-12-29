@@ -9,11 +9,14 @@ import {
 } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 
+import GameHero from "@/components/GameHero";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { MAX_MATCH_PLAYERS } from "@/constants/Colors";
+import { ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
+import { useGameLook } from "@/hooks/useGameLook";
 import { useHaptic } from "@/hooks/useHaptic";
 import { type MatchPlayer, useMatchPlayers } from "@/hooks/useMatchPlayers";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -58,6 +61,7 @@ export default function PlayerSetup({
   const theme = Colors[colorScheme];
   const { t } = useTranslation();
   const haptic = useHaptic();
+  const look = useGameLook();
   const seats = usePlayersStore((s) => s.seats);
   const lastCount = usePlayersStore((s) => s.lastCount);
   const setSeatName = usePlayersStore((s) => s.setSeatName);
@@ -96,13 +100,8 @@ export default function PlayerSetup({
       showsVerticalScrollIndicator={false}
       style={styles.scroll}
     >
-      <Animated.View entering={FadeInDown.duration(220)} style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
-        {subtitle ? (
-          <Text style={[styles.subtitle, { color: theme.mutedText }]}>
-            {subtitle}
-          </Text>
-        ) : null}
+      <Animated.View entering={FadeInDown.duration(220)}>
+        <GameHero description={subtitle} title={title} />
       </Animated.View>
 
       {fixedCount === undefined ? (
@@ -126,15 +125,15 @@ export default function PlayerSetup({
                   style={[
                     styles.countBtn,
                     {
-                      backgroundColor: active ? theme.tint : theme.card,
-                      borderColor: active ? theme.tint : theme.border,
+                      backgroundColor: active ? look.color : theme.card,
+                      borderColor: active ? look.color : theme.border,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.countBtnText,
-                      { color: active ? theme.onTint : theme.text },
+                      { color: active ? ON_LOOK : theme.text },
                     ]}
                   >
                     {n}
@@ -218,10 +217,10 @@ export default function PlayerSetup({
         accessibilityLabel={startLabel ?? t("start")}
         accessibilityRole="button"
         onPress={handleStart}
-        style={[styles.startBtn, { backgroundColor: theme.tint }]}
+        style={[styles.startBtn, { backgroundColor: look.color }]}
       >
-        <Ionicons color={theme.onTint} name="play" size={20} />
-        <Text style={[styles.startBtnText, { color: theme.onTint }]}>
+        <Ionicons color={ON_LOOK} name="play" size={20} />
+        <Text style={[styles.startBtnText, { color: ON_LOOK }]}>
           {startLabel ?? t("start")}
         </Text>
       </Pressable>
@@ -244,6 +243,7 @@ export function OptionChips<T extends string | number>({
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const haptic = useHaptic();
+  const look = useGameLook();
   return (
     <RNView style={styles.optionBlock}>
       {label ? (
@@ -266,15 +266,15 @@ export function OptionChips<T extends string | number>({
               style={[
                 styles.optionChip,
                 {
-                  backgroundColor: active ? theme.tint : theme.card,
-                  borderColor: active ? theme.tint : theme.border,
+                  backgroundColor: active ? look.color : theme.card,
+                  borderColor: active ? look.color : theme.border,
                 },
               ]}
             >
               <Text
                 style={[
                   styles.optionChipText,
-                  { color: active ? theme.onTint : theme.text },
+                  { color: active ? ON_LOOK : theme.text },
                 ]}
               >
                 {opt.label}
@@ -283,7 +283,7 @@ export function OptionChips<T extends string | number>({
                 <Text
                   style={[
                     styles.optionChipHint,
-                    { color: active ? theme.onTint : theme.mutedText },
+                    { color: active ? ON_LOOK : theme.mutedText },
                   ]}
                 >
                   {opt.hint}
@@ -331,7 +331,6 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.black,
   },
   dotRow: { flexDirection: "row", gap: 4 },
-  header: { alignItems: "center", gap: Spacing.xs },
   nameInput: {
     borderRadius: Radius.card,
     borderWidth: 1,
@@ -377,15 +376,4 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.lg,
   },
   startBtnText: { ...TextStyle.buttonPrimary },
-  subtitle: {
-    ...TextStyle.hint,
-    paddingHorizontal: Spacing.md,
-    textAlign: "center",
-  },
-  title: {
-    fontSize: FontSize["3xl"],
-    fontWeight: FontWeight.black,
-    letterSpacing: -0.5,
-    textAlign: "center",
-  },
 });
