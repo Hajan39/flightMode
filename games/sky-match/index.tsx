@@ -19,6 +19,7 @@ import {
 import GameControls from "@/components/GameControls";
 import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -238,9 +239,12 @@ function Stars({ count, size }: { count: number; size: number }) {
   return (
     <RNView style={styles.starsRow}>
       {[1, 2, 3].map((i) => (
-        <Text key={i} style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}>
+        <PictureText
+          key={i}
+          style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}
+        >
           ⭐
-        </Text>
+        </PictureText>
       ))}
     </RNView>
   );
@@ -605,9 +609,11 @@ export default function SkyMatchGame() {
                   },
                 ]}
               >
-                <Text style={[styles.levelBtnText, { color: theme.text }]}>
+                <PictureText
+                  style={[styles.levelBtnText, { color: theme.text }]}
+                >
                   {locked ? "🔒" : String(id)}
-                </Text>
+                </PictureText>
                 <Stars count={levelStars[String(id)] ?? 0} size={9} />
               </Pressable>
             );
@@ -625,7 +631,9 @@ export default function SkyMatchGame() {
     const passed = resultStars > 0;
     return (
       <View style={styles.root}>
-        <Text style={styles.doneEmoji}>{passed ? "🛬" : "🌧️"}</Text>
+        <PictureText style={styles.doneEmoji}>
+          {passed ? "🛬" : "🌧️"}
+        </PictureText>
         <Text style={styles.title}>
           {passed ? t("smLevelPassed") : t("smLevelFailed")}
         </Text>

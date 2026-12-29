@@ -7,6 +7,7 @@ import {
 import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -284,6 +285,10 @@ export default function CabinLightsGame() {
                       const isOn = board[index];
                       return (
                         <Pressable
+                          accessibilityLabel={t("a11yRowCol", {
+                            col: col + 1,
+                            row: row + 1,
+                          })}
                           accessibilityRole="button"
                           accessibilityState={{ selected: isOn }}
                           key={index}
@@ -300,7 +305,10 @@ export default function CabinLightsGame() {
                             },
                           ]}
                         >
-                          <Text
+                          <PictureText
+                            pictureColor={
+                              isOn ? theme.onWarning : theme.mutedText
+                            }
                             style={[
                               styles.cellEmoji,
                               { fontSize: Math.min(30, cellSize * 0.42) },
@@ -308,7 +316,7 @@ export default function CabinLightsGame() {
                             ]}
                           >
                             💡
-                          </Text>
+                          </PictureText>
                         </Pressable>
                       );
                     })}

@@ -8,9 +8,11 @@ import { baseScheme } from "@/components/colorSchemes";
 import GameControls from "@/components/GameControls";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { MineNumberColors } from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
@@ -27,6 +29,8 @@ import {
   resolveTap,
   toggleFlag,
 } from "./logic";
+
+const LOOK = GAME_LOOKS.minesweeper;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -230,19 +234,20 @@ export default function MinesweeperGame() {
   const renderCell = (cell: Cell, row: number, col: number) => {
     const key = `${row}-${col}`;
 
-    let bg = theme.elevated;
+    let bg: string = LOOK.color;
     let content: React.ReactNode = null;
 
     if (cell.isRevealed) {
       if (cell.isMine) {
         bg = theme.danger;
         content = (
-          <Text
+          <PictureText
             maxFontSizeMultiplier={CELL_FONT_SCALE}
+            pictureColor={theme.onDanger}
             style={styles.cellEmoji}
           >
             💣
-          </Text>
+          </PictureText>
         );
       } else if (cell.adjacentMines > 0) {
         bg = theme.background;
@@ -263,15 +268,15 @@ export default function MinesweeperGame() {
       }
     } else if (cell.isFlagged) {
       // In win state, flagged mines stay as flags
-      bg = theme.elevated;
       content = (
-        <Text maxFontSizeMultiplier={CELL_FONT_SCALE} style={styles.cellEmoji}>
+        <PictureText
+          maxFontSizeMultiplier={CELL_FONT_SCALE}
+          pictureColor={ON_LOOK}
+          style={styles.cellEmoji}
+        >
           🚩
-        </Text>
+        </PictureText>
       );
-    } else {
-      // Covered
-      bg = theme.elevated;
     }
 
     const isDisabled = phase === "over" || cell.isRevealed;

@@ -19,6 +19,7 @@ import {
   PlayerSetup,
   TurnBanner,
 } from "@/components/multiplayer";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { OnPlayerColor } from "@/constants/Colors";
@@ -665,12 +666,16 @@ export default function CrossAirRadarGame() {
           />
 
           <RNView style={styles.remainingRow}>
-            <Text style={[styles.remainingText, { color: theme.mutedText }]}>
+            <PictureText
+              style={[styles.remainingText, { color: theme.mutedText }]}
+            >
               🎯 {hitsToWin}
-            </Text>
-            <Text style={[styles.remainingText, { color: theme.mutedText }]}>
+            </PictureText>
+            <PictureText
+              style={[styles.remainingText, { color: theme.mutedText }]}
+            >
               ✈️ {shipsToWin}
-            </Text>
+            </PictureText>
           </RNView>
 
           {lastResult ? (
@@ -682,9 +687,11 @@ export default function CrossAirRadarGame() {
                   { backgroundColor: theme.elevated, borderColor: me.color },
                 ]}
               >
-                <Text style={[styles.flashBadgeText, { color: theme.text }]}>
+                <PictureText
+                  style={[styles.flashBadgeText, { color: theme.text }]}
+                >
                   {lastResult}
-                </Text>
+                </PictureText>
               </Animated.View>
             </Pressable>
           ) : (

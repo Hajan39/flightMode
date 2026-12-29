@@ -61,17 +61,21 @@ const test = base.extend<{ app: string; pages: PagesServer }>({
 });
 
 /**
- * Waits for the icon font. Leaving a page earlier cancels its download, which
+ * Waits for the icon fonts. Leaving a page earlier cancels a download, which
  * WebKit reports as an uncaught NetworkError of the page.
  */
 async function iconsLoaded(page: Page) {
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        [...document.fonts].some(
-          (font) => /ionicons/i.test(font.family) && font.status === "loaded"
-        )
-      )
+      page.evaluate(() => {
+        const icons = [...document.fonts].filter((font) =>
+          /ionicons|material-community/i.test(font.family)
+        );
+        return (
+          icons.some((font) => font.status === "loaded") &&
+          icons.every((font) => font.status !== "loading")
+        );
+      })
     )
     .toBe(true);
 }

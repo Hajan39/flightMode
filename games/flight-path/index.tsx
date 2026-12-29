@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type LayoutChangeEvent,
   PanResponder,
-  Pressable,
   View as RNView,
   StyleSheet,
 } from "react-native";
@@ -18,8 +17,10 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameControls from "@/components/GameControls";
+import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import LookButton from "@/components/LookButton";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -1052,10 +1053,10 @@ export default function FlightPathGame() {
   if (!started) {
     return (
       <View style={s.root}>
-        <Text style={s.title}>{t("flightPathTitle")}</Text>
-        <Text style={[s.desc, { color: theme.mutedText }]}>
-          {t("flightPathIntro")}
-        </Text>
+        <GameHero
+          description={t("flightPathIntro")}
+          title={t("flightPathTitle")}
+        />
         <View
           darkColor="transparent"
           lightColor="transparent"
@@ -1091,16 +1092,7 @@ export default function FlightPathGame() {
             );
           })}
         </View>
-        <Pressable
-          accessibilityLabel={t("start")}
-          accessibilityRole="button"
-          onPress={() => setStarted(true)}
-          style={[s.mainBtn, { backgroundColor: theme.tint }]}
-        >
-          <Text style={[s.mainBtnText, { color: theme.onTint }]}>
-            {t("start")}
-          </Text>
-        </Pressable>
+        <LookButton label={t("start")} onPress={() => setStarted(true)} />
       </View>
     );
   }
@@ -1366,7 +1358,6 @@ const s = StyleSheet.create({
     overflow: "hidden",
     width: "100%",
   },
-  desc: { fontSize: 15, lineHeight: 22, marginBottom: 14, textAlign: "center" },
 
   dot: { borderRadius: 2, height: 4, position: "absolute", width: 4 },
   finalLanded: { fontSize: 15, marginBottom: 24 },
@@ -1386,8 +1377,6 @@ const s = StyleSheet.create({
     fontSize: 9,
     fontWeight: "900",
   },
-  mainBtn: { borderRadius: 12, paddingHorizontal: 40, paddingVertical: 14 },
-  mainBtnText: { fontSize: 16, fontWeight: "700" },
 
   planeLabel: {
     color: "rgba(255,255,255,0.35)",
@@ -1452,8 +1441,7 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     width: "100%",
   },
-  title: { fontSize: 28, fontWeight: "800", marginBottom: 12 },
-  typeList: { gap: 5, marginBottom: 18 },
+  typeList: { gap: 5, marginVertical: 18 },
   typeRow: { fontSize: 13 },
   typeRowWrap: { alignItems: "center", flexDirection: "row", gap: 8 },
   typeSwatch: { borderRadius: 2, height: 10, width: 10 },

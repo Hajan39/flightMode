@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { homeStyles } from "@/components/home/HomeSection";
 import IconBadge from "@/components/IconBadge";
+import { pictureOf } from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -32,7 +33,10 @@ export default function DestinationCard({ destination, onPress }: Props) {
         },
       ]}
     >
-      <IconBadge emoji={destination?.emoji} icon="earth" look={LOOKS.orange} />
+      <IconBadge
+        look={LOOKS.orange}
+        picture={(destination && pictureOf(destination.emoji)?.[0]) || "earth"}
+      />
       <View
         darkColor="transparent"
         lightColor="transparent"

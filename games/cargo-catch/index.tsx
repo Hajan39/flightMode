@@ -12,6 +12,7 @@ import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import LookButton from "@/components/LookButton";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -405,7 +406,7 @@ export default function CargoCatchGame() {
             width: laneWidth,
           }}
         >
-          <Text style={{ fontSize: itemSize }}>{it.emoji}</Text>
+          <PictureText style={{ fontSize: itemSize }}>{it.emoji}</PictureText>
         </RNView>
       ))}
 
@@ -432,7 +433,12 @@ export default function CargoCatchGame() {
             },
           ]}
         >
-          <Text style={{ fontSize: Math.floor(cartHeight * 0.5) }}>🛒</Text>
+          <PictureText
+            pictureColor={theme.onTint}
+            style={{ fontSize: Math.floor(cartHeight * 0.5) }}
+          >
+            🛒
+          </PictureText>
         </RNView>
       </RNView>
     </RNView>

@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from "react-native";
 
+import PictureText from "@/components/PictureText";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -19,7 +20,7 @@ interface Props {
   titleKey: TranslationKey;
 }
 
-/** A rules section header starts with an emoji. */
+/** A rules section header starts with an emoji (drawn as an icon). */
 const SECTION_HEADER = /^\p{Extended_Pictographic}/u;
 
 /**
@@ -48,9 +49,12 @@ function RulesContent({
         // Section header — starts with emoji (non-ASCII) and rest is bold
         if (SECTION_HEADER.test(trimmed)) {
           return (
-            <Text key={i} style={[styles.sectionHeader, { color: textColor }]}>
+            <PictureText
+              key={i}
+              style={[styles.sectionHeader, { color: textColor }]}
+            >
               {trimmed}
-            </Text>
+            </PictureText>
           );
         }
 
@@ -65,18 +69,18 @@ function RulesContent({
               <Text style={[styles.bulletChar, { color: mutedColor }]}>
                 {trimmed[0]}
               </Text>
-              <Text style={[styles.bulletText, { color: textColor }]}>
+              <PictureText style={[styles.bulletText, { color: textColor }]}>
                 {trimmed.slice(1).trim()}
-              </Text>
+              </PictureText>
             </RNView>
           );
         }
 
         // Regular text
         return (
-          <Text key={i} style={[styles.rules, { color: textColor }]}>
+          <PictureText key={i} style={[styles.rules, { color: textColor }]}>
             {trimmed}
-          </Text>
+          </PictureText>
         );
       })}
     </>

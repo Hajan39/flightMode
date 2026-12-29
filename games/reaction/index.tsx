@@ -11,17 +11,21 @@ import {
   A11yOverlayContent,
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
+import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useFadeIn } from "@/hooks/useFadeIn";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
+
+const LOOK = GAME_LOOKS.reaction;
 
 const TOTAL_ROUNDS = 5;
 const WAIT_MIN_MS = 1200;
@@ -262,8 +266,8 @@ export default function ReactionGame() {
     setTooEarly(false);
   };
 
-  let padColor = theme.elevated;
-  let padTextColor = theme.mutedText;
+  let padColor: string = LOOK.color;
+  let padTextColor: string = ON_LOOK;
   if (phase === "ready") {
     padColor = theme.success;
     padTextColor = theme.onSuccess;
@@ -343,6 +347,7 @@ export default function ReactionGame() {
               onPress={handleMainPress}
               style={[styles.pad, { backgroundColor: padColor }]}
             >
+              {phase === "idle" ? <GameArt look={LOOK} /> : null}
               <Text style={[styles.padText, { color: padTextColor }]}>
                 {padLabel}
               </Text>
@@ -380,6 +385,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 24,
     flex: 1,
+    gap: 12,
     justifyContent: "center",
     minHeight: 240,
   },

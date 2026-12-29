@@ -1,3 +1,5 @@
+import type { PictureName } from "@/constants/Pictures";
+
 /**
  * Colours of the app that are the same in every theme: every game has its own
  * (header, start card, tiles, result), and so have categories and tools.
@@ -13,8 +15,8 @@ export interface ColorLook {
 }
 
 export interface GameLook extends ColorLook {
-  /** Picture of the game: the emoji in the middle is also on its tile. */
-  art: readonly [left: string, main: string, right: string];
+  /** Picture of the game: the icon in the middle is also on its tile. */
+  art: readonly [left: PictureName, main: PictureName, right: PictureName];
 }
 
 export const LOOKS = {
@@ -34,71 +36,151 @@ export const LOOKS = {
 
 function look(
   color: keyof typeof LOOKS,
-  left: string,
-  main: string,
-  right: string
+  left: PictureName,
+  main: PictureName,
+  right: PictureName
 ): GameLook {
   return { ...LOOKS[color], art: [left, main, right] };
 }
 
 export const GAME_LOOKS = {
-  "air-traffic-control": look("sky", "📡", "🗼", "🛩️"),
-  "box-breaker": look("orange", "💣", "🧱", "⚪"),
-  "cabin-call": look("teal", "🥤", "🛎️", "🧳"),
-  "cabin-lights": look("indigo", "🌙", "💡", "✨"),
-  "cargo-blocks": look("amber", "🟦", "🧩", "🟥"),
-  "cargo-catch": look("green", "💣", "📦", "🧺"),
-  "category-blitz": look("plum", "⏱️", "🗣️", "💬"),
-  checkers: look("blue", "⚪", "🏁", "👑"),
-  chess: look("violet", "♟️", "👑", "🏰"),
-  "color-clash": look("pink", "🔴", "🎨", "🔵"),
-  "cross-air-radar": look("teal", "✈️", "📡", "💥"),
-  "cross-code-breaker": look("indigo", "🔢", "🔐", "🔑"),
-  "cross-liars-dice": look("crimson", "🤥", "🎲", "🤫"),
-  darts: look("crimson", "🏹", "🎯", "⭐"),
-  "duel-connect4": look("blue", "🔴", "🟡", "🔴"),
-  "duel-dice": look("green", "⚡", "🎲", "🏆"),
-  "duel-emoji-find": look("orange", "😎", "🔎", "🤩"),
-  "duel-hangman": look("sky", "🔤", "✏️", "❓"),
-  "duel-tictactoe": look("violet", "⭕", "❌", "⭕"),
-  "emoji-story": look("pink", "🐉", "📖", "🚀"),
-  "flight-path": look("blue", "🛫", "🗺️", "🛬"),
-  "higher-lower": look("teal", "⬇️", "🔮", "⬆️"),
-  mahjong: look("pine", "🎋", "🀄", "🌸"),
-  "map-pin": look("sky", "🗽", "📍", "🗼"),
-  "maze-muncher": look("indigo", "👻", "🟡", "🍒"),
-  memory: look("plum", "🌴", "🃏", "🌴"),
-  minesweeper: look("amber", "🚩", "💣", "🚩"),
-  "mini-golf": look("green", "🏌️", "⛳", "🌵"),
-  nonogram: look("violet", "⬛", "🖼️", "⬜"),
-  "number-guess": look("orange", "⬇️", "🔢", "⬆️"),
-  "odd-one-out": look("teal", "🐧", "🦩", "🐧"),
-  pool: look("pine", "🔵", "🎱", "🔴"),
-  quiz: look("indigo", "🌍", "❓", "🧠"),
-  reaction: look("crimson", "👆", "⚡", "⏱️"),
-  "runway-jam": look("sky", "🚚", "🛫", "🚌"),
-  "runway-landing": look("orange", "🌤️", "🛬", "🎯"),
-  "seat-neighbor": look("pink", "💺", "🤝", "💬"),
-  "simon-says": look("violet", "🟢", "🧠", "🔴"),
-  "sky-defense": look("crimson", "🎈", "🛡️", "🚀"),
-  "sky-match": look("pink", "☀️", "💎", "☁️"),
-  "sky-math": look("blue", "➕", "🧮", "✖️"),
-  "sliding-puzzle": look("teal", "7️⃣", "🧩", "8️⃣"),
-  snake: look("pine", "🍎", "🐍", "🍎"),
-  solitaire: look("green", "♥️", "🃏", "♠️"),
-  "split-duel": look("orange", "👈", "⚔️", "👉"),
-  "stack-sort": look("plum", "🟥", "📚", "🟦"),
-  sudoku: look("blue", "9️⃣", "✍️", "3️⃣"),
-  "sun-moon": look("amber", "☀️", "🌗", "🌙"),
-  "tilt-balance": look("sky", "🌪️", "⚖️", "🔵"),
-  "twenty-forty-eight": look("orange", "2️⃣", "🔢", "4️⃣"),
-  "whack-mole": look("green", "🔨", "🐹", "🕳️"),
-  "word-guess": look("pine", "🟩", "🔤", "🟨"),
-  "word-scramble": look("plum", "🅰️", "🔀", "🅱️"),
-  "word-search": look("violet", "🔤", "🔍", "📝"),
+  "air-traffic-control": look("sky", "radar", "radio-tower", "airplane"),
+  "box-breaker": look("orange", "bomb", "wall", "circle"),
+  "cabin-call": look("teal", "cup-water", "bell-ring", "bag-suitcase"),
+  "cabin-lights": look(
+    "indigo",
+    "moon-waning-crescent",
+    "lightbulb-on",
+    "creation"
+  ),
+  "cargo-blocks": look("amber", "square", "toy-brick", "square"),
+  "cargo-catch": look("green", "bomb", "package-variant-closed", "basket"),
+  "category-blitz": look("plum", "timer", "account-voice", "forum"),
+  checkers: look("blue", "circle", "checkerboard", "crown"),
+  chess: look("violet", "chess-pawn", "chess-queen", "chess-rook"),
+  "color-clash": look("pink", "circle", "palette", "circle-outline"),
+  "cross-air-radar": look("teal", "airplane", "radar", "crosshairs-gps"),
+  "cross-code-breaker": look(
+    "indigo",
+    "numeric",
+    "lock-question",
+    "key-variant"
+  ),
+  "cross-liars-dice": look(
+    "crimson",
+    "emoticon-devil",
+    "dice-multiple",
+    "eye-off"
+  ),
+  darts: look("crimson", "arrow-projectile", "bullseye-arrow", "star"),
+  "duel-connect4": look("blue", "circle", "dots-grid", "circle-outline"),
+  "duel-dice": look("green", "lightning-bolt", "dice-5", "trophy"),
+  "duel-emoji-find": look(
+    "orange",
+    "emoticon-cool",
+    "magnify",
+    "emoticon-excited"
+  ),
+  "duel-hangman": look("sky", "alphabetical-variant", "pencil", "help-circle"),
+  "duel-tictactoe": look(
+    "violet",
+    "circle-outline",
+    "close-thick",
+    "circle-outline"
+  ),
+  "emoji-story": look(
+    "pink",
+    "unicorn-variant",
+    "book-open-variant",
+    "rocket-launch"
+  ),
+  "flight-path": look("blue", "airplane-takeoff", "map", "airplane-landing"),
+  "higher-lower": look(
+    "teal",
+    "arrow-down-bold",
+    "crystal-ball",
+    "arrow-up-bold"
+  ),
+  mahjong: look("pine", "flower-tulip", "cards-diamond", "palm-tree"),
+  "map-pin": look("sky", "map", "map-marker", "earth"),
+  "maze-muncher": look("indigo", "ghost", "pac-man", "fruit-cherries"),
+  memory: look("plum", "airplane", "cards", "airplane"),
+  minesweeper: look("amber", "flag-variant", "bomb", "flag-variant"),
+  "mini-golf": look("green", "golf-tee", "golf", "cactus"),
+  nonogram: look("violet", "square", "image", "square-outline"),
+  "number-guess": look("orange", "arrow-down-bold", "numeric", "arrow-up-bold"),
+  "odd-one-out": look("teal", "duck", "owl", "duck"),
+  pool: look("pine", "circle", "billiards", "billiards-rack"),
+  quiz: look("indigo", "earth", "help-circle", "brain"),
+  reaction: look("crimson", "gesture-tap", "lightning-bolt", "timer"),
+  "runway-jam": look("sky", "truck", "airplane-takeoff", "bus-side"),
+  "runway-landing": look(
+    "orange",
+    "weather-partly-cloudy",
+    "airplane-landing",
+    "target"
+  ),
+  "seat-neighbor": look("pink", "seat-passenger", "handshake", "forum"),
+  "simon-says": look("violet", "circle", "brain", "circle-outline"),
+  "sky-defense": look(
+    "crimson",
+    "weather-tornado",
+    "shield-airplane",
+    "rocket-launch"
+  ),
+  "sky-match": look(
+    "pink",
+    "white-balance-sunny",
+    "diamond-stone",
+    "weather-cloudy"
+  ),
+  "sky-math": look("blue", "plus-thick", "calculator-variant", "close-thick"),
+  "sliding-puzzle": look("teal", "numeric-7-box", "puzzle", "numeric-8-box"),
+  snake: look("pine", "food-apple", "snake", "food-apple"),
+  solitaire: look("green", "cards-heart", "cards-playing", "cards-spade"),
+  "split-duel": look(
+    "orange",
+    "hand-pointing-left",
+    "sword-cross",
+    "hand-pointing-right"
+  ),
+  "stack-sort": look("plum", "numeric-2-box", "layers-triple", "numeric-1-box"),
+  sudoku: look("blue", "numeric-9-box", "grid", "numeric-3-box"),
+  "sun-moon": look(
+    "amber",
+    "white-balance-sunny",
+    "theme-light-dark",
+    "moon-waning-crescent"
+  ),
+  "tilt-balance": look("sky", "weather-tornado", "scale-balance", "circle"),
+  "twenty-forty-eight": look(
+    "orange",
+    "numeric-2-box",
+    "view-grid",
+    "numeric-4-box"
+  ),
+  "whack-mole": look("green", "hammer", "rodent", "hammer"),
+  "word-guess": look(
+    "pine",
+    "square",
+    "alphabetical-variant",
+    "square-outline"
+  ),
+  "word-scramble": look(
+    "plum",
+    "alpha-a-box",
+    "shuffle-variant",
+    "alpha-b-box"
+  ),
+  "word-search": look(
+    "violet",
+    "alphabetical-variant",
+    "text-search",
+    "pencil"
+  ),
 } as const satisfies Record<string, GameLook>;
 
-const NO_GAME = look("blue", "☁️", "🎮", "⭐");
+const NO_GAME = look("blue", "weather-cloudy", "controller-classic", "star");
 
 /** Look of a game by its id (blue for an unknown one). */
 export function gameLook(id: string | null | undefined): GameLook {

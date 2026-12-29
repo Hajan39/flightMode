@@ -1,18 +1,19 @@
-import { Ionicons } from "@expo/vector-icons";
-import { View as RNView, StyleSheet, Text } from "react-native";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { View as RNView, StyleSheet } from "react-native";
 
 import { type ColorLook, ON_LOOK } from "@/constants/GameLooks";
+import type { PictureName } from "@/constants/Pictures";
 
 interface Props {
-  emoji?: string;
-  /** Ionicons glyph, used when there is no `emoji`. */
+  /** Ionicons glyph, used when there is no `picture`. */
   icon?: string;
   look: ColorLook;
+  picture?: PictureName;
   size?: number;
 }
 
-/** Coloured rounded square with a white icon or an emoji. Decorative. */
-export default function IconBadge({ emoji, icon, look, size = 44 }: Props) {
+/** Coloured rounded square with a white icon. Decorative. */
+export default function IconBadge({ icon, look, picture, size = 44 }: Props) {
   return (
     <RNView
       accessibilityElementsHidden
@@ -30,16 +31,12 @@ export default function IconBadge({ emoji, icon, look, size = 44 }: Props) {
         },
       ]}
     >
-      {emoji ? (
-        <Text
-          allowFontScaling={false}
-          style={{
-            fontSize: Math.round(size * 0.52),
-            lineHeight: Math.round(size * 0.68),
-          }}
-        >
-          {emoji}
-        </Text>
+      {picture ? (
+        <MaterialCommunityIcons
+          color={ON_LOOK}
+          name={picture}
+          size={Math.round(size * 0.62)}
+        />
       ) : (
         <Ionicons
           color={ON_LOOK}

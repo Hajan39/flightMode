@@ -12,9 +12,11 @@ import {
   A11yOverlayScope,
 } from "@/components/A11yOverlayScope";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useAnimatedPress } from "@/hooks/useAnimatedPress";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -22,6 +24,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 import { type Card, calculateScore, checkMatch, createDeck } from "./logic";
+
+const LOOK = GAME_LOOKS.memory;
 
 type Theme = (typeof Colors)[keyof typeof Colors];
 
@@ -75,14 +79,14 @@ function FlipCard({
     transform: [{ rotateY: `${rotateY.value}deg` }, { scale: scale.value }],
   }));
 
-  let bgColor = theme.tint;
+  let bgColor: string = LOOK.color;
   let borderProps: { borderColor?: string; borderWidth?: number } = {};
   if (item.isMatched) {
     bgColor = theme.successSurface;
     borderProps = { borderColor: theme.successBorder, borderWidth: 2 };
   } else if (isShowing) {
     bgColor = theme.elevated;
-    borderProps = { borderColor: theme.tint, borderWidth: 2 };
+    borderProps = { borderColor: LOOK.color, borderWidth: 2 };
   }
 
   return (
@@ -95,9 +99,9 @@ function FlipCard({
           animStyle,
         ]}
       >
-        <Text style={[styles.cardText, { color: theme.onTint }]}>
+        <PictureText style={[styles.cardText, { color: ON_LOOK }]}>
           {isShowing ? item.emoji : "?"}
-        </Text>
+        </PictureText>
       </Animated.View>
     </Pressable>
   );
@@ -290,15 +294,15 @@ export default function MemoryGame() {
                   style={[
                     styles.modeChip,
                     {
-                      backgroundColor: isActive ? theme.tint : theme.card,
-                      borderColor: isActive ? theme.tint : theme.border,
+                      backgroundColor: isActive ? LOOK.color : theme.card,
+                      borderColor: isActive ? LOOK.color : theme.border,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.modeChipText,
-                      { color: isActive ? theme.onTint : theme.mutedText },
+                      { color: isActive ? ON_LOOK : theme.mutedText },
                     ]}
                   >
                     {t(mode.labelKey)}

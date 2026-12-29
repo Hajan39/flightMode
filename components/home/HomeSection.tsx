@@ -79,7 +79,6 @@ export const homeStyles = StyleSheet.create({
     width: 130,
     ...Shadow.card,
   },
-  gameCardArt: { fontSize: 32, lineHeight: 42 },
   gameCardMeta: { color: ON_LOOK, fontSize: 12 },
   gameCardTitle: { color: ON_LOOK, fontSize: 14, fontWeight: "700" },
   iconCircle: {

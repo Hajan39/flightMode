@@ -8,8 +8,8 @@ import {
   StyleSheet,
 } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
-
 import { useA11yOverlay } from "@/components/A11yOverlayScope";
+import PictureText from "@/components/PictureText";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -197,26 +197,28 @@ export default function MatchResult({
                     ) : null}
                   </Text>
                   {row.detail ? (
-                    <Text
+                    <PictureText
                       numberOfLines={1}
                       style={[styles.detail, { color: theme.mutedText }]}
                     >
                       {row.detail}
-                    </Text>
+                    </PictureText>
                   ) : null}
                 </RNView>
                 <RNView style={styles.scoreBlock}>
-                  <Text
+                  <PictureText
                     style={[
                       styles.score,
                       { color: isWinner ? row.player.color : theme.text },
                     ]}
                   >
                     {format(row.score)}
-                  </Text>
-                  <Text style={[styles.scoreLabel, { color: theme.mutedText }]}>
+                  </PictureText>
+                  <PictureText
+                    style={[styles.scoreLabel, { color: theme.mutedText }]}
+                  >
                     {labelFor(row.score)}
-                  </Text>
+                  </PictureText>
                 </RNView>
               </RNView>
             );
@@ -233,12 +235,12 @@ export default function MatchResult({
                 </Text>
               </RNView>
             ) : null}
-            <Text style={[styles.hostText, { color: theme.mutedText }]}>
+            <PictureText style={[styles.hostText, { color: theme.mutedText }]}>
               {t("mpHostStats", {
                 best: format(progress.best),
                 streak: progress.currentStreak,
               })}
-            </Text>
+            </PictureText>
           </RNView>
         ) : null}
 

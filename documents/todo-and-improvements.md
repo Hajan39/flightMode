@@ -85,7 +85,8 @@ Obsahuje pouze veci, ktere jsou aktivni, navrzene nebo cekaji na schvaleni.
 - rozsirit local cache strategii pro vetsi article assety, pokud clanky zacnou pouzivat remote media
 - pripravit analytics QA/debug mode pro lokalni overeni eventu bez produkcniho sumu
 
-- barevny vzhled: overit na zarizeni (emoji na dlazdicich, stavovy radek nad barevnou hlavickou na Androidu); pripadne obarvit i herni plochy a obrazovky frazniku, prevodniku a checklistu
+- barevny vzhled: overit na zarizeni (stavovy radek nad barevnou hlavickou na Androidu, ikony v textu pravidel)
+- detsky rezim: zvazit vlastni kreslene obrazky misto emoji (ikony jsou na male deti prilis strohe)
 - sachy a dama: volba barvy proti pocitaci
 - webova verze: overit na skutecnem iPhonu (testy bezi ve WebKitu, ne v iOS)
 - denni hra: pridat dalsi hry do rotace (uroven musi vznikat jen z `useDailyRandom`; pozor na ruzne verze aplikace ve stejny den), pripadne serie dnu a historie vysledku

@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { type ComponentProps, useEffect } from "react";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
-
 import { useA11yOverlay } from "@/components/A11yOverlayScope";
+import PictureText from "@/components/PictureText";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -28,7 +28,7 @@ interface Props {
   best?: number;
   /** Optional formatter for any numeric stat (score / best / last). */
   formatScore?: (value: number) => string;
-  /** When true, displays a "🎉 New Best!" badge above the score. */
+  /** When true, displays a "New Best!" badge above the score. */
   isNewBest?: boolean;
   /** Score from previous round, if different from current. */
   last?: number;
@@ -131,9 +131,11 @@ export default function GameResult({
             {badge ? (
               <Ionicons color={badge.color} name={badge.icon} size={36} />
             ) : (
-              <Text allowFontScaling={false} style={styles.badgeEmoji}>
-                {look.art[1]}
-              </Text>
+              <MaterialCommunityIcons
+                color={look.color}
+                name={look.art[1]}
+                size={46}
+              />
             )}
           </RNView>
           {isNewBest ? (
@@ -259,7 +261,7 @@ function Stat({
   return (
     <RNView style={styles.statBlock}>
       <Text style={[styles.statLabel, { color: mutedColor }]}>{label}</Text>
-      <Text style={[styles.statValue, { color }]}>{value}</Text>
+      <PictureText style={[styles.statValue, { color }]}>{value}</PictureText>
     </RNView>
   );
 }
@@ -280,7 +282,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 72,
   },
-  badgeEmoji: { fontSize: 38, lineHeight: 50 },
   band: {
     alignItems: "center",
     alignSelf: "stretch",

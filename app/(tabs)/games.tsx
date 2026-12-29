@@ -349,7 +349,7 @@ export default function GamesScreen() {
                     { backgroundColor: theme.card, borderColor: theme.border },
                   ]}
                 >
-                  <IconBadge emoji={look.art[1]} look={look} size={60} />
+                  <IconBadge look={look} picture={look.art[1]} size={60} />
                   <View
                     darkColor="transparent"
                     lightColor="transparent"

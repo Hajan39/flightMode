@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -105,9 +106,9 @@ export default function SelectField({
       >
         {icon ? <Ionicons color={theme.tint} name={icon} size={20} /> : null}
         {current?.leading ? (
-          <Text style={[styles.fieldLeading, { color: theme.tint }]}>
+          <PictureText style={[styles.fieldLeading, { color: theme.tint }]}>
             {current.leading}
-          </Text>
+          </PictureText>
         ) : null}
         <Text
           numberOfLines={1}
@@ -215,12 +216,12 @@ export default function SelectField({
                   ]}
                 >
                   {item.leading ? (
-                    <Text
+                    <PictureText
                       maxFontSizeMultiplier={ROW_FONT_SCALE}
                       style={[styles.rowLeading, { color: theme.tint }]}
                     >
                       {item.leading}
-                    </Text>
+                    </PictureText>
                   ) : null}
                   <View
                     darkColor="transparent"

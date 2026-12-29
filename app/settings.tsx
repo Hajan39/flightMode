@@ -13,14 +13,15 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-
 import CurrencyPicker from "@/components/CurrencyPicker";
 import { resolveHomeCurrency } from "@/components/currencyDefault";
+import IconBadge from "@/components/IconBadge";
 import LanguageDropdown from "@/components/LanguageDropdown";
 import ThemeDropdown from "@/components/ThemeDropdown";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { type ColorLook, LOOKS } from "@/constants/GameLooks";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAudioStore } from "@/store/useAudioStore";
@@ -146,23 +147,23 @@ export default function SettingsScreen() {
       >
         <SettingsSection theme={theme} title={t("settingsAppPreferences")}>
           <SettingControlRow
-            icon="language-outline"
+            icon="language"
             label={t("language")}
-            theme={theme}
+            look={LOOKS.blue}
           >
             <LanguageDropdown />
           </SettingControlRow>
           <SettingControlRow
-            icon="color-palette-outline"
+            icon="color-palette"
             label={t("theme")}
-            theme={theme}
+            look={LOOKS.pink}
           >
             <ThemeDropdown />
           </SettingControlRow>
           <SettingControlRow
-            icon="cash-outline"
+            icon="cash"
             label={t("settingsHomeCurrency")}
-            theme={theme}
+            look={LOOKS.green}
           >
             <CurrencyPicker
               label={t("settingsHomeCurrency")}
@@ -189,7 +190,7 @@ export default function SettingsScreen() {
             ]}
             testID="settings-kids-mode"
           >
-            <Text style={styles.kidsRowEmoji}>🧸</Text>
+            <IconBadge look={LOOKS.orange} picture="teddy-bear" size={40} />
             <View
               darkColor="transparent"
               lightColor="transparent"
@@ -289,11 +290,7 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.analyticsRowLeft}
               >
-                <Ionicons
-                  color={analyticsEnabled ? theme.tint : theme.mutedText}
-                  name="bar-chart-outline"
-                  size={20}
-                />
+                <IconBadge icon="bar-chart" look={LOOKS.violet} size={34} />
                 <View
                   darkColor="transparent"
                   lightColor="transparent"
@@ -349,7 +346,7 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons color={theme.tint} name="bug-outline" size={20} />
+                <IconBadge icon="bug" look={LOOKS.crimson} size={34} />
                 <Text style={styles.supportRowTitle}>
                   {t("settingsReportBug")}
                 </Text>
@@ -375,7 +372,7 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons color={theme.tint} name="bulb-outline" size={20} />
+                <IconBadge icon="bulb" look={LOOKS.amber} size={34} />
                 <Text style={styles.supportRowTitle}>
                   {t("settingsSuggestFeature")}
                 </Text>
@@ -401,10 +398,10 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons
-                  color={theme.tint}
-                  name="shield-checkmark-outline"
-                  size={20}
+                <IconBadge
+                  icon="shield-checkmark"
+                  look={LOOKS.green}
+                  size={34}
                 />
                 <Text style={styles.supportRowTitle}>
                   {t("settingsPrivacyPolicy")}
@@ -427,7 +424,7 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons color={theme.tint} name="globe-outline" size={20} />
+                <IconBadge icon="globe" look={LOOKS.sky} size={34} />
                 <Text style={styles.supportRowTitle}>
                   {t("settingsWebsite")}
                 </Text>
@@ -449,11 +446,7 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons
-                  color={theme.tint}
-                  name="airplane-outline"
-                  size={20}
-                />
+                <IconBadge icon="airplane" look={LOOKS.blue} size={34} />
                 <Text style={styles.supportRowTitle}>
                   {t("settingsBecomeSupporter")}
                 </Text>
@@ -475,11 +468,7 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons
-                  color={theme.mutedText}
-                  name="heart-outline"
-                  size={20}
-                />
+                <IconBadge icon="heart" look={LOOKS.pink} size={34} />
                 <Text
                   style={[styles.supportRowTitle, { color: theme.mutedText }]}
                 >
@@ -498,10 +487,10 @@ export default function SettingsScreen() {
                 lightColor="transparent"
                 style={styles.supportRowLeft}
               >
-                <Ionicons
-                  color={theme.mutedText}
-                  name="information-circle-outline"
-                  size={20}
+                <IconBadge
+                  icon="information-circle"
+                  look={LOOKS.teal}
+                  size={34}
                 />
                 <Text
                   style={[styles.supportRowTitle, { color: theme.mutedText }]}
@@ -534,7 +523,7 @@ export default function SettingsScreen() {
               { backgroundColor: theme.card, borderColor: theme.border },
             ]}
           >
-            <Text style={styles.sheetEmoji}>🧸</Text>
+            <IconBadge look={LOOKS.orange} picture="teddy-bear" size={64} />
             <Text accessibilityRole="header" style={styles.sheetTitle}>
               {t("kidsModeTitle")}
             </Text>
@@ -617,13 +606,13 @@ interface SettingControlRowProps {
   children: ReactNode;
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
-  theme: (typeof Colors)["dark"];
+  look: ColorLook;
 }
 
 function SettingControlRow({
   icon,
   label,
-  theme,
+  look,
   children,
 }: SettingControlRowProps) {
   return (
@@ -637,7 +626,7 @@ function SettingControlRow({
         lightColor="transparent"
         style={styles.preferenceLabelWrap}
       >
-        <Ionicons color={theme.tint} name={icon} size={18} />
+        <IconBadge icon={icon} look={look} size={34} />
         <Text style={styles.preferenceLabel}>{label}</Text>
       </View>
       <View
@@ -679,7 +668,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
-  kidsRowEmoji: { fontSize: 26, lineHeight: 32 },
   kidsRowText: { flex: 1 },
   optionCard: {
     borderRadius: 14,
@@ -790,7 +778,6 @@ const styles = StyleSheet.create({
   },
   sheetButtons: { flexDirection: "row", gap: 12, marginTop: 20, width: "100%" },
   sheetButtonText: { fontSize: 15, fontWeight: "700" },
-  sheetEmoji: { fontSize: 48, lineHeight: 58 },
   sheetTitle: { fontSize: 20, fontWeight: "800", marginTop: 4 },
   supportCard: {
     borderRadius: 14,

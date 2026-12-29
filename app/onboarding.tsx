@@ -16,14 +16,15 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import AnimatedPressable from "@/components/AnimatedPressable";
 import CurrencyPicker from "@/components/CurrencyPicker";
 import { resolveHomeCurrency } from "@/components/currencyDefault";
+import IconBadge from "@/components/IconBadge";
 import LanguageDropdown from "@/components/LanguageDropdown";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { CATEGORY_LOOKS, type ColorLook, LOOKS } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { useHaptic } from "@/hooks/useHaptic";
@@ -36,10 +37,10 @@ import { captureAnalyticsEvent } from "@/utils/analytics";
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
 const PREF_CATEGORIES: { category: GameCategory; icon: IconName }[] = [
-  { category: "brain", icon: "bulb-outline" },
-  { category: "reflex", icon: "flash-outline" },
-  { category: "strategy", icon: "map-outline" },
-  { category: "multiplayer", icon: "people-outline" },
+  { category: "brain", icon: "bulb" },
+  { category: "reflex", icon: "flash" },
+  { category: "strategy", icon: "map" },
+  { category: "multiplayer", icon: "people" },
 ];
 
 /** Scrolling counts as finished after this pause (web has no momentum end). */
@@ -55,15 +56,17 @@ function Tile({
   checked = false,
   icon,
   label,
+  look,
   onPress,
 }: {
   checked?: boolean;
   icon: IconName;
   label: string;
+  look: ColorLook;
   onPress?: () => void;
 }) {
   const theme = useTheme();
-  const look = [
+  const box = [
     styles.tile,
     {
       backgroundColor: checked ? theme.accentSoft : theme.card,
@@ -72,12 +75,12 @@ function Tile({
   ];
   const content = (
     <>
-      <Ionicons color={theme.tint} name={icon} size={26} />
+      <IconBadge icon={icon} look={look} size={44} />
       <Text style={[styles.tileText, { color: theme.text }]}>{label}</Text>
     </>
   );
   if (!onPress) {
-    return <View style={look}>{content}</View>;
+    return <View style={box}>{content}</View>;
   }
   return (
     <AnimatedPressable
@@ -85,7 +88,7 @@ function Tile({
       accessibilityRole="checkbox"
       accessibilityState={{ checked, selected: checked }}
       onPress={onPress}
-      style={look}
+      style={box}
     >
       {content}
       <Ionicons
@@ -106,10 +109,14 @@ function OfflineTiles() {
       lightColor="transparent"
       style={styles.tileGrid}
     >
-      <Tile icon="game-controller-outline" label={t("tabsGames")} />
-      <Tile icon="leaf-outline" label={t("tabsRelax")} />
-      <Tile icon="chatbubbles-outline" label={t("homePhrasebook")} />
-      <Tile icon="swap-horizontal-outline" label={t("homeConverter")} />
+      <Tile icon="game-controller" label={t("tabsGames")} look={LOOKS.violet} />
+      <Tile icon="leaf" label={t("tabsRelax")} look={LOOKS.teal} />
+      <Tile icon="chatbubbles" label={t("homePhrasebook")} look={LOOKS.pink} />
+      <Tile
+        icon="swap-horizontal"
+        label={t("homeConverter")}
+        look={LOOKS.green}
+      />
     </View>
   );
 }
@@ -131,6 +138,7 @@ function CategoryTiles() {
           icon={icon}
           key={category}
           label={t(`categoryFilter_${category}`)}
+          look={CATEGORY_LOOKS[category]}
           onPress={() => {
             haptic.tap();
             toggle(category);

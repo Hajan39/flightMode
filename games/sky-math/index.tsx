@@ -10,12 +10,15 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
 import { shuffle } from "@/utils/shuffle";
+
+const LOOK = GAME_LOOKS["sky-math"];
 
 interface Question {
   answer: number;
@@ -303,15 +306,15 @@ export default function SkyMathGame() {
                   style={[
                     styles.diffChip,
                     {
-                      backgroundColor: isActive ? theme.tint : theme.card,
-                      borderColor: isActive ? theme.tint : theme.border,
+                      backgroundColor: isActive ? LOOK.color : theme.card,
+                      borderColor: isActive ? LOOK.color : theme.border,
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.diffChipText,
-                      { color: isActive ? theme.onTint : theme.text },
+                      { color: isActive ? ON_LOOK : theme.text },
                     ]}
                   >
                     {t(labelKey)}
@@ -329,7 +332,7 @@ export default function SkyMathGame() {
               <View
                 style={[
                   styles.progressFill,
-                  { backgroundColor: theme.tint, flex: progressFraction },
+                  { backgroundColor: LOOK.color, flex: progressFraction },
                 ]}
               />
             </View>

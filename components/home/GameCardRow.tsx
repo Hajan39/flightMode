@@ -1,9 +1,10 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ScrollView } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
 import { homeStyles } from "@/components/home/HomeSection";
 import { Text } from "@/components/Themed";
-import { gameLook } from "@/constants/GameLooks";
+import { gameLook, ON_LOOK } from "@/constants/GameLooks";
 
 export interface GameCardItem {
   id: string;
@@ -41,15 +42,14 @@ export default function GameCardRow({ items, onOpenGame }: Props) {
             },
           ]}
         >
-          <Text
+          <MaterialCommunityIcons
             accessibilityElementsHidden
-            allowFontScaling={false}
             aria-hidden
+            color={ON_LOOK}
             importantForAccessibility="no"
-            style={homeStyles.gameCardArt}
-          >
-            {gameLook(item.id).art[1]}
-          </Text>
+            name={gameLook(item.id).art[1]}
+            size={42}
+          />
           <Text style={homeStyles.gameCardTitle}>{item.title}</Text>
           <Text style={homeStyles.gameCardMeta}>{item.meta}</Text>
         </AnimatedPressable>

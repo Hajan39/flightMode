@@ -7,8 +7,8 @@ import {
   ScrollView,
   StyleSheet,
 } from "react-native";
-
 import GameHero from "@/components/GameHero";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -340,9 +340,12 @@ function Stars({ count, size = 26 }: { count: number; size?: number }) {
   return (
     <RNView style={{ flexDirection: "row", gap: 4, marginVertical: 4 }}>
       {[1, 2, 3].map((i) => (
-        <Text key={i} style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}>
+        <PictureText
+          key={i}
+          style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}
+        >
           ⭐
-        </Text>
+        </PictureText>
       ))}
     </RNView>
   );
@@ -524,21 +527,21 @@ export default function StackSortGame() {
         />
 
         <RNView style={s.rulesBox}>
-          <Text style={[s.ruleText, { color: theme.text }]}>
+          <PictureText style={[s.ruleText, { color: theme.text }]}>
             {t("stackSortRuleTop")}
-          </Text>
-          <Text style={[s.ruleText, { color: theme.text }]}>
+          </PictureText>
+          <PictureText style={[s.ruleText, { color: theme.text }]}>
             {t("stackSortRulePlace")}
-          </Text>
-          <Text style={[s.ruleText, { color: theme.text }]}>
+          </PictureText>
+          <PictureText style={[s.ruleText, { color: theme.text }]}>
             {t("stackSortRuleGoalLock")}
-          </Text>
-          <Text style={[s.ruleText, { color: theme.text }]}>
+          </PictureText>
+          <PictureText style={[s.ruleText, { color: theme.text }]}>
             {t("stackSortRuleChaos")}
-          </Text>
-          <Text style={[s.ruleText, { color: theme.text }]}>
+          </PictureText>
+          <PictureText style={[s.ruleText, { color: theme.text }]}>
             {t("stackSortRuleUndo")}
-          </Text>
+          </PictureText>
         </RNView>
 
         <Text style={[s.levelLabel, { color: theme.mutedText }]}>
@@ -675,7 +678,7 @@ export default function StackSortGame() {
           onPress={undo}
           style={[s.undoBtn, { borderColor: theme.border }]}
         >
-          <Text
+          <PictureText
             style={{
               color: history.length > 0 ? theme.tint : `${theme.mutedText}99`,
               fontSize: 13,
@@ -683,7 +686,7 @@ export default function StackSortGame() {
             }}
           >
             {t("stackSortUndo")}
-          </Text>
+          </PictureText>
         </Pressable>
       </RNView>
 

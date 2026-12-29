@@ -20,6 +20,7 @@ import {
   PlayerSetup,
   TurnBanner,
 } from "@/components/multiplayer";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { OnPlayerColor } from "@/constants/Colors";
@@ -403,9 +404,11 @@ export default function CrossLiarsDiceGame() {
                   scaleTo={0.92}
                   style={[styles.liarBtn, { backgroundColor: theme.danger }]}
                 >
-                  <Text style={[styles.liarBtnText, { color: theme.onDanger }]}>
+                  <PictureText
+                    style={[styles.liarBtnText, { color: theme.onDanger }]}
+                  >
                     🤥 {t("ldLiar")}
-                  </Text>
+                  </PictureText>
                 </AnimatedPressable>
               ) : null}
             </ScrollView>
@@ -476,11 +479,11 @@ export default function CrossLiarsDiceGame() {
                   entering={ZoomIn.duration(300)}
                   style={styles.resultCard}
                 >
-                  <Text style={styles.resultTitle}>
+                  <PictureText style={styles.resultTitle}>
                     {revealResult.liar ? "🤥 " : "😤 "}
                     {currentBid.qty}× {DICE_EMOJI[currentBid.face]} →{" "}
                     {t("ldActual")}: {revealResult.total}
-                  </Text>
+                  </PictureText>
                   <Text
                     style={[
                       styles.resultText,

@@ -101,15 +101,17 @@ function playReaction(h: Harness) {
   });
 }
 
+const LIGHT = /^a11yRowCol/;
+
 /** Lights Out: solves each round over GF(2) from the on/off cell states. */
 async function playCabinLights(h: Harness) {
   h.press("gameTapToStart");
   await untilEnd(h, 6, async () => {
-    const cells = h.findAll("💡");
+    const cells = h.findAll(LIGHT);
     const size = Math.round(Math.sqrt(cells.length));
     const on = cells.map((c) => c.props.accessibilityState?.selected === true);
     for (const i of solveLightsOut(on, size)) {
-      h.pressNode(h.findAll("💡")[i]);
+      h.pressNode(h.findAll(LIGHT)[i]);
     }
     await h.advance(1000);
     h.press("cabinLightsNextRound");

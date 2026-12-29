@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, View as RNView, StyleSheet } from "react-native";
 
 import AnimatedPressable from "@/components/AnimatedPressable";
@@ -61,9 +61,11 @@ export default function DailyChallengeCard({ day, game, onPress }: Props) {
             importantForAccessibility="no-hide-descendants"
             style={[styles.tile, { borderBottomColor: look.soft }]}
           >
-            <Text allowFontScaling={false} style={styles.emoji}>
-              {look.art[1]}
-            </Text>
+            <MaterialCommunityIcons
+              color={look.color}
+              name={look.art[1]}
+              size={42}
+            />
           </RNView>
         </RNView>
         <RNView style={styles.bottom}>
@@ -124,7 +126,6 @@ const styles = StyleSheet.create({
   },
   cta: { flexShrink: 1, fontSize: 14, fontWeight: "700" },
   description: { color: ON_LOOK, fontSize: 14, lineHeight: 20 },
-  emoji: { fontSize: 34, lineHeight: 46 },
   number: { color: ON_LOOK, fontSize: 15, fontWeight: "800" },
   pill: {
     alignItems: "center",

@@ -17,6 +17,7 @@ import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import LookButton from "@/components/LookButton";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -168,9 +169,12 @@ const BrickLayer = memo(function BrickLayerView({
             ]}
           >
             {label ? (
-              <Text style={[styles.brickLabel, { fontSize: px(0.032) }]}>
+              <PictureText
+                pictureColor="#ffffff"
+                style={[styles.brickLabel, { fontSize: px(0.032) }]}
+              >
                 {label}
-              </Text>
+              </PictureText>
             ) : null}
             {kind === "steel" ? (
               <RNView style={styles.rivets}>
@@ -543,7 +547,7 @@ export default function BoxBreakerGame() {
       <Text style={[styles.statLabel, { color: theme.mutedText }]}>
         {label}
       </Text>
-      <Text style={styles.statValue}>{value}</Text>
+      <PictureText style={styles.statValue}>{value}</PictureText>
     </RNView>
   );
 
@@ -618,7 +622,7 @@ export default function BoxBreakerGame() {
                     />
                   ))}
                   {game.drops.map((d, i) => (
-                    <Text
+                    <PictureText
                       key={`d${String(i)}`}
                       style={[
                         styles.drop,
@@ -632,7 +636,7 @@ export default function BoxBreakerGame() {
                       ]}
                     >
                       {POWER_EMOJI[d.kind]}
-                    </Text>
+                    </PictureText>
                   ))}
                   <RNView
                     style={[

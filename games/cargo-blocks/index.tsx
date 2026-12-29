@@ -31,6 +31,7 @@ import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
 import { dragSurface } from "@/constants/dragSurface";
+import { GAME_LOOKS } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useGameDimensions } from "@/hooks/useGameDimensions";
@@ -52,6 +53,8 @@ import {
   placementCovering,
   playMove,
 } from "./logic";
+
+const LOOK = GAME_LOOKS["cargo-blocks"];
 
 const GAME_ID = "cargo-blocks";
 
@@ -677,7 +680,7 @@ export default function CargoBlocksGame() {
                       width: slotWidth,
                     },
                     isSelected
-                      ? [styles.traySlotSelected, { borderColor: theme.tint }]
+                      ? [styles.traySlotSelected, { borderColor: LOOK.color }]
                       : null,
                   ]}
                   {...slotResponder(slot)}

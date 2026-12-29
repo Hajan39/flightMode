@@ -21,6 +21,7 @@ import GameControls from "@/components/GameControls";
 import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -555,7 +556,9 @@ function EnemySprite({ enemy }: { enemy: Enemy }) {
       }}
     >
       <HpBar hp={enemy.hp} maxHp={enemy.maxHp} size={enemy.size} />
-      <Text style={{ fontSize: enemy.size * 0.7 }}>{enemy.emoji}</Text>
+      <PictureText style={{ fontSize: enemy.size * 0.7 }}>
+        {enemy.emoji}
+      </PictureText>
     </RNView>
   );
 }
@@ -582,7 +585,7 @@ function TowerSprite({ tower }: { tower: Tower }) {
         width: CELL - 4,
       }}
     >
-      <Text style={{ fontSize: 18 }}>{def.emoji}</Text>
+      <PictureText style={{ fontSize: 18 }}>{def.emoji}</PictureText>
     </Animated.View>
   );
 }
@@ -1126,22 +1129,22 @@ export default function SkyDefenseGame() {
         <RNView style={s.towerInfo}>
           {TOWER_DEFS.map((d) => (
             <RNView key={d.key} style={s.towerInfoRow}>
-              <Text style={{ fontSize: 20 }}>{d.emoji}</Text>
-              <Text style={[s.towerInfoText, { color: theme.text }]}>
+              <PictureText style={{ fontSize: 20 }}>{d.emoji}</PictureText>
+              <PictureText style={[s.towerInfoText, { color: theme.text }]}>
                 {towerLabel(d.key)} —{" "}
                 {t("skyDefenseTowerStats", {
                   cost: d.cost,
                   damage: d.damage,
                   range: d.range,
                 })}
-              </Text>
+              </PictureText>
             </RNView>
           ))}
         </RNView>
         <RNView style={s.enemyInfo}>
           {(Object.values(ENEMY_DEFS) as EnemyDef[]).map((d) => (
             <RNView key={d.key} style={s.towerInfoRow}>
-              <Text style={{ fontSize: 18 }}>{d.emoji}</Text>
+              <PictureText style={{ fontSize: 18 }}>{d.emoji}</PictureText>
               <Text style={[s.towerInfoText, { color: theme.mutedText }]}>
                 {t("skyDefenseEnemyStats", {
                   hp: d.hp,
@@ -1167,16 +1170,16 @@ export default function SkyDefenseGame() {
                 { backgroundColor: theme.card, borderColor: theme.border },
               ]}
             >
-              <Text style={{ fontSize: 20 }}>{d.emoji}</Text>
+              <PictureText style={{ fontSize: 20 }}>{d.emoji}</PictureText>
               <Text style={[s.diffBtnLabel, { color: theme.text }]}>
                 {difficultyLabel(d.key)}
               </Text>
               <Text style={[s.diffBtnDesc, { color: theme.mutedText }]}>
                 {t("skyDefenseWavesCount", { count: d.waveCount })}
               </Text>
-              <Text style={[s.diffBtnDesc, { color: theme.mutedText }]}>
+              <PictureText style={[s.diffBtnDesc, { color: theme.mutedText }]}>
                 ❤️{d.startLives} 💰{d.startGold}
-              </Text>
+              </PictureText>
             </Pressable>
           ))}
         </RNView>
@@ -1255,9 +1258,15 @@ export default function SkyDefenseGame() {
 
           {/* HUD */}
           <RNView style={s.hud}>
-            <Text style={[s.hudText, { color: theme.text }]}>❤️ {lives}</Text>
-            <Text style={[s.hudText, { color: theme.tint }]}>💰 {gold}</Text>
-            <Text style={[s.hudText, { color: theme.text }]}>🏆 {score}</Text>
+            <PictureText style={[s.hudText, { color: theme.text }]}>
+              ❤️ {lives}
+            </PictureText>
+            <PictureText style={[s.hudText, { color: theme.tint }]}>
+              💰 {gold}
+            </PictureText>
+            <PictureText style={[s.hudText, { color: theme.text }]}>
+              🏆 {score}
+            </PictureText>
             <Text style={[s.hudText, { color: theme.mutedText }]}>
               {t("skyDefenseWaveProgress", {
                 total: wavesRef.current.length,
@@ -1265,9 +1274,9 @@ export default function SkyDefenseGame() {
               })}
             </Text>
             {enemies.length > 0 && (
-              <Text style={[s.hudText, { color: theme.mutedText }]}>
+              <PictureText style={[s.hudText, { color: theme.mutedText }]}>
                 👾 {enemies.length}
-              </Text>
+              </PictureText>
             )}
             <Pressable
               accessibilityLabel={
@@ -1318,10 +1327,10 @@ export default function SkyDefenseGame() {
                     },
                   ]}
                 >
-                  <Text style={{ fontSize: 16 }}>{d.emoji}</Text>
-                  <Text style={[s.paletteCost, { color: theme.text }]}>
+                  <PictureText style={{ fontSize: 16 }}>{d.emoji}</PictureText>
+                  <PictureText style={[s.paletteCost, { color: theme.text }]}>
                     💰{d.cost}
-                  </Text>
+                  </PictureText>
                 </Pressable>
               );
             })}
@@ -1419,7 +1428,9 @@ export default function SkyDefenseGame() {
                     width: 24,
                   }}
                 >
-                  <Text style={{ fontSize: 12 }}>✈️</Text>
+                  <PictureText pictureColor="#ffffff" style={{ fontSize: 14 }}>
+                    ✈️
+                  </PictureText>
                 </RNView>
 
                 {/* range ring for selected placed tower */}

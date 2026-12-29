@@ -16,6 +16,7 @@ import GameControls from "@/components/GameControls";
 import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -566,12 +567,12 @@ export default function MahjongGame() {
                           },
                         ]}
                       >
-                        <Text
+                        <PictureText
                           maxFontSizeMultiplier={TILE_FONT_SCALE}
                           style={{ fontSize: tileW * 0.52 }}
                         >
                           {look.emoji}
-                        </Text>
+                        </PictureText>
                         <RNView
                           style={[
                             styles.stripe,

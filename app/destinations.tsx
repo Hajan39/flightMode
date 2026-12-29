@@ -8,11 +8,14 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import IconBadge from "@/components/IconBadge";
+import { pictureOf } from "@/components/PictureText";
 import { pluralKey } from "@/components/plural";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import { usePushGuard } from "@/components/usePushGuard";
 import Colors from "@/constants/Colors";
+import { LOOKS } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import {
@@ -111,7 +114,10 @@ export default function DestinationsScreen() {
                 onPress={() => toggle(destination.id)}
                 style={styles.cardHeader}
               >
-                <Text style={styles.emoji}>{destination.emoji}</Text>
+                <IconBadge
+                  look={LOOKS.orange}
+                  picture={pictureOf(destination.emoji)?.[0] ?? "earth"}
+                />
                 <View
                   crazyColor="transparent"
                   darkColor="transparent"
@@ -328,9 +334,6 @@ const styles = StyleSheet.create({
   country: {
     fontSize: FontSize.sm,
     marginTop: 2,
-  },
-  emoji: {
-    fontSize: FontSize["2xl"],
   },
   empty: {
     alignItems: "center",

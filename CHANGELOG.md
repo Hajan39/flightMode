@@ -26,6 +26,8 @@ and this project adheres to Semantic Versioning.
 
 ### Changed
 
+- **Drawn icons instead of emoji:** pictures of games, tiles, cards, enemies, vehicles, destinations and game rules are now icons that look the same on every phone. Emoji stay in Emoji Hunt and Turbulence Tales, which are about them, and in Kids mode.
+- **More colour:** Memory, Reaction, Minesweeper, Flight Path, Sky Math and Runway Landing use the colour of the game while playing; coloured icons in Settings, Converter, Destinations, Plus and the welcome screens.
 - **The whole app in colour:** every game has its own colour and picture, the same on its tile, in the list, in the header, on the start screen, when paused and on the result. Home, Games, Explore, Relax, Profile and Flight readiness got coloured cards, icons and category filters. Works in every theme; nothing moved and no feature changed.
 - **Daily game: one try a day.** Once finished it cannot be played again; opening it shows the result, with sharing and a way to play the same game outside the challenge. An unfinished daily game is kept: leave and come back the same day, and it goes on where you left it, with the clock paused. There is no restart during the daily game, and quitting a daily Mahjong no longer counts as a zero.
 - **Mini Golf:** the green dips gently around the hole, so a slow ball close to it slides in; a fast one still rolls over.

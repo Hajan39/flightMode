@@ -1,6 +1,7 @@
 import { View as RNView, StyleSheet } from "react-native";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 
+import PictureText from "@/components/PictureText";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { OnPlayerColor } from "@/constants/Colors";
@@ -110,10 +111,13 @@ export default function DuelPane({
       }
       return (
         <Animated.View entering={FadeIn.duration(160)} style={styles.center}>
-          <Text style={[styles.big, { color: labelColor }]}>
+          <PictureText
+            pictureColor={labelColor}
+            style={[styles.big, { color: labelColor }]}
+          >
             {icon}
             {label}
-          </Text>
+          </PictureText>
           {status === "won" && reactionMs !== null ? (
             <Text style={[styles.sub, { color: theme.mutedText }]}>
               {t("sdReaction", { ms: Math.round(reactionMs) })}
@@ -171,7 +175,7 @@ export default function DuelPane({
                     { backgroundColor: theme.card, borderColor: theme.border },
                   ]}
                 >
-                  <Text style={styles.gridEmoji}>{emoji}</Text>
+                  <PictureText style={styles.gridEmoji}>{emoji}</PictureText>
                 </TouchTargetView>
               ))}
             </RNView>

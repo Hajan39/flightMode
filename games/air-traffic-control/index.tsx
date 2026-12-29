@@ -18,6 +18,7 @@ import AnimatedPressable from "@/components/AnimatedPressable";
 import GameControls from "@/components/GameControls";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -498,7 +499,9 @@ export default function AirTrafficControlGame() {
                 {t("atcMisses")}
               </Text>
               <Animated.View style={heartsStyle}>
-                <Text style={styles.heartRow}>{missHearts.join(" ")}</Text>
+                <PictureText style={styles.heartRow}>
+                  {missHearts.join(" ")}
+                </PictureText>
               </Animated.View>
             </View>
           </View>

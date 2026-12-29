@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet } from "react-native";
-
 import AnimatedPressable from "@/components/AnimatedPressable";
+import IconBadge from "@/components/IconBadge";
+import { pictureOf } from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { LOOKS } from "@/constants/GameLooks";
 import { Radius, Shadow, Spacing } from "@/constants/Spacing";
 import { type Destination, getDestinationCity } from "@/data/destinations";
 import { getPhraseLanguage } from "@/data/phrases";
@@ -63,7 +65,10 @@ export default function LandedCard({
         lightColor="transparent"
         style={styles.header}
       >
-        <Text style={styles.emoji}>{destination.emoji}</Text>
+        <IconBadge
+          look={LOOKS.orange}
+          picture={pictureOf(destination.emoji)?.[0] ?? "earth"}
+        />
         <View
           darkColor="transparent"
           lightColor="transparent"
@@ -204,7 +209,6 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
   },
   clock: { fontSize: 13, marginTop: 2 },
-  emoji: { fontSize: 32 },
   header: { alignItems: "center", flexDirection: "row", gap: Spacing.md },
   headerText: { flex: 1 },
   tip: { alignItems: "flex-start", flexDirection: "row", gap: Spacing.sm },

@@ -19,6 +19,7 @@ import {
   PlayerSetup,
   TurnBanner,
 } from "@/components/multiplayer";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors, { OnPlayerColor } from "@/constants/Colors";
@@ -404,11 +405,11 @@ export default function CrossCodeBreakerGame() {
                   style={styles.resultBox}
                 >
                   {renderPegs(lastResult.bulls, lastResult.cows, true)}
-                  <Text
+                  <PictureText
                     style={[styles.resultSubtext, { color: theme.mutedText }]}
                   >
                     {lastResult.bulls}🎯 {lastResult.cows}🐄
-                  </Text>
+                  </PictureText>
                   {roundWinner === null ? null : (
                     <Text
                       style={[styles.cracked, { color: theme.successBorder }]}

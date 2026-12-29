@@ -17,11 +17,14 @@ import GameResult from "@/components/GameResult";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { GAME_LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { useAutoPause } from "@/hooks/useAutoPause";
 import { useHaptic } from "@/hooks/useHaptic";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useGameStore } from "@/store/useGameStore";
 import type { GameProgressUpdate } from "@/types/game";
+
+const LOOK = GAME_LOOKS["runway-landing"];
 
 const ROUND_COUNT = 8;
 const RUNWAY_WIDTH = 280;
@@ -332,7 +335,7 @@ export default function RunwayLandingGame() {
               <View
                 style={[
                   styles.marker,
-                  { backgroundColor: theme.tint, left: markerX },
+                  { backgroundColor: LOOK.color, left: markerX },
                 ]}
               />
             </View>
@@ -352,12 +355,12 @@ export default function RunwayLandingGame() {
             style={[
               styles.button,
               {
-                backgroundColor: theme.tint,
+                backgroundColor: LOOK.color,
                 opacity: landDisabled ? 0.5 : 1,
               },
             ]}
           >
-            <Text style={[styles.buttonText, { color: theme.onTint }]}>
+            <Text style={[styles.buttonText, { color: ON_LOOK }]}>
               {t("rlLand")}
             </Text>
           </Pressable>

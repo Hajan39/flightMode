@@ -8,6 +8,7 @@ import GameArt from "@/components/GameArt";
 import GameControls from "@/components/GameControls";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -570,10 +571,8 @@ export default function OddOneOutGame() {
                               },
                             ]}
                           >
-                            <Animated.Text
+                            <Animated.View
                               style={[
-                                styles.cellEmoji,
-                                { fontSize: emojiFontSize },
                                 isTapped
                                   ? {
                                       transform: [
@@ -584,8 +583,15 @@ export default function OddOneOutGame() {
                                   : null,
                               ]}
                             >
-                              {emoji}
-                            </Animated.Text>
+                              <PictureText
+                                style={[
+                                  styles.cellEmoji,
+                                  { fontSize: emojiFontSize },
+                                ]}
+                              >
+                                {emoji}
+                              </PictureText>
+                            </Animated.View>
                           </Pressable>
                         );
                       })}

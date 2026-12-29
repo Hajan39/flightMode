@@ -133,6 +133,11 @@ Aktualne je nejsilnejsi implementovana vrstva:
 
 ## 4. Changelog
 
+## 2026-12-29
+
+- **Kreslene ikony misto emoji:** obrazky her, kameny, karty, nepratele, vozidla, cile cest i pravidla kresli ikony ze sady MaterialCommunityIcons (font uz v aplikaci byl, velikost se nemeni). Tabulka `constants/Pictures.ts`, komponenta `components/PictureText.tsx`; data, ulozene hry a denni urovne zustaly beze zmeny (emoji je jen klic). Emoji zustavaji v Hledani emoji, Turbulentnich pribezich a detskem rezimu.
+- Barva hry i pri hrani (Pexeso, Reakcni cas, Hledani min, Letove trasy, Letova matika, Pristani) a barevne ikony v Nastaveni, Prevodniku, Destinacich, Plus a na uvodnich obrazovkach.
+
 ## 2026-12-28
 
 - **Barevny vzhled cele aplikace:** kazda z 54 her ma vlastni barvu a obrazek (`constants/GameLooks.ts`), spolecne dily (hlavicka, `GameHero`, `LookButton`, pauza, vysledek, priprava hracu) si je berou samy pres `useGameLook()`. Barevne karty a ikony (`components/IconBadge.tsx`) na Domu, Hry, Objevuj, Relax, Profil a Pripravenost na let. Nahrazuje drivejsi rozhodnuti o ztlumenych kartach her. Funkce beze zmeny.

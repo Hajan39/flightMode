@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -443,12 +443,11 @@ function CardView({
         </>
       ) : (
         <RNView style={[styles.backInner, { borderColor: backInk }]}>
-          <RNText
-            allowFontScaling={false}
-            style={{ color: backInk, fontSize: cardW * 0.38 }}
-          >
-            ✈︎
-          </RNText>
+          <MaterialCommunityIcons
+            color={backInk}
+            name="airplane"
+            size={cardW * 0.42}
+          />
         </RNView>
       )}
     </Animated.View>

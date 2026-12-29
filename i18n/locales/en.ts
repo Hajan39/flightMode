@@ -222,8 +222,8 @@ export const en = {
   skyDefenseDifficultyNormal: "Normal",
   skyDefenseDifficultyHard: "Hard",
   skyDefenseDifficultyInsane: "Insane",
-  skyDefenseResultWin: "Airport Secured! ✈️",
-  skyDefenseResultLose: "Airport Overrun! 💨",
+  skyDefenseResultWin: "Airport Secured!",
+  skyDefenseResultLose: "Airport Overrun!",
   skyDefenseScorePts: "{{score}} pts",
   skyDefenseDifficultyWave: "{{emoji}} {{label}} · Wave {{wave}} / {{total}}",
   skyDefenseWaveProgress: "Wave {{wave}}/{{total}}",
@@ -248,7 +248,7 @@ export const en = {
   stackSortUndo: "↩ Undo",
   stackSortDeadlock: "No valid moves! Restart level",
   stackSortGoal: "GOAL",
-  stackSortRestart: "🔄 Restart",
+  stackSortRestart: "Restart",
   flightPathTitle: "Flight Path",
   flightPathIntro:
     "Planes appear from all sides.\nTouch a plane, draw a route to the centre runways.\nDifferent planes - different speeds.\nAvoid mid-air collisions!",
@@ -638,7 +638,7 @@ export const en = {
   // Hangman
   hmRound: "Round {{round}}/{{total}}",
   hmWrongCount: "{{count}}/{{max}} wrong",
-  hmCorrect: "Correctly guessed! 🎉",
+  hmCorrect: "Correctly guessed!",
   hmFailed: "The word was: {{word}}",
   hmNextRound: "Next Round",
   hmSeeResult: "See Result",
@@ -851,7 +851,7 @@ export const en = {
   tfeBestTile: "Best",
   tfeSwipeHint: "Swipe the board or tap the arrows",
   tfeGameOver: "No moves left!",
-  tfeYouWin: "You reached 2048! 🎉",
+  tfeYouWin: "You reached 2048!",
   // Cargo Blocks
   gameCargoBlocksName: "Cargo Blocks",
   gameCargoBlocksDescription:
@@ -873,8 +873,8 @@ export const en = {
   msFlags: "Flags",
   msMines: "Mines",
   msTime: "Time",
-  msGameOver: "Boom! 💥",
-  msYouWin: "Board Cleared! ✅",
+  msGameOver: "Boom!",
+  msYouWin: "Board Cleared!",
   msRevealHint: "Tap to reveal · Hold to flag",
   msBeginner: "Beginner",
   msExpert: "Expert",
@@ -900,7 +900,7 @@ export const en = {
   solScore: "Score",
   solUndo: "Undo",
   solAutoComplete: "Auto-complete",
-  solYouWin: "Solved! 🃏",
+  solYouWin: "Solved!",
   solResultSubtitle: "{{time}} · {{moves}} moves",
   gameMahjongName: "Mahjong",
   gameMahjongDescription:
@@ -920,7 +920,7 @@ export const en = {
   mjHint: "Hint",
   mjShuffle: "Shuffle",
   mjNoMoves: "No matches left — shuffle the tiles",
-  mjYouWin: "Board cleared! 🀄",
+  mjYouWin: "Board cleared!",
   mjResultSubtitle: "{{time}} · hints: {{hints}} · shuffles: {{shuffles}}",
   // Word Scramble
   gameWordScrambleName: "Word Scramble",
@@ -1247,7 +1247,7 @@ export const en = {
   checklistHeroSubtitle:
     "Tick things off as you go. Everything works offline and resets for your next flight.",
   checklistProgress: "{{done}}/{{total}} done",
-  checklistAllDone: "All set — you're ready to fly! ✈️",
+  checklistAllDone: "All set — you're ready to fly!",
   checklistAddPlaceholder: "Add your own…",
   checklistAdd: "Add item",
   checklistReset: "Reset",
@@ -1479,7 +1479,7 @@ export const en = {
   esYours: "yours",
   esActDone: "{{act}} complete",
   esReadStory: "Read the story aloud",
-  esStoryComplete: "The end! ✈️",
+  esStoryComplete: "The end!",
   esVotesOne: "vote",
   esVotesFew: "votes",
   esVotesMany: "votes",
@@ -1510,7 +1510,7 @@ export const en = {
   converterRatesUpdating: "Updating…",
   selectSearch: "Search…",
   converterSearchCurrency: "Search code or name…",
-  notifJetlagSleepTitle: "Time to rest 😴",
+  notifJetlagSleepTitle: "Time to rest",
   notifJetlagSleepBody:
     "You land in {{city}} in the morning — sleeping now makes tomorrow much easier.",
   checklistSectionForCity: "For {{city}}",
@@ -1532,7 +1532,7 @@ export const en = {
   checklistItemPowerAdapterEu: "Type C/F power adapter",
   checklistItemPowerAdapterAu: "Type I power adapter (AU/NZ plug)",
   checklistItemPowerAdapterZa: "Type M/N power adapter (SA plug)",
-  flightLanded: "Landed ✈️",
+  flightLanded: "Landed",
   homeLandedTitle: "You've landed in {{city}}",
   homeLandedLocalTime: "Local time {{time}}",
   homeLandedTips: "Tips",
@@ -1765,7 +1765,7 @@ export const en = {
   plusOfflineHint:
     "You're offline. Connect to the internet to buy Plus or leave a tip.",
   passportShareMessageCounts:
-    "My FlightMode passport: {{flights}}, {{hours}} h in the air, {{cities}} ✈️ Offline games & travel tools for your next flight: {{url}}",
+    "My FlightMode passport: {{flights}}, {{hours}} h in the air, {{cities}}. Offline games & travel tools for your next flight: {{url}}",
   passportFlightsCountOne: "{{count}} flight",
   passportFlightsCountFew: "{{count}} flights",
   passportFlightsCountMany: "{{count}} flights",

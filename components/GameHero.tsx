@@ -9,7 +9,7 @@ import { FontSize, FontWeight, TextStyle } from "@/constants/Typography";
 import { useGameLook } from "@/hooks/useGameLook";
 
 interface Props {
-  /** Picture about 120 points tall; the emoji tiles of the game without it. */
+  /** Picture about 120 points tall; the icon tiles of the game without it. */
   art?: ReactNode;
   description?: string;
   /** Colours; those of the game on the screen without it. */

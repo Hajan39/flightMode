@@ -14,6 +14,7 @@ import { resolveHomeCurrency } from "@/components/currencyDefault";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { type ColorLook, LOOKS, ON_LOOK } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { getCurrency } from "@/data/currencies";
@@ -44,11 +45,15 @@ import {
 
 type Kind = "currency" | UnitKind;
 
-const KINDS: Array<{ id: Kind; icon: keyof typeof Ionicons.glyphMap }> = [
-  { icon: "cash-outline", id: "currency" },
-  { icon: "thermometer-outline", id: "temperature" },
-  { icon: "navigate-outline", id: "distance" },
-  { icon: "barbell-outline", id: "weight" },
+const KINDS: Array<{
+  id: Kind;
+  icon: keyof typeof Ionicons.glyphMap;
+  look: ColorLook;
+}> = [
+  { icon: "cash", id: "currency", look: LOOKS.green },
+  { icon: "thermometer", id: "temperature", look: LOOKS.crimson },
+  { icon: "navigate", id: "distance", look: LOOKS.blue },
+  { icon: "barbell", id: "weight", look: LOOKS.violet },
 ];
 
 const KIND_LABEL_KEYS = {
@@ -255,20 +260,20 @@ export default function ConverterScreen() {
                 style={[
                   styles.segmentBtn,
                   {
-                    backgroundColor: isActive ? theme.tint : theme.card,
-                    borderColor: isActive ? theme.tint : theme.border,
+                    backgroundColor: isActive ? item.look.color : theme.card,
+                    borderColor: item.look.color,
                   },
                 ]}
               >
                 <Ionicons
-                  color={isActive ? theme.onTint : theme.mutedText}
+                  color={isActive ? ON_LOOK : theme.text}
                   name={item.icon}
                   size={18}
                 />
                 <Text
                   style={[
                     styles.segmentText,
-                    { color: isActive ? theme.onTint : theme.text },
+                    { color: isActive ? ON_LOOK : theme.text },
                   ]}
                 >
                   {t(KIND_LABEL_KEYS[item.id])}

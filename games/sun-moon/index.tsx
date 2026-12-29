@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from "react-native";
 import GameHero from "@/components/GameHero";
+import PictureText from "@/components/PictureText";
 import { PlusLevelBadge } from "@/components/PlusLevelBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -76,9 +77,12 @@ function Stars({ count, size = 26 }: { count: number; size?: number }) {
   return (
     <RNView style={{ flexDirection: "row", gap: 4, marginVertical: 4 }}>
       {[1, 2, 3].map((i) => (
-        <Text key={i} style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}>
+        <PictureText
+          key={i}
+          style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}
+        >
           ⭐
-        </Text>
+        </PictureText>
       ))}
     </RNView>
   );
@@ -297,7 +301,7 @@ export default function SunMoonGame() {
                     {lvl.id}
                   </Text>
                   {locked ? (
-                    <Text style={s.lockIcon}>🔒</Text>
+                    <PictureText style={s.lockIcon}>🔒</PictureText>
                   ) : (
                     <Stars count={levelStars[String(lvl.id)] ?? 0} size={10} />
                   )}
@@ -321,7 +325,7 @@ export default function SunMoonGame() {
   if (phase === "won") {
     return (
       <View style={s.root}>
-        <Text style={s.wonEmoji}>☀️🌙</Text>
+        <PictureText style={s.wonEmoji}>☀️🌙</PictureText>
         <Text style={s.title}>{t("sunMoonSolved")}</Text>
         <Text style={[s.desc, { color: theme.mutedText }]}>
           {t("levelLabel", { level: level.id })}
@@ -426,9 +430,9 @@ export default function SunMoonGame() {
             },
           ]}
         >
-          <Text style={[s.pillText, { color: theme.tint }]}>
+          <PictureText style={[s.pillText, { color: theme.tint }]}>
             💡 {t("hint")}
-          </Text>
+          </PictureText>
         </Pressable>
       </RNView>
 
@@ -483,12 +487,12 @@ export default function SunMoonGame() {
                       },
                     ]}
                   >
-                    <Text
+                    <PictureText
                       maxFontSizeMultiplier={CELL_FONT_SCALE}
                       style={{ fontSize: Math.floor(cellSize * 0.55) }}
                     >
                       {SYMBOLS[value]}
-                    </Text>
+                    </PictureText>
                   </Pressable>
                 );
               })}

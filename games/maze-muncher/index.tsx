@@ -17,6 +17,7 @@ import GameHero from "@/components/GameHero";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
 import LookButton from "@/components/LookButton";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -506,7 +507,7 @@ export default function MazeMuncherGame() {
       <Text style={[styles.statLabel, { color: theme.mutedText }]}>
         {label}
       </Text>
-      <Text style={styles.statValue}>{value}</Text>
+      <PictureText style={styles.statValue}>{value}</PictureText>
     </RNView>
   );
 

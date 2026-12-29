@@ -168,8 +168,8 @@ export default function ProfileScreen() {
                   #{i + 1}
                 </Text>
                 <IconBadge
-                  emoji={gameLook(entry.gameId).art[1]}
                   look={gameLook(entry.gameId)}
+                  picture={gameLook(entry.gameId).art[1]}
                   size={36}
                 />
                 <Text style={[styles.scoreName, { color: theme.text }]}>

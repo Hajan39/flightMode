@@ -9,9 +9,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import IconBadge from "@/components/IconBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
+import { type ColorLook, LOOKS } from "@/constants/GameLooks";
 import { Radius, Spacing } from "@/constants/Spacing";
 import { FontSize, FontWeight } from "@/constants/Typography";
 import { useTabletLayout } from "@/hooks/useTabletLayout";
@@ -30,14 +32,15 @@ import {
 } from "@/utils/billing";
 
 const PERKS: Array<{
+  look: ColorLook;
   icon: keyof typeof Ionicons.glyphMap;
   key: TranslationKey;
 }> = [
-  { icon: "leaf-outline", key: "plusPerkBreathing" },
-  { icon: "book-outline", key: "plusPerkArticles" },
-  { icon: "extension-puzzle-outline", key: "plusPerkLevelPacks" },
-  { icon: "color-palette-outline", key: "plusPerkThemes" },
-  { icon: "ribbon-outline", key: "plusPerkBadge" },
+  { icon: "leaf", key: "plusPerkBreathing", look: LOOKS.teal },
+  { icon: "book", key: "plusPerkArticles", look: LOOKS.blue },
+  { icon: "extension-puzzle", key: "plusPerkLevelPacks", look: LOOKS.violet },
+  { icon: "color-palette", key: "plusPerkThemes", look: LOOKS.pink },
+  { icon: "ribbon", key: "plusPerkBadge", look: LOOKS.amber },
 ];
 
 /** The honest small print: how Plus works, shown under the perks. */
@@ -289,7 +292,7 @@ export default function PlusScreen() {
             lightColor="transparent"
             style={styles.perk}
           >
-            <Ionicons color={theme.tint} name={perk.icon} size={20} />
+            <IconBadge icon={perk.icon} look={perk.look} size={36} />
             <Text style={styles.perkText}>{t(perk.key)}</Text>
           </View>
         ))}

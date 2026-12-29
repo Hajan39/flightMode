@@ -10,6 +10,7 @@ import GameControls from "@/components/GameControls";
 import GameCountdown from "@/components/GameCountdown";
 import GamePauseOverlay from "@/components/GamePauseOverlay";
 import GameResult from "@/components/GameResult";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -489,7 +490,9 @@ export default function WhackMoleGame() {
                       },
                     ]}
                   >
-                    {isActive ? <Text style={styles.moleEmoji}>🐹</Text> : null}
+                    {isActive ? (
+                      <PictureText style={styles.moleEmoji}>🐹</PictureText>
+                    ) : null}
                   </Pressable>
                 );
               })}

@@ -18,6 +18,7 @@ import {
   PlayerSetup,
   TurnBanner,
 } from "@/components/multiplayer";
+import PictureText from "@/components/PictureText";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -295,7 +296,7 @@ export default function SeatNeighborGame() {
                     entering={ZoomIn.delay(420).duration(220)}
                     style={styles.matchRow}
                   >
-                    <Text
+                    <PictureText
                       style={[
                         styles.matchText,
                         {
@@ -309,7 +310,7 @@ export default function SeatNeighborGame() {
                       {picks[0] === picks[1]
                         ? `✨ ${t("snMatch")} +1`
                         : t("snNoMatch")}
-                    </Text>
+                    </PictureText>
                   </Animated.View>
                   <Pressable
                     accessibilityRole="button"

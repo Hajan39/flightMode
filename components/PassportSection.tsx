@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, Share, StyleSheet } from "react-native";
 
+import PictureText from "@/components/PictureText";
 import { pluralKey } from "@/components/plural";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -132,7 +133,7 @@ export default function PassportSection() {
               lightColor="transparent"
               style={[styles.stamp, { borderColor: theme.tint }]}
             >
-              <Text style={styles.stampEmoji}>{stamp.emoji}</Text>
+              <PictureText style={styles.stampEmoji}>{stamp.emoji}</PictureText>
               <Text
                 numberOfLines={1}
                 style={[styles.stampCity, { color: theme.text }]}

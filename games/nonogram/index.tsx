@@ -13,6 +13,7 @@ import {
   StyleSheet,
 } from "react-native";
 import GameHero from "@/components/GameHero";
+import PictureText from "@/components/PictureText";
 import { PlusLevelBadge } from "@/components/PlusLevelBadge";
 import { Text, View } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
@@ -96,9 +97,12 @@ function Stars({ count, size = 26 }: { count: number; size?: number }) {
   return (
     <RNView style={{ flexDirection: "row", gap: 4, marginVertical: 4 }}>
       {[1, 2, 3].map((i) => (
-        <Text key={i} style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}>
+        <PictureText
+          key={i}
+          style={{ fontSize: size, opacity: i <= count ? 1 : 0.2 }}
+        >
           ⭐
-        </Text>
+        </PictureText>
       ))}
     </RNView>
   );
@@ -313,7 +317,7 @@ export default function NonogramGame() {
                     {lvl.id}
                   </Text>
                   {locked ? (
-                    <Text style={s.lockIcon}>🔒</Text>
+                    <PictureText style={s.lockIcon}>🔒</PictureText>
                   ) : (
                     <Stars count={levelStars[String(lvl.id)] ?? 0} size={10} />
                   )}
@@ -651,9 +655,9 @@ export default function NonogramGame() {
             },
           ]}
         >
-          <Text style={[s.modeBtnText, { color: theme.text }]}>
+          <PictureText style={[s.modeBtnText, { color: theme.text }]}>
             💡 {t("hint")}
-          </Text>
+          </PictureText>
         </Pressable>
       </RNView>
 

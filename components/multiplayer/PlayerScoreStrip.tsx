@@ -1,5 +1,6 @@
 import { View as RNView, ScrollView, StyleSheet } from "react-native";
 
+import PictureText from "@/components/PictureText";
 import { Text } from "@/components/Themed";
 import { useColorScheme } from "@/components/useColorScheme";
 import Colors from "@/constants/Colors";
@@ -65,16 +66,16 @@ export default function PlayerScoreStrip({
                 {p.name}
               </Text>
             </RNView>
-            <Text style={[styles.score, { color: theme.text }]}>
+            <PictureText style={[styles.score, { color: theme.text }]}>
               {format(scores[p.index] ?? 0)}
-            </Text>
+            </PictureText>
             {extra ? (
-              <Text
+              <PictureText
                 numberOfLines={1}
                 style={[styles.detail, { color: theme.mutedText }]}
               >
                 {extra}
-              </Text>
+              </PictureText>
             ) : null}
           </RNView>
         );
