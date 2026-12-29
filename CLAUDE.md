@@ -234,7 +234,7 @@ Defined in `data/achievements.ts` (57 achievements; every one mapped to a Play G
 
 R8 minification + resource shrinking are on (`expo-build-properties` in `app.json`). Expo module classes (incl. `modules/play-games`) are kept by `expo-modules-core` rules; after adding a native library that uses reflection, verify the release build on a device (purchases, Play Games) and add `extraProguardRules` if something is stripped.
 
-Play Console's "deprecated edge-to-edge APIs" notice (`setStatusBarColor`, cutout modes) originates in React Native core and Material Components, not app code — the app never calls `StatusBar` APIs; it clears with upstream updates.
+Play Console's "deprecated edge-to-edge APIs" notice (`setStatusBarColor`, cutout modes) originates in React Native core and Material Components, not app code — the app only sets the icon style (`StatusBar barStyle`), never a colour; it clears with upstream updates.
 
 ## Monetization (Plus + tips)
 
